@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RafiStruct Web</title>
+<script>
+  // app.js did not load: an old browser, or an update of the site while the browser still had the page of before
+  function failed() {
+    const status = document.getElementById("status");
+    if (status.textContent !== "Starting…") return;
+    status.className = "bad";
+    status.textContent = "The page could not start. Load it again; if that does not help, use a current version of Chrome, Edge, Firefox or Safari.";
+  }
+  addEventListener("error", failed);
+</script>
+<meta name="description" content="Free structural analysis of frames, trusses, slabs and walls in the browser.">
+<link rel="icon" href="app-20dd09494766/logo.png">
+<link rel="stylesheet" href="app-20dd09494766/style.css">
+<script type="importmap">{ "imports": { "three": "./app-20dd09494766/three/three.module.js" } }</script>
+</head>
+<body>
+<header>
+  <h1><img src="app-20dd09494766/logo.png" alt=""> RafiStruct Web <small id="version"></small></h1>
+  <button id="new" disabled>New Model</button>
+  <label class="button" for="file">Open<input id="file" type="file" accept=".scm,.json" disabled></label>
+  <button id="save" disabled>Save</button>
+  <select id="sample" aria-label="Sample" disabled><option value="">Samples…</option><option value="frame_3d_two_storey.scm">Two-storey frame</option><option value="slab_on_beams.scm">Slab on beams</option><option value="building.scm">Five-storey building</option></select>
+  <button id="run" class="main" disabled>Run Analysis</button>
+  <button id="help">Help</button>
+</header>
+<p id="status" role="status">Starting…</p>
+<main>
+  <section id="panel">
+    <p id="model">No model is open.</p>
+    <fieldset id="show" disabled>
+      <legend>Show</legend>
+      <label>Display <select id="display">
+        <option value="">Model</option>
+        <option value="deformed">Deformed shape</option>
+        <option value="diagram">Frame forces</option>
+        <option value="contour">Shell forces</option>
+      </select></label>
+      <label>Case <select id="case"></select></label>
+      <label>Component <select id="component"></select></label>
+      <label>Envelope <select id="step"><option value="max">Largest</option><option value="min">Smallest</option></select></label>
+      <label>Scale <input id="scale" type="range" min="-2" max="2" step="0.05" value="0"></label>
+      <button id="play">Animate</button>
+    </fieldset>
+    <fieldset id="options" disabled>
+      <legend>Options</legend>
+      <label class="check"><input type="checkbox" id="extrude"> Sections</label>
+      <label class="check"><input type="checkbox" id="values" checked> Values of diagrams</label>
+      <label class="check"><input type="checkbox" id="nodes"> Node labels</label>
+      <label class="check"><input type="checkbox" id="frames"> Frame labels</label>
+      <label class="check"><input type="checkbox" id="shells"> Shell labels</label>
+    </fieldset>
+    <ul id="messages"></ul>
+  </section>
+  <section id="view">
+    <div id="cameras"><button data-view="3D">3D</button><button data-view="XY">Plan</button><button data-view="XZ">XZ</button><button data-view="YZ">YZ</button><button data-view="">Fit</button></div>
+    <div id="title"></div>
+    <div id="legend" hidden></div>
+    <div id="info" hidden></div>
+  </section>
+</main>
+<section id="tables" hidden>
+  <label>Table <select id="table"></select></label>
+  <label>Case <select id="tablecase"></select></label>
+  <span id="rows"></span> <button id="more" hidden>Show more</button>
+  <div class="scroll"><table id="result"></table></div>
+</section>
+<footer>The analysis runs in your browser. Your model is not sent anywhere. No drawing, member checks or report here: they are in the
+<a href="https://github.com/Kysuchoicode/rafistruct">desktop program</a>. Provided "as is", without warranty: a qualified engineer must check every model and
+result independently.</footer>
+<dialog id="guide">
+  <h2>How to use this page</h2>
+  <ol>
+    <li><b>Get a model.</b> <i>Samples</i> has three finished ones, <i>New Model</i> makes a beam, frame or truss from its dimensions, <i>Open</i> reads a
+      model file (.scm) of the desktop program.</li>
+    <li><b>Run Analysis.</b> The line under the buttons gives the largest difference between the reactions and the loads; it must be very small. Read the
+      messages at the side.</li>
+    <li><b>Show.</b> Choose the deformed shape, frame forces or shell forces, then the load case and the component. Frame moments are drawn on the tension
+      side. Click a node, frame, shell or diagram for its values.</li>
+    <li><b>Tables</b> under the view have all results. <i>Save</i> downloads the model, without results, for the desktop program.</li>
+  </ol>
+  <p>Turn the view with the left mouse button, move it with the right one, zoom with the wheel. On a phone: one finger turns, two fingers move and zoom.</p>
+  <p>Loads, supports and sections are changed in the <a href="https://github.com/Kysuchoicode/rafistruct">desktop program</a>, which also draws models, checks
+    members and writes reports. A model is not kept when the page is closed. The first visit downloads about 25 to 35 MB. Large models
+    take longer than in the desktop program: with thousands of shells, the first colours of a load case can take minutes.</p>
+  <p>RafiStruct is free software (<a href="LICENSE.txt">MIT licence</a>). <a href="THIRD_PARTY_NOTICES.txt">Other software in this page</a>, with the
+    <a href="licenses/README.txt">licence texts</a>.</p>
+  <form method="dialog"><menu><button class="main">Close</button></menu></form>
+</dialog>
+<dialog id="dialog">
+  <form method="dialog">
+    <h2>New Model</h2>
+    <label>Type <select id="kind">
+      <option value="frame_3d">Space frame</option><option value="frame_2d">Plane frame</option>
+      <option value="beam">Continuous beam</option><option value="truss">Plane truss</option>
+    </select></label>
+    <div id="fields"></div>
+    <p class="hint">Units kN, m. Concrete C30 with columns 40 x 40 cm, beams 30 x 60 cm, slabs 15 cm; trusses of steel pipe 100 x 5 mm. Load case DEAD
+    is the self weight, LIVE is empty: loads are added in the desktop program.</p>
+    <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="main">Create</button></menu>
+  </form>
+</dialog>
+<script type="module" src="app-20dd09494766/app.js" onerror="failed()"></script>
+</body>
+</html>
