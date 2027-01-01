@@ -240,9 +240,10 @@ export function closeWindow(name) {
   open.delete(name);
 }
 
-export function showWindow(name, content, buttons, { modal = false, resize = false, entered = null, ended = null } = {}) {
+export function showWindow(name, content, buttons, { modal = false, resize = false, entered = null, ended = null, leave = null } = {}) {
   closeWindow(name);
-  const close = () => { closeWindow(name); closed?.focus?.(); ended?.(); }, closed = document.activeElement;
+  // leave(): a question before the window closes
+  const close = async () => { if (leave && !(await leave())) return; closeWindow(name); closed?.focus?.(); ended?.(); }, closed = document.activeElement;
   const act = (run) => () => { if (run?.() !== false) close(); };
   const head = el("h2", {}, name, el("button", { type: "button", className: "close", ariaLabel: "Close", onclick: close }, "×"));
   const form = el("form", { onsubmit: (e) => { e.preventDefault(); act(entered ?? buttons.find((b) => b[2])?.[1])(); } }, el("div", { className: "content" }, content),

@@ -171,6 +171,30 @@ legend { padding: 0 3px; }
 .content > select, .content > input { width: 360px; max-width: 100%; margin-bottom: 6px; display: block; }
 .content > .line, .content > .check { margin: 6px 0; }
 .content:has(> .scroll) { display: flex; flex-direction: column; }
+.content > p { white-space: pre-line; }
+details pre { max-width: 460px; max-height: 30vh; overflow: auto; white-space: pre-wrap; }
+/* the cells of Interactive Database Editing */
+.cells { user-select: none; -webkit-user-select: none; cursor: cell; }
+.cells table { table-layout: fixed; width: 0; font-variant-numeric: tabular-nums; }
+.cells tr { height: 24px; }
+.cells td, .cells th { height: 23px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; line-height: 22px; }
+.cells thead th { z-index: 2; }
+.cells tbody th { left: 0; z-index: 1; font-weight: normal; text-align: right; }
+.cells .other td { background: #F5F7F9; }
+.cells td.wrong { background: #F4B6B0; color: #401010; }
+.cells td.chosen { background: #CFE3F7; }
+.cells td.wrong.chosen { background: #E59A92; }
+.cells td.at { outline: 2px solid var(--accent); outline-offset: -2px; }
+.editor { display: flex; height: 21px; margin: 0 -6px; }
+.content:has(> .cells) > .row { margin-bottom: 6px; }
+.editor > * { min-height: 0; box-sizing: border-box; }
+.editor input { flex: 1; width: 0; height: 21px; padding: 0 5px; border: 0; font: inherit; }
+.editor select { width: 20px; height: 21px; padding: 0; border: 0; }
+.faults { flex: none; max-height: 110px; margin: 6px 0 0; padding: 4px 8px; overflow: auto; list-style: none; background: #fff; border: 1px solid var(--line); }
+.faults button { padding: 1px 0; border: 0; background: none; text-align: left; color: #b3261e; }
+.content > .told { max-width: none; min-height: 1.3em; margin: 6px 0 0; }
+.content:has(> .cells) > .hint { max-width: none; margin: 4px 0 0; }
+.gone { font-weight: 600; }
 .scroll { flex: 1; min-height: 0; overflow: auto; margin-top: 8px; background: #fff; border: 1px solid var(--line); }
 table { border-collapse: collapse; }
 th, td { padding: 2px 9px; border: 1px solid #D5DBE1; text-align: left; white-space: nowrap; }

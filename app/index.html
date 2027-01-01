@@ -16,13 +16,13 @@
   addEventListener("error", failed);
 </script>
 <meta name="description" content="Free structural analysis of frames, trusses, slabs and walls in the browser.">
-<link rel="icon" href="app-6de0f60b91ec/logo.png">
-<link rel="stylesheet" href="app-6de0f60b91ec/style.css">
-<script type="importmap">{ "imports": { "three": "./app-6de0f60b91ec/three/three.module.js" } }</script>
+<link rel="icon" href="app-6cd872c6208d/logo.png">
+<link rel="stylesheet" href="app-6cd872c6208d/style.css">
+<script type="importmap">{ "imports": { "three": "./app-6cd872c6208d/three/three.module.js" } }</script>
 </head>
 <body>
 <header>
-  <img src="app-6de0f60b91ec/logo.png" alt="RafiStruct">
+  <img src="app-6cd872c6208d/logo.png" alt="RafiStruct">
   <div id="quick" role="toolbar" aria-label="Quick access"></div>
   <h1 id="name">RafiStruct Web</h1>
 </header>
@@ -37,13 +37,13 @@
     <section class="view"><div class="canvas"></div><div class="title"></div><div class="legend" hidden></div><div class="notes"></div></section>
     <pre id="info" hidden></pre>
     <section id="start">
-      <h2><img src="app-6de0f60b91ec/logo.png" alt=""> RafiStruct Web</h2>
+      <h2><img src="app-6cd872c6208d/logo.png" alt=""> RafiStruct Web</h2>
       <p id="progress">Starting…</p>
       <div class="row"><button data-command="a_new" class="main">New Model...</button><button data-command="a_open">Open...</button></div>
       <p>or a finished example:</p>
       <div class="row" id="samples"><button data-sample="frame_3d_two_storey.scm">Two-storey frame</button><button data-sample="slab_on_beams.scm">Slab on beams</button><button data-sample="building.scm">Five-storey building</button></div>
-      <p class="hint">The analysis runs in your browser: your model is not sent anywhere. You can draw the model and its loads here, check the
-        members and make the report. Copying and moving, editing in tables and exchange files (.s2k, DXF) are in the
+      <p class="hint">The analysis runs in your browser: your model is not sent anywhere. You can draw and edit the model and its loads here, check the
+        members and make the report. Options, colours and a change of units are in the
         <a href="https://github.com/Kysuchoicode/rafistruct">desktop program</a>; the commands that are only there are grey here. Provided "as is", without
         warranty: a qualified engineer must check every model and result independently.</p>
     </section>
@@ -64,10 +64,12 @@
 <template id="guide">
   <ol>
     <li><b>Get a model.</b> <i>File &gt; Open Sample</i> has three finished ones, <i>New Model</i> makes a beam, frame or truss from its dimensions or an empty
-      grid to draw on, <i>Open</i> reads a model file (.scm).</li>
+      grid to draw on, <i>Open</i> reads a model file (.scm), <i>File &gt; Import</i> a SAP2000 text file (.s2k) or a DXF drawing.</li>
     <li><b>Draw.</b> <i>Define</i> has the grid, materials and sections. The buttons at the left draw nodes, frames and shells: choose the section in the panel at
       the right, then click grid intersections, or use the quick commands on grid lines and cells. Esc or a right click ends a line. Select the base nodes and
       give them supports with <i>Assign &gt; Joint &gt; Joint Restraints</i>. <i>Undo</i> takes back every change.</li>
+    <li><b>Edit.</b> Select something, then <i>Move</i> (Ctrl+M), <i>Replicate</i> (Ctrl+R), or copy and paste it (Ctrl+C, Ctrl+V). <i>Edit &gt; Interactive Database Editing</i>
+      has nodes, frames, shells, sections, materials and loads as tables: type in the cells, or copy them to Excel and back. The model changes only with <i>Apply</i>.</li>
     <li><b>Loads.</b> <i>Define &gt; Load Cases</i> has the cases; a self-weight multiplier of 1 adds the weight of the model. Select frames, shells or nodes, then use
       the commands of the menu <i>Assign</i>: the view shows the loads of the case. <i>Define &gt; Load Combinations</i> makes those of TCVN 2737, EN 1990 and ASCE 7.</li>
     <li><b>Run Analysis</b> (F5). The line at the bottom gives the largest difference between the reactions and the loads; it must be very small. Read the
@@ -96,6 +98,6 @@
     <a href="THIRD_PARTY_NOTICES.txt">Other software in this page</a>, with the <a href="licenses/README.txt">licence texts</a>.</p>
   <p>Provided "as is", without warranty of any kind. A qualified engineer must check every result independently before using it for a real structure.</p>
 </template>
-<script type="module" src="app-6de0f60b91ec/app.js" onerror="failed()"></script>
+<script type="module" src="app-6cd872c6208d/app.js" onerror="failed()"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 import { Commands, Ribbon, check, choice, closePopup, closeWindow, el, group, menuBar, number, question, radio, read, row, showTree, showWindow, windowOf } from "./ui.js";
 import { memberWindow, outdated, summaryWindow } from "./design.js";
 import { DRAW_MODES, SNAPS } from "./drawing.js";
+import { editTables } from "./edit_tables.js";
 import { definitionList, openForm } from "./forms.js";
 import { View, short } from "./view.js";
 
@@ -235,16 +236,18 @@ addEventListener("beforeunload", (e) => { if (model?.dirty) e.preventDefault(); 
 
 const readFile = async (file) => await discard() && task("Opening…", async () => opened(file.name, await ask("open_model", await file.text())));
 const openFile = () => $("file").click();
+// also exchange files, which the desktop program has in File > Import
+const given = (file) => (/\.[s$]2k$/i.test(file.name) ? readS2k : /\.dxf$/i.test(file.name) ? readDxf : readFile)(file);
 $("file").onchange = () => {
   const [file] = $("file").files;
-  if (file) readFile(file);
+  if (file) given(file);
   $("file").value = "";                    // so that the same file can be opened again
 };
 addEventListener("dragover", (e) => e.preventDefault());
 addEventListener("drop", (e) => {
   e.preventDefault();
   const [file] = e.dataTransfer.files;
-  if (file && ready) readFile(file);
+  if (file && ready) given(file);
 });
 
 const samples = [...$("samples").children].map((b) => {
@@ -360,6 +363,49 @@ const define = (kind) => () => definitionList({ ask, kind, open: form,
     if (!answer.error) changed(answer);
     return answer.error ?? "";
   } });
+
+// --- exchange files
+const choose = (accept, then) => () => el("input", { type: "file", accept, onchange: (e) => { if (e.target.files[0]) then(e.target.files[0]); } }).click();
+const bytes = async (file) => new Uint8Array(await file.arrayBuffer());
+
+// What was not the same in the other program; more: all names, where the text has only some
+function told(title, { report, more }) {
+  showWindow(title, [el("p", {}, report), more ? el("details", {}, el("summary", {}, "All names"), el("pre", {}, more)) : null], [["OK", null, true]], { modal: true });
+}
+
+const readS2k = async (file) => await discard() && task("Importing…", async () => {
+  const answer = await ask("import_s2k", await bytes(file));
+  if (answer.error) return say(NAME, `${answer.error}.`);
+  opened(file.name, answer);
+  return told("Import SAP2000 Text File", answer);
+});
+
+async function readDxf(file) {
+  if (!model) return status(NO_MODEL);
+  const read = {};
+  await task("Reading the drawing…", async () => Object.assign(read, await ask("read_dxf", await bytes(file)), { done: true }));
+  if (read.error) return say(NAME, `${read.error.replace(/\. ?$/, "")}.`);
+  return read.done && form("import_dxf", {}, () => { for (const v of views) v.fit(); }).catch((error) => say(NAME, `${error.message}.`));
+}
+
+const exported = (kind) => () => task("Exporting…", async () => {
+  const made = await ask(`export_${kind}`);
+  if (made.error) return say(NAME, `${made.error}.`);
+  download(new Blob([await ask("take_file")]), `${model.name}.${kind}`);
+  if (made.layers) status(`${$("status").textContent}, ${count(made.layers, "layer")}, in ${made.unit}`);
+  return made.report && told("Export SAP2000 Text File", made);
+});
+
+// --- fast editing
+const copyThem = (assigns) => () => task("Copying…", async () => {
+  const answer = await ask("copy_objects", JSON.stringify(selection), assigns);
+  if (answer.error) throw new Error(`${answer.error}.`);
+  status(answer.said);
+});
+const nudge = (right, up) => [() => (active.view === "3D" ? status("Nudge works in a plan or an elevation") : change("nudge", { view: active.view, right, up })), "selection"];
+// other objects can have the names of the hidden ones now
+const relabelled = (answer) => { for (const v of views) v.hidden = new Set(); return changed(answer); };
+const cellEditor = () => editTables({ ask, title: NAME, selection: () => selection, permit, done: changed, analysed: results }).catch((error) => say(NAME, error.message));
 
 // --- drawing. tool: what the next click draws with
 const tool = { frame: "", shell: "", link: "", n1: "1", n2: "1", size: "0", x: "0", y: "0", z: "0", by: "number", number: "2", spacing: "0", along: "short", brace: "x", pinned: true };
@@ -1000,6 +1046,13 @@ const COMMANDS = {
   a_loads: [display("show_loads"), "view"], a_react: [display("show_reactions"), "shape"],
   ...tools(["a_dnode", "node"], ["a_dframe", "frame"], ["a_qframe", "quick_frame"], ["a_qbeam", "quick_beam"], ["a_qbrace", "quick_brace"], ["a_dshell", "shell"],
     ["a_rshell", "rect_shell"], ["a_pshell", "poly_shell"], ["a_qshell", "quick_shell"], ["a_dlink1", "link1"], ["a_dlink2", "link2"], ["a_reshape", "reshape"]), ...snapTo,
+  a_cut: [() => change("cut", {}), "selection"], a_copy: [copyThem(false), "selection"], a_copy_assigns: [copyThem(true), "selection"],
+  a_paste: [formOf("offset", { paste: true }), "model"], ...forms("selection", { a_move: "offset", a_replicate: "replicate", a_extrude: "extrude", a_merge: "merge", a_paste_assigns: "paste_assigns" }),
+  ...forms("nodes", { a_coords: "coordinates", a_align: "align" }), ...forms("frames", { a_divide: "divide" }), ...forms("shells", { a_mesh: "mesh" }),
+  ...forms("model", { a_template: "template", a_merge_dup: "merge_duplicates" }), a_labels: [() => form("labels", {}, null, relabelled).catch((error) => say(NAME, `${error.message}.`)), "model"],
+  a_nudge_left: nudge(-1, 0), a_nudge_right: nudge(1, 0), a_nudge_up: nudge(0, 1), a_nudge_down: nudge(0, -1),
+  a_crossings: [() => change("crossings", {}), "frames"], a_join: [() => change("join", {}), "frames"], a_dbedit: [cellEditor, "model"],
+  a_import_s2k: [choose(".s2k,.$2k", readS2k), "ready"], a_import_dxf: [choose(".dxf", readDxf), "model"], a_export_s2k: [exported("s2k"), "model"], a_export_dxf: [exported("dxf"), "model"],
   a_new: [newModel, "ready"], a_open: [openFile, "ready"], a_save: [save, "model"], a_saveas: [save, "model"], a_picture: [picture, "view"],
   a_3d: [look("3D"), "view"], a_xy: [look("XY"), "view"], a_xz: [look("XZ"), "view"], a_yz: [look("YZ"), "view"],
   a_up: [() => active.moveLevel(1), "plane"], a_down: [() => active.moveLevel(-1), "plane"],
@@ -1084,11 +1137,12 @@ addEventListener("keydown", (e) => {
   const typing = e.target.matches("input:not([type=checkbox], [type=radio]), select, textarea"), inWindow = e.target.closest("dialog");
   if (e.key === "Escape" && document.querySelector(".popup")) return closePopup();
   if (e.key === "Escape" && inWindow) return inWindow.matches(":modal") ? undefined : closeWindow(inWindow.ariaLabel);
-  const name = { Escape: "Esc", Delete: "Del", PageUp: "PgUp", PageDown: "PgDown" }[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  const name = { Escape: "Esc", Delete: "Del", PageUp: "PgUp", PageDown: "PgDown" }[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key.replace("Arrow", ""));
   const keys = `${e.ctrlKey || e.metaKey ? "Ctrl+" : ""}${e.shiftKey ? "Shift+" : ""}${name}`;
   if (keys === "Ctrl+F1") { e.preventDefault(); return ribbon.fold(!ribbon.folded); }
   const key = KEYS.get(keys);
   if (!key || document.querySelector("dialog:modal") || (typing && !/^F\d+$/.test(name) && keys !== "Ctrl+S" && keys !== "Ctrl+O")) return undefined;
+  if (keys === "Ctrl+C" && !getSelection().isCollapsed) return undefined;         // marked text of the page
   e.preventDefault();
   return commands.run(key);
 });
