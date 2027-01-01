@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>RafiStruct</title>
+<meta name="claude:search" content="Introduction page of RafiStruct, free structural analysis software for frames, trusses, slabs and walls. Shows a steel frame that turns in 3D with its real results, a short video, a sample design report, and the comparison with OpenSees including the known differences. Navy and orange product website.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Logiciel libre et gratuit de calcul de structures : portiques, treillis, dalles et voiles. Ses résultats sont comparés à ceux d’OpenSees, écarts compris.">
+<link rel="icon" href="rafistruct.ico">
+<link rel="alternate" hreflang="en" href="index.html"><link rel="alternate" hreflang="fr" href="fr.html"><link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c2d);--ink:light-dark(#12283f,#e6eff2);--soft:light-dark(#4b6076,#a9bcc9);--zone:light-dark(#dcebee,#12304c);--line:light-dark(#c3d5da,#2b4a66);--navy:#12355b;--acc:#e4572e;--acct:light-dark(#b83c17,#ff8f6b);--bar:light-dark(#12355b,#8fb8d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Barlow,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.3vw,52px);font-weight:700}h2{font-size:clamp(28px,3.2vw,40px);font-weight:700}h3{font-size:21px;font-weight:600}
+p{margin:.8em 0;max-width:68ch}a{color:var(--acct);text-underline-offset:3px}
+img,video{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.zone{background:var(--zone)}
+.hero{background:var(--navy);color:#fff;padding-top:0}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:14px 0}
+nav a{color:#fff;text-decoration:none;padding:10px 0;font-weight:500;font-size:15px}nav a:hover{text-decoration:underline}
+nav .brand{display:flex;gap:10px;align-items:center;font:700 24px Barlow,sans-serif;margin-right:auto}
+nav .lang{display:flex;gap:0 14px}nav .lang a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--acc)}
+nav img{width:40px;height:40px;border-radius:8px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(12px,2vw,32px)}
+.top p{color:#d3e2ea;font-size:17px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:6px;background:#fff;color:var(--navy);font-weight:600;text-decoration:none}
+.btn.two{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #7fa0ba}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#frame{width:100%;height:clamp(300px,40vw,500px);display:block;touch-action:pan-y;cursor:grab}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.modes button{min-height:44px;padding:0 16px;border:1.5px solid #7fa0ba;border-radius:6px;background:none;color:#fff;font:500 15px Inter,sans-serif;cursor:pointer}
+.modes button[aria-pressed=true]{background:#dcebee;border-color:#dcebee;color:var(--navy)}
+#say{min-height:4.8em;margin:.7em 0 0;font-size:14px;color:#d3e2ea}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+video{width:100%;height:auto;margin-top:28px;border-radius:8px;border:1px solid var(--line);background:var(--navy)}
+.bars{margin:28px 0 0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 24px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bars small{display:block;color:var(--soft);font-size:14px;line-height:1.45}
+.track{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:10px}
+.track i{display:block;height:14px;background:var(--bar);border-radius:0 3px 3px 0}.track .hi{background:var(--acc)}
+.track b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:24px}
+th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-top:1px solid var(--line)}th{font-weight:600;color:var(--soft);font-size:14px;border:0;padding-bottom:8px}
+td:first-child{font-weight:600}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:28px 0 0}
+.big b{display:block;font:700 clamp(30px,3.6vw,46px)/1.1 Barlow,sans-serif}.big span{color:var(--soft);font-size:15px}
+iframe{width:100%;height:620px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:24px;display:block}
+.ways>div{border-top:4px solid var(--acc);padding-top:16px}.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}.pages img{width:100%;height:auto}.soon{display:inline-block;font-weight:600;color:var(--acct)}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul.plain{padding-left:1.1em;margin:.8em 0}ul.plain li{margin:.4em 0}
+footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90ch}footer b{color:#fff}
+@media(max-width:860px){.pages{grid-template-columns:repeat(2,minmax(0,1fr))}.top,.two-col{grid-template-columns:minmax(0,1fr)}.ways{gap:20px}.big{grid-template-columns:repeat(2,minmax(0,1fr))}.bars li{grid-template-columns:minmax(0,1fr)}nav a:not(.brand){font-size:14px}}
+@media(max-width:1100px){nav .lang{order:1;margin-left:auto}nav .brand{order:0;margin-right:0}nav::after{content:"";order:2;width:100%}nav>a:not(.brand){order:3}}
+@media(max-width:600px){.ways{grid-template-columns:minmax(0,1fr)}nav{column-gap:14px}nav .brand{font-size:20px;gap:8px}nav img{width:34px;height:34px}nav .lang{gap:0 8px}nav .lang a{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:500;color:var(--soft)}.stack td:first-child::before{display:none}iframe{height:480px}}
+@media(max-width:380px){nav{column-gap:8px}nav .brand{font-size:18px;gap:6px}nav img{width:30px;height:30px}nav>a:not(.brand){margin-right:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+
+<header class="band hero"><div class="in">
+<nav aria-label="Menu principal"><a class="brand" href="#start"><img src="rafistruct-logo.svg" alt="">RafiStruct</a><a href="#video">Vidéo</a><a href="#web">Version web</a><a href="#accuracy">Précision</a><a href="#checks">Vérifications</a><a href="#report">Exemple de note</a><a href="#get">Télécharger</a><span class="lang" role="group" aria-label="Langue"><a href="index.html" hreflang="en" lang="en">English</a><a href="fr.html" hreflang="fr" lang="fr" aria-current="true">Français</a><a href="vi.html" hreflang="vi" lang="vi">Tiếng Việt</a></span></nav>
+<div class="top" id="start">
+<div><h1>Logiciel gratuit de calcul de structures pour portiques, treillis, dalles et voiles</h1>
+<p>RafiStruct est un logiciel Windows pour ingénieurs. Il calcule la structure, vérifie les éléments en acier et en béton selon les Eurocodes et les normes américaines et vietnamiennes, et indique l’article de la norme derrière chaque résultat.</p>
+<p>Voyez ses résultats ici avant d’installer quoi que ce soit : faites tourner le bâtiment, puis regardez plus bas la comparaison des valeurs avec OpenSees.</p>
+<div class="act"><a class="btn" href="#accuracy">Comparer avec OpenSees</a><a class="btn two" href="#get">Obtenir RafiStruct</a></div></div>
+<div><canvas id="frame" role="img" aria-label="Ossature en acier de trois niveaux avec sa déformée, ses moments fléchissants ou ses taux de travail, calculés par RafiStruct"></canvas>
+<div class="modes" role="group" aria-label="Résultat affiché"><button id="mode-u">Déformée</button><button id="mode-m">Moment fléchissant</button><button id="mode-r">Taux de travail</button></div>
+<p id="say" aria-live="polite"></p></div>
+</div></div></header>
+
+<section class="band" id="video"><div class="in"><h2>Du modèle type à la vérification en une minute</h2>
+<p>Enregistré dans le logiciel lui-même. La vidéo commence par le bâtiment ci-dessus et se termine par une dalle en béton et un immeuble de bureaux en béton de cinq niveaux. Le logiciel, le commentaire et les légendes de la vidéo sont en anglais.</p>
+<video controls playsinline preload="none" width="1600" height="970" poster="tour-poster.jpg" src="rafistruct-tour.mp4"></video></div></section>
+
+<section class="band zone" id="web"><div class="in"><h2>Essayez-le dans votre navigateur</h2>
+<p>La version web ne demande ni installation ni compte. Le calcul s’exécute sur votre propre ordinateur, dans le navigateur, et votre modèle n’est envoyé nulle part. Elle reprend le code de calcul et l’interface du logiciel Windows.</p><p id="get-web"></p>
+<div class="two-col" style="margin-top:24px"><img src="web-version.jpg" width="1600" height="956" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)" alt="Dalle sur poutres dans la version web de RafiStruct, en 3D colorée selon le moment M11 et en plan avec ses déplacements">
+<div><h3>Ce que vous pouvez faire</h3><ul class="plain"><li>Ouvrir un exemple, un modèle prêt à l’emploi ou votre propre fichier .scm</li><li>Lancer le calcul, lire les tableaux de résultats et enregistrer le modèle</li><li>Tourner le modèle en 3D, avec la déformée, les modes de vibration, les diagrammes d’efforts et les efforts des dalles en couleurs</li></ul>
+<h3 style="margin-top:20px">Ce qui demande le logiciel Windows</h3><ul class="plain"><li>Dessiner et modifier un modèle</li><li>Vérifier les éléments en acier et en béton</li><li>Produire la note de calcul en PDF ou Word</li></ul></div></div>
+<p style="margin-top:20px">La première visite charge environ 25 Mo ; ensuite, le navigateur garde les fichiers. Les grands modèles de dalles sont plus rapides dans le logiciel Windows. La version web est uniquement en anglais.</p></div></section>
+
+<section class="band" id="accuracy"><div class="in"><h2>Portiques : mêmes résultats qu’OpenSees. Dalles et voiles : résultats proches avec un maillage fin.</h2>
+<p>OpenSees est un logiciel de calcul à code source ouvert, destiné à la recherche en génie des structures et en génie parasismique. Nous avons calculé les mêmes 317 modèles avec les deux logiciels. Parmi eux, 232 ont été générés au hasard, pour que personne ne puisse choisir les plus faciles. Les résultats d’OpenSees sont conservés avec le code source : chacun peut refaire la comparaison.</p>
+<div class="big"><div><b>200 sur 200</b><span>portiques aléatoires identiques en calcul linéaire</span></div><div><b>499 000</b><span>valeurs comparées dans 317 modèles</span></div><div><b>28 sur 28</b><span>modèles avec liaisons cinématiques entre nœuds identiques</span></div><div><b>2 753</b><span>tests automatiques du code source public réussis le 1er janvier 2027</span></div></div>
+<ul class="bars" id="bars"></ul>
+<p class="note">Plus grand écart trouvé, en pourcentage de la plus grande valeur de même nature dans le cas de charge. L’échelle est logarithmique : chaque quart de la largeur représente un facteur 100. « Identique » signifie à 0,0002 % près. « Thin » (mince) et « Thick » (épais) sont les deux types de coque ; Thin est le type par défaut. Avec un maillage grossier, les écarts sont plus grands pour les dalles et les voiles. <a href="#differences">Voir que faire</a>.</p>
+</div></section>
+
+<section class="band zone" id="building"><div class="in"><h2>Un bâtiment complet, des charges au ferraillage</h2>
+<p>Un immeuble de bureaux en béton de cinq niveaux, avec 171 poutres et poteaux, vent et séisme, dimensionné selon les normes vietnamiennes TCVN 2737:2023 et TCVN 5574:2018. OpenSees a calculé le même modèle.</p>
+<div class="two-col" style="margin-top:28px"><img src="office.jpg" width="770" height="635" style="height:auto;border-radius:8px;border:1px solid var(--line)" alt="Immeuble de bureaux en béton de cinq niveaux dans RafiStruct, poutres et poteaux colorés selon le taux de travail">
+<table style="margin:0"><thead><tr><th>RafiStruct et OpenSees</th><th style="width:38%">Résultat</th></tr></thead><tbody>
+<tr><td>Dix cas de charge, déplacements et efforts dans les barres</td><td>identique</td></tr>
+<tr><td>15 périodes de vibration et leurs taux de masse</td><td>identique</td></tr>
+<tr><td>Spectre de réponse, déplacements et efforts dans les barres</td><td>identique</td></tr>
+</tbody></table></div>
+<p class="note">Ici, « identique » signifie à 0,0000001 % près. OpenSees ne calcule pas le ferraillage. Les vérifications des éléments sont comparées à des exemples publiés, indiqués plus bas.</p></div></section>
+
+<section class="band" id="differences"><div class="in"><h2>Où les résultats diffèrent, et que faire</h2>
+<p>Voici les écarts les plus importants pour le dimensionnement. La liste complète est dans le fichier TECHNICAL_NOTES.md du code source (en anglais).</p>
+<table class="stack"><thead><tr><th style="width:26%">Cas</th><th style="width:44%">Ce que nous avons constaté</th><th>Que faire</th></tr></thead><tbody>
+<tr><td>Séisme selon ASCE 7-16</td><td>Les efforts ne sont pas ajustés à l’effort tranchant à la base de l’article 12.8. Le logiciel le signale.</td><td>Ajustez vous-même le cas sismique.</td></tr>
+<tr><td>Poteaux en acier à section variable selon EN 1993-1-1</td><td>Pour un poteau publié, le coefficient de charge critique est de 3,6 au lieu de 3,23, soit environ 11 % du côté défavorable à la sécurité.</td><td>Gardez une marge, ou vérifiez la charge critique avec un autre logiciel.</td></tr>
+<tr><td>Dalles et voiles avec un maillage grossier</td><td>Moments dans les poutres d’une ossature à travées de 6 × 5 m, avec 4 × 4, 8 × 8 et 16 × 16 éléments par travée : écarts de 5,9 %, 1,7 % et 1,5 % avec Thin ; 17 %, 5,6 % et 2,2 % avec Thick. Voiles de quelques éléments seulement : jusqu’à 5,5 % d’écart sur les déplacements.</td><td>Utilisez des coques Thin et des éléments d’environ 0,4 m. Affinez le maillage jusqu’à ce que les résultats ne changent plus.</td></tr>
+<tr><td>Efforts de membrane dans les dalles et les voiles</td><td>Les deux logiciels utilisent des éléments différents pour ces efforts. Jusqu’à 38 % d’écart pour des voiles à maillage grossier. Dans l’ossature ci-dessus, avec le maillage le plus fin, 14 % avec Thin et 5 % avec Thick ; dans un voile seul, 1,5 %.</td><td>Ne dimensionnez pas pour une seule valeur de pointe. Affinez le maillage et comparez de nouveau les efforts.</td></tr>
+<tr><td>Réservoirs et murs de sous-sol</td><td>Moments fléchissants à 1,1 % près, efforts tranchants à 5,6 % près, efforts de membrane avec jusqu’à 8,3 % d’écart aux arêtes entre les parois.</td><td>Affinez le maillage le long de ces arêtes.</td></tr>
+<tr><td>Effort tranchant dans les dalles Thick</td><td>Peu fiable avec un maillage grossier près des appuis où le bord peut tourner.</td><td>Utilisez des coques Thin, ou un maillage fin à cet endroit.</td></tr>
+<tr><td>Poutre dessinée le long du bord supérieur d’un voile</td><td>Le moment au droit du voile dépend du maillage et peut être surestimé de 50 %, ce qui sous-estime le moment à mi-travée.</td><td>Dessinez l’axe de la poutre à sa hauteur réelle, une demi-hauteur de poutre sous le bord.</td></tr>
+<tr><td>P-Delta des barres élancées</td><td>Avec un élément par barre, les déplacements présentaient 0,7 % d’écart pour une console à la moitié de sa charge critique.</td><td>Divisez les barres très élancées en deux éléments ou plus.</td></tr>
+<tr><td>Non comparé avec OpenSees</td><td>Dalles et voiles soumis à la température, flexion des cornières, charge au centre de cisaillement des profilés en U, excentricité accidentelle sous séisme. Nous les avons comparés à des solutions analytiques et aux équations de la statique.</td><td>Vérifiez-les de façon indépendante s’ils sont déterminants pour votre projet.</td></tr>
+</tbody></table></div></section>
+
+<section class="band zone" id="checks"><div class="in"><h2>Vérifications des éléments, comparées à des exemples publiés</h2>
+<p>Quand un cas sort du domaine couvert, le logiciel répond « not supported » (non pris en charge) et dit pourquoi. Ce qu’il ne vérifie pas du tout, comme la fissuration, est indiqué plus bas.</p>
+<table class="stack"><thead><tr><th style="width:24%">Norme</th><th style="width:36%">Domaine couvert</th><th>Comparé avec</th></tr></thead><tbody>
+<tr><td>EN 1993-1-1</td><td>Profilés en acier I et H, classes 1 à 3, avec torsion</td><td>Exemples publiés par le SCI, le JRC et d’autres, à 1 % près</td></tr>
+<tr><td>AISC 360-22 (LRFD)</td><td>Profilés en acier I et H, avec torsion</td><td>AISC Design Examples v16.0, à 1 % près</td></tr>
+<tr><td>TCVN 5575:2024</td><td>Profilés en acier I et H, élastique</td><td>13 poutres publiées, à 0,3 % près</td></tr>
+<tr><td>EN 1992-1-1</td><td>Poutres et poteaux rectangulaires, jusqu’à C50/60</td><td>Exemples publiés, à 1 % près</td></tr>
+<tr><td>ACI 318-19 (SI)</td><td>Poutres et poteaux rectangulaires, fc′ jusqu’à 55 MPa</td><td>Exemples publiés, à 1 % près (1,5 % pour deux sections d’acier)</td></tr>
+<tr><td>TCVN 5574:2018</td><td>Poutres et poteaux rectangulaires, B15 à B60</td><td>Exemples publiés, à 1 % près. Nous n’avons trouvé aucun exemple publié de flexion déviée</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="scope"><div class="in two-col">
+<div><h2>Conçu pour les bâtiments</h2>
+<ul class="plain"><li>Portiques 2D et 3D, treillis, dalles et voiles</li><li>P-Delta et grands déplacements (barres)</li><li>Liaisons élastiques, contacts, crochets, ressorts, barres travaillant uniquement en traction</li><li>Planchers rigides et autres liaisons entre nœuds, excentrements d’extrémité, barres à section variable</li><li>Modes de vibration et spectres de réponse selon TCVN 9386-1:2025, EN 1998-1 et ASCE 7-16</li><li>Combinaisons selon EN 1990, ASCE 7-16 et TCVN 2737:2023</li><li>Lit et écrit les fichiers texte .s2k et les dessins DXF ; modifie les tableaux avec Excel</li><li>Note de calcul en PDF ou Word</li><li>Connexion facultative avec Claude Desktop, qui peut lire le modèle et proposer des modifications soumises à votre accord</li></ul>
+<h3 style="margin-top:28px">Absent de la version 1.0</h3>
+<ul class="plain"><li>Vérification des éléments avec les combinaisons sismiques, et dispositions constructives parasismiques</li><li>Fissuration, flèche et ancrage du béton armé ; dimensionnement des dalles, des voiles et du poinçonnement</li><li>Vérification des profilés creux, en U, en T et des cornières en acier</li><li>Câbles, pushover, précontrainte, coques triangulaires</li></ul></div>
+<figure style="margin:0"><img src="slab-moments.jpg" width="1270" height="580" style="height:auto;border-radius:8px;border:1px solid var(--line)" alt="Dalle en béton sur poutres et poteaux, colorée selon le moment fléchissant"><figcaption class="note" style="margin-top:10px">Moments fléchissants M11 dans une dalle à deux travées, tirés d’un exemple fourni avec le code source.</figcaption></figure>
+</div></section>
+
+<section class="band zone" id="report"><div class="in"><h2>Lisez une note de calcul avant de vous y fier</h2>
+<p>RafiStruct rédige toute la note de calcul en PDF ou Word : modèle, charges, équilibre, résultats, métré et vérification des éléments. Voici quatre des 16 pages pour l’ossature en acier. Les notes sont rédigées en anglais.</p>
+<div class="pages"><img src="report-page-1.jpg" alt="Page de garde de la note de calcul"><img src="report-page-2.jpg" alt="Page de la note avec le modèle et ses nœuds"><img src="report-page-3.jpg" alt="Page de la note avec l’équilibre et la déformée"><img src="report-page-4.jpg" alt="Page de la note avec les vérifications d’un élément"></div>
+<h3 style="margin-top:40px">Tous les chiffres de la vérification d’un élément</h3>
+<p>La note de vérification sous forme de page web, ici pour huit barres de l’ossature, selon EN 1993-1-1. Pour chacune, elle donne les efforts, l’article, les données de la formule et le taux de travail : vous pouvez refaire le calcul à la main. <a href="sample-report.html">Ouvrir la note dans sa propre page</a></p>
+<iframe src="sample-report.html" title="Exemple de note de vérification" loading="lazy"></iframe></div></section>
+
+<section class="band" id="get"><div class="in"><h2>Trois façons de l’obtenir</h2>
+<p>Gratuit et à code source ouvert, sous licence MIT, sans compte ni clé de licence. Vos modèles restent sur votre ordinateur ; la connexion avec Claude Desktop est désactivée tant que vous ne l’activez pas, et ce que Claude lit alors est envoyé à Anthropic. Il faut Windows 10 64 bits (version 1809) ou plus récent et un pilote graphique avec OpenGL 3.2.</p>
+<div class="ways">
+<div><h3>Programme d’installation Windows</h3><p>Ne demande ni Python ni droits d’administrateur. Il n’est pas signé avec un certificat payant : Windows peut donc afficher un avertissement au premier lancement. Avant d’ouvrir le fichier, comparez son empreinte SHA-256 avec celle publiée à côté du fichier sur GitHub.</p><p id="get-installer"></p></div>
+<div><h3>Installation avec Python</h3><p>Pour Python 3.11 ou plus récent. Vous pouvez aussi lancer le calcul depuis vos propres scripts.</p><p id="get-pip"></p></div>
+<div><h3>Lire le code source</h3><p>Chaque formule de vérification cite son article, et les résultats d’OpenSees sont conservés avec les tests.</p><p id="get-source"></p></div>
+</div></div></section>
+
+<section class="band zone" id="author"><div class="in two-col">
+<div><h2>Qui l’a créé, et pourquoi</h2>
+<p>Je m’appelle Ta Ngoc Thien. Je suis ingénieur en génie civil et responsable des études, avec plus de 15 ans d’expérience dans la conception et la construction de ponts et de ports en Asie et en Afrique.</p>
+<p>Les logiciels de structure coûtent cher, surtout pour les étudiants et les ingénieurs des petites entreprises. J’ai créé RafiStruct pour leur donner un outil performant, digne de confiance et utilisable en toute légalité.</p>
+<p>C’est aussi ma contribution à la communauté des ingénieurs : chacun peut le télécharger et l’utiliser gratuitement.</p>
+<ul class="plain" style="margin-top:20px"><li>Un ingénieur doit pouvoir voir comment un résultat a été calculé. RafiStruct montre l’article et les chiffres derrière chaque vérification.</li><li>Si vous avez déjà un logiciel commercial, utilisez RafiStruct comme second contrôle indépendant.</li><li>Les étudiants peuvent lire le code source et suivre un calcul du modèle jusqu’au ferraillage.</li><li>Il comprend les normes vietnamiennes, à côté des Eurocodes et des normes américaines.</li></ul></div>
+<div><h2>Erreurs et suggestions</h2>
+<p>Si un résultat vous paraît faux ou s’il manque quelque chose, signalez-le sur GitHub Issues. Un petit modèle qui montre l’erreur est ce qui aide le plus. Il faut un compte GitHub gratuit.</p>
+<p>Tout le monde peut lire ce que vous y écrivez et joignez : n’y mettez pas de données de projet confidentielles.</p>
+<p id="get-issues"></p></div>
+</div></section>
+
+<footer class="band"><div class="in"><p><b>Avant de l’utiliser pour un ouvrage réel.</b> RafiStruct est fourni « en l’état », sans garantie. Il ne remplace pas le jugement de l’ingénieur : un ingénieur qualifié doit contrôler de façon indépendante chaque modèle, donnée et résultat, et reste responsable du projet. Les comparaisons ne couvrent que les modèles et fonctions cités ici.</p>
+<p>Les comparaisons ont été faites avec OpenSeesPy 3.8.0 en décembre 2026. RafiStruct est un projet indépendant, sans lien avec le projet OpenSees.</p>
+<p>Copyright (c) 2026 Ta Ngoc Thien. Gratuit et à code source ouvert, sous licence MIT.</p></div></footer>
+
+<script src="model.js"></script>
+<script>{
+// Addresses for the launch. An empty one shows its "not yet" text.
+const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:"",source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
+// web: "app/"  installer: "https://github.com/Kysuchoicode/rafistruct/releases"  pip: 'pip install "rafistruct[gui]"' (a command, not an address)
+const DEC=",",num=(x,k)=>x.toFixed(k).replace(".",DEC),CHECKS={"buckling + torsion":"flambement + torsion","bending + torsion":"flexion + torsion"};
+const NAMES={web:"Ouvrir la version web",installer:"Télécharger le programme d’installation",source:"Ouvrir sur GitHub",issues:"Signaler une erreur ou proposer une amélioration"};
+for(const k in LINKS){const p=document.getElementById("get-"+k),e=document.createElement(LINKS[k]?(k==="pip"?"code":"a"):"span");
+ if(!LINKS[k]){e.className="soon";e.textContent=k==="web"?"En développement, pas encore ouverte":"Bientôt disponible"}else if(k==="pip")e.textContent=LINKS[k];else{e.href=LINKS[k];e.textContent=NAMES[k]}
+ p.append(e)}
+const rows=[
+["Bâtiment en béton de cinq niveaux","Cas statiques, périodes et spectre de réponse",1.5e-6,"&lt;\u202f0,000001\u202f%"],
+["Dalles en flexion, Thin et Thick","14 modèles aléatoires",1e-4,"&lt;\u202f0,0001\u202f%"],
+["Portiques, calcul linéaire","200 modèles aléatoires : relâchements, ressorts, liaisons, planchers rigides",2e-4,"0,0002\u202f%"],
+["Grands déplacements","Déplacements ; moments 0,2 %",.28,"0,28\u202f%"],
+["Portiques, P-Delta","Un élément par barre contre 16 dans OpenSees",.66,"0,66\u202f%"],
+["Voile, maillage fin","Thin, efforts de membrane ; déplacements 0,16 %",1.5,"1,5\u202f%"],
+["Ossature, dalle et voile, maillage fin","Thin, efforts dans les poutres et poteaux ; moments de dalle 0,4 %",2.2,"2,2\u202f%"],
+["Ossature, dalle et voile, maillage fin","Thick, effort tranchant dans la dalle ; moments de dalle 0,5 %, de poutre 2,2 %",6.9,"6,9\u202f%"],
+["Ossature, dalle et voile, maillage fin","Thin, efforts de membrane ; Thick 5 %",14.4,"14\u202f%"]];
+document.getElementById("bars").innerHTML=rows.map(([a,b,v,t])=>`<li><div><strong>${a}</strong><small>${b}</small></div><div class="track"><i class="${v>5?"hi":""}" style="width:${((Math.log10(v)+6)/8*100).toFixed(1)}%"></i><b>${t}</b></div></li>`).join("");
+
+const cv=document.getElementById("frame"),g=cv.getContext("2d"),say=document.getElementById("say"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const C=[9,5,5.2],SC=40,W={"Column H200":4,"Beam X 300":4,"Beam Y 240":3,"Brace H100":2};
+let mode="u",yaw=-.62,pitch=.36,t0=0,pick=null,raf=0,hits=[],seen=true;
+const text={
+u:"Déplacements agrandis 40 fois, combinaison 1,35 charges permanentes + 1,5 charges d’exploitation + 0,9 vent. Le plus grand est de 38 mm. Faites glisser pour tourner, touchez une barre pour ses valeurs.",
+m:"Moment fléchissant autour de l’axe fort, même combinaison, tracé du côté tendu. Le plus grand est de MMAX kNm. Faites glisser pour tourner, touchez une barre pour ses valeurs.",
+r:"Taux de travail selon EN 1993-1-1 : bleu jusqu’à 0,50, vert jusqu’à 0,70, jaune jusqu’à 0,90. Les 93 barres sont vérifiées et le taux maximal est de 0,86. Touchez une barre pour voir l’article appliqué."};
+text.m=text.m.replace("MMAX",Math.round(Math.max(...MEMBERS.flatMap(o=>o.m.map(Math.abs)))));
+const ratio=r=>r<=.5?"#6fa8e0":r<=.7?"#4fc07a":r<=.9?"#f2cf3a":r<=1?"#f58a3c":"#e5484d";
+const mix=k=>{const a=[196,216,226],b=[255,112,66];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`};
+function view(){const w=cv.clientWidth,h=cv.clientHeight,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),s=Math.min(w/23.5,h/17.5),D=48;
+ return p=>{const x=p[0]-C[0],y=p[1]-C[1],z=p[2]-C[2],a=x*cy-y*sy,b=x*sy+y*cy,d=b*cp-z*sp,f=D/(D+d);return[w/2+a*s*f,h*.46-(b*sp+z*cp)*s*f,d]}}
+const at=(o,k,n)=>o.a.map((v,i)=>v+(o.b[i]-v)*k/n);
+function draw(now){raf=0;const w=cv.clientWidth,h=cv.clientHeight,q=devicePixelRatio||1;
+ if(cv.width!==Math.round(w*q)||cv.height!==Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
+ g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);g.lineCap=g.lineJoin="round";
+ const P=view(),line=(pts,c,l)=>{g.strokeStyle=c;g.lineWidth=l;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+ for(const y of[0,5,10])line([P([-1,y,0]),P([19,y,0])],"#2d5379",1);for(const x of[0,6,12,18])line([P([x,-1,0]),P([x,11,0])],"#2d5379",1);
+ for(const x of[0,6,12,18])for(const y of[0,5,10]){const p=P([x,y,0]);g.fillStyle="#e4572e";g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+7,p[1]+11);g.lineTo(p[0]-7,p[1]+11);g.fill()}
+ const f=still?1:(1-Math.cos((now-t0)/800))/2;hits=[];
+ const items=MEMBERS.map(o=>{const n=o.u.length-1;return{o,pts:o.u.map((u,i)=>{const p=at(o,i,n);return P(mode==="u"?p.map((v,j)=>v+u[j]/1000*SC*f):p)}),d:P(at(o,1,2))[2]}}).sort((a,b)=>b.d-a.d);
+ if(mode==="u")for(const{o}of items)line([P(o.a),P(o.b)],"#345b80",1);
+ for(const{o,pts}of items){const l=W[o.s]+(o===pick?3:0);hits.push([o,pts]);
+  if(mode==="m"){const n=o.m.length-1,e=o.m.map((m,i)=>P(at(o,i,n).map((v,j)=>v-o.y[j]*m/60)));
+   g.fillStyle="rgba(255,140,100,.5)";g.beginPath();g.moveTo(...P(o.a).slice(0,2));e.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(...P(o.b).slice(0,2));g.fill();line(e,"#ff9a76",1)}
+  if(mode==="u")for(let i=1;i<pts.length;i++){const m=(Math.hypot(...o.u[i])+Math.hypot(...o.u[i-1]))/2;line([pts[i-1],pts[i]],o===pick?"#fff":mix(Math.min(1,m*f/30)),l)}
+  else line(pts,o===pick?"#fff":mode==="r"?ratio(o.r):"#c4d8e2",mode==="m"?l*.7:l)}
+ if(mode==="u"&&!still&&seen)ask()}
+const ask=()=>{raf=raf||requestAnimationFrame(draw)};
+function tell(){const o=pick;say.textContent=!o?text[mode]:`${o.n}, ${o.s} : déplacement maximal ${num(Math.max(...o.u.map(u=>Math.hypot(...u))),1)} mm, moment maximal ${num(Math.max(...o.m.map(Math.abs)),1)} kNm, taux de travail ${num(o.r,2)} (${CHECKS[o.c]||o.c}, ${o.cl}, combinaison ${o.cb}).`}
+function set(m){mode=m;for(const k of"umr")document.getElementById("mode-"+k).setAttribute("aria-pressed",k===m);t0=performance.now();tell();ask()}
+for(const k of"umr")document.getElementById("mode-"+k).addEventListener("click",()=>{pick=null;set(k)});
+let from=null;
+cv.addEventListener("pointerdown",e=>{from=[e.clientX,e.clientY,yaw,pitch,0];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];if(Math.hypot(x,y)>5)from[4]=1;if(from[4]){yaw=from[2]+x*.008;if(e.pointerType==="mouse")pitch=Math.max(.02,Math.min(1.4,from[3]+y*.006));ask()}});
+cv.addEventListener("pointercancel",()=>from=null);
+cv.addEventListener("pointerup",e=>{if(from&&!from[4]){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=14;pick=null;
+ for(const[o,p]of hits)for(let i=1;i<p.length;i++){const[a,c]=[p[i-1],p[i]],dx=c[0]-a[0],dy=c[1]-a[1],k=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-a[0]-k*dx,y-a[1]-k*dy);if(d<best){best=d;pick=o}}
+ tell();ask()}from=null});
+const size=new ResizeObserver(ask);size.observe(cv);
+const see=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)ask()});see.observe(cv);
+for(const td of document.querySelectorAll(".stack td"))td.dataset.l=td.closest("table").rows[0].cells[td.cellIndex].textContent;
+set("u");
+}</script></body></html>

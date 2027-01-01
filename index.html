@@ -1,2 +1,235 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>RafiStruct</title><meta http-equiv="refresh" content="0; url=privacy.html"></head><body><a href="privacy.html">RafiStruct privacy policy</a></body></html>
+<html lang="en"><head><meta charset="utf-8">
+<title>RafiStruct</title>
+<meta name="claude:search" content="Introduction page of RafiStruct, free structural analysis software for frames, trusses, slabs and walls. Shows a steel frame that turns in 3D with its real results, a short video, a sample design report, and the comparison with OpenSees including the known differences. Navy and orange product website.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free structural analysis software for frames, trusses, slabs and walls. See how its results compare with OpenSees, including where they differ.">
+<link rel="icon" href="rafistruct.ico">
+<link rel="alternate" hreflang="en" href="index.html"><link rel="alternate" hreflang="fr" href="fr.html"><link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c2d);--ink:light-dark(#12283f,#e6eff2);--soft:light-dark(#4b6076,#a9bcc9);--zone:light-dark(#dcebee,#12304c);--line:light-dark(#c3d5da,#2b4a66);--navy:#12355b;--acc:#e4572e;--acct:light-dark(#b83c17,#ff8f6b);--bar:light-dark(#12355b,#8fb8d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Barlow,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.3vw,52px);font-weight:700}h2{font-size:clamp(28px,3.2vw,40px);font-weight:700}h3{font-size:21px;font-weight:600}
+p{margin:.8em 0;max-width:68ch}a{color:var(--acct);text-underline-offset:3px}
+img,video{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.zone{background:var(--zone)}
+.hero{background:var(--navy);color:#fff;padding-top:0}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:14px 0}
+nav a{color:#fff;text-decoration:none;padding:10px 0;font-weight:500;font-size:15px}nav a:hover{text-decoration:underline}
+nav .brand{display:flex;gap:10px;align-items:center;font:700 24px Barlow,sans-serif;margin-right:auto}
+nav .lang{display:flex;gap:0 14px}nav .lang a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--acc)}
+nav img{width:40px;height:40px;border-radius:8px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(12px,2vw,32px)}
+.top p{color:#d3e2ea;font-size:17px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:6px;background:#fff;color:var(--navy);font-weight:600;text-decoration:none}
+.btn.two{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #7fa0ba}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#frame{width:100%;height:clamp(300px,40vw,500px);display:block;touch-action:pan-y;cursor:grab}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.modes button{min-height:44px;padding:0 16px;border:1.5px solid #7fa0ba;border-radius:6px;background:none;color:#fff;font:500 15px Inter,sans-serif;cursor:pointer}
+.modes button[aria-pressed=true]{background:#dcebee;border-color:#dcebee;color:var(--navy)}
+#say{min-height:4.8em;margin:.7em 0 0;font-size:14px;color:#d3e2ea}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+video{width:100%;height:auto;margin-top:28px;border-radius:8px;border:1px solid var(--line);background:var(--navy)}
+.bars{margin:28px 0 0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 24px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bars small{display:block;color:var(--soft);font-size:14px;line-height:1.45}
+.track{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:10px}
+.track i{display:block;height:14px;background:var(--bar);border-radius:0 3px 3px 0}.track .hi{background:var(--acc)}
+.track b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:24px}
+th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-top:1px solid var(--line)}th{font-weight:600;color:var(--soft);font-size:14px;border:0;padding-bottom:8px}
+td:first-child{font-weight:600}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:28px 0 0}
+.big b{display:block;font:700 clamp(30px,3.6vw,46px)/1.1 Barlow,sans-serif}.big span{color:var(--soft);font-size:15px}
+iframe{width:100%;height:620px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:24px;display:block}
+.ways>div{border-top:4px solid var(--acc);padding-top:16px}.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}.pages img{width:100%;height:auto}.soon{display:inline-block;font-weight:600;color:var(--acct)}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul.plain{padding-left:1.1em;margin:.8em 0}ul.plain li{margin:.4em 0}
+footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90ch}footer b{color:#fff}
+@media(max-width:860px){.pages{grid-template-columns:repeat(2,minmax(0,1fr))}.top,.two-col{grid-template-columns:minmax(0,1fr)}.ways{gap:20px}.big{grid-template-columns:repeat(2,minmax(0,1fr))}.bars li{grid-template-columns:minmax(0,1fr)}nav a:not(.brand){font-size:14px}}
+@media(max-width:1100px){nav .lang{order:1;margin-left:auto}nav .brand{order:0;margin-right:0}nav::after{content:"";order:2;width:100%}nav>a:not(.brand){order:3}}
+@media(max-width:600px){.ways{grid-template-columns:minmax(0,1fr)}nav{column-gap:14px}nav .brand{font-size:20px;gap:8px}nav img{width:34px;height:34px}nav .lang{gap:0 8px}nav .lang a{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:500;color:var(--soft)}.stack td:first-child::before{display:none}iframe{height:480px}}
+@media(max-width:380px){nav{column-gap:8px}nav .brand{font-size:18px;gap:6px}nav img{width:30px;height:30px}nav>a:not(.brand){margin-right:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+
+<header class="band hero"><div class="in">
+<nav aria-label="Main"><a class="brand" href="#start"><img src="rafistruct-logo.svg" alt="">RafiStruct</a><a href="#video">Video</a><a href="#web">Web version</a><a href="#accuracy">Accuracy</a><a href="#checks">Design checks</a><a href="#report">Sample report</a><a href="#get">Get it</a><span class="lang" role="group" aria-label="Language"><a href="index.html" hreflang="en" lang="en" aria-current="true">English</a><a href="fr.html" hreflang="fr" lang="fr">Français</a><a href="vi.html" hreflang="vi" lang="vi">Tiếng Việt</a></span></nav>
+<div class="top" id="start">
+<div><h1>Free structural analysis software for frames, trusses, slabs and walls</h1>
+<p>RafiStruct is a Windows program for engineers. It analyses the structure, checks steel and concrete members to Eurocode, American and Vietnamese codes, and shows the clause behind every result.</p>
+<p>You can see its results here before you install anything: turn the building, then see below how the numbers compare with OpenSees.</p>
+<div class="act"><a class="btn" href="#accuracy">Compare with OpenSees</a><a class="btn two" href="#get">Get RafiStruct</a></div></div>
+<div><canvas id="frame" role="img" aria-label="Three-storey steel frame with its deformed shape, bending moments or utilisation ratios, calculated by RafiStruct"></canvas>
+<div class="modes" role="group" aria-label="Result shown"><button id="mode-u">Deformed shape</button><button id="mode-m">Bending moment</button><button id="mode-r">Design ratio</button></div>
+<p id="say" aria-live="polite"></p></div>
+</div></div></header>
+
+<section class="band" id="video"><div class="in"><h2>From template to design check in one minute</h2>
+<p>Recorded in the program itself, with a spoken explanation. It starts with the building above and ends with a concrete slab and a five-storey concrete office.</p>
+<video controls playsinline preload="none" width="1600" height="970" poster="tour-poster.jpg" src="rafistruct-tour.mp4"></video></div></section>
+
+<section class="band zone" id="web"><div class="in"><h2>Try it in your browser</h2>
+<p>The web version needs no installation and no account. The analysis runs on your own computer, inside the browser, and your model is not sent anywhere. It has the calculation code and the look of the Windows program.</p><p id="get-web"></p>
+<div class="two-col" style="margin-top:24px"><img src="web-version.jpg" width="1600" height="956" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)" alt="Slab on beams in the web version of RafiStruct, in 3D coloured by bending moment M11 and in plan with its displacements">
+<div><h3>What you can do</h3><ul class="plain"><li>Open a sample, a ready template or your own .scm model file</li><li>Run the analysis, read the result tables and save the model</li><li>Turn the model in 3D, with deformed shape, vibration modes, force diagrams and slab forces in colour</li></ul>
+<h3 style="margin-top:20px">What needs the Windows program</h3><ul class="plain"><li>Drawing and changing a model</li><li>Steel and concrete member checks</li><li>The calculation report as PDF or Word</li></ul></div></div>
+<p style="margin-top:20px">The first visit loads about 25 MB; after that the browser keeps the files. Large slab models are faster in the Windows program. The web version is in English only.</p></div></section>
+
+<section class="band" id="accuracy"><div class="in"><h2>Frames match OpenSees. Slabs and walls come close on a fine mesh.</h2>
+<p>OpenSees is an open-source analysis program for research in structural and earthquake engineering. We calculated the same 317 models with both programs. Of these models, 232 were generated at random, so that nobody could pick the easy ones. The results of OpenSees are stored with the source code, so anyone can repeat the comparison.</p>
+<div class="big"><div><b>200 of 200</b><span>random frames equal in linear analysis</span></div><div><b>499,000</b><span>values compared in 317 models</span></div><div><b>28 of 28</b><span>models with joint constraints equal</span></div><div><b>2,753</b><span>automatic tests of the public source code passed on 1 January 2027</span></div></div>
+<ul class="bars" id="bars"></ul>
+<p class="note">Largest difference found, as a percentage of the largest value of the same kind in the load case. The scale is logarithmic: each quarter of the width is a factor of 100. “Equal” means within 0.0002%. “Thin” and “Thick” are the two shell types; Thin is the default. On a coarse mesh slabs and walls differ more. <a href="#differences">See what to do</a>.</p>
+</div></section>
+
+<section class="band zone" id="building"><div class="in"><h2>One whole building, from loads to reinforcement</h2>
+<p>A five-storey concrete office with 171 beams and columns, wind and earthquake, designed to the Vietnamese codes TCVN 2737:2023 and TCVN 5574:2018. OpenSees analysed the same model.</p>
+<div class="two-col" style="margin-top:28px"><img src="office.jpg" width="770" height="635" style="height:auto;border-radius:8px;border:1px solid var(--line)" alt="Five-storey concrete office in RafiStruct, beams and columns coloured by utilisation ratio">
+<table style="margin:0"><thead><tr><th>RafiStruct against OpenSees</th><th style="width:38%">Result</th></tr></thead><tbody>
+<tr><td>Ten load cases, displacements and member forces</td><td>equal</td></tr>
+<tr><td>15 vibration periods and their mass ratios</td><td>equal</td></tr>
+<tr><td>Response spectrum, displacements and member forces</td><td>equal</td></tr>
+</tbody></table></div>
+<p class="note">“Equal” means within 0.0000001% here. OpenSees does not design reinforcement. The member checks are compared with published examples, listed below.</p></div></section>
+
+<section class="band" id="differences"><div class="in"><h2>Where the results differ, and what to do</h2>
+<p>These are the differences that matter most in design. The full list is in the file TECHNICAL_NOTES.md of the source code.</p>
+<table class="stack"><thead><tr><th style="width:26%">Case</th><th style="width:44%">What we found</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Earthquake to ASCE 7-16</td><td>The forces are not scaled to the base shear of 12.8. The program warns about it.</td><td>Scale the earthquake case yourself.</td></tr>
+<tr><td>Tapered steel columns to EN 1993-1-1</td><td>For one published column the critical load factor is 3.6 instead of 3.23, about 11% on the unsafe side.</td><td>Keep a reserve, or check the critical load with another program.</td></tr>
+<tr><td>Slabs and walls on a coarse mesh</td><td>Beam moments in a frame with bays of 6 × 5 m, with 4 × 4, 8 × 8 and 16 × 16 elements per bay: Thin 5.9%, 1.7%, 1.5% off; Thick 17%, 5.6%, 2.2% off. Walls of only a few elements: displacements up to 5.5% off.</td><td>Use Thin shells and elements of about 0.4 m. Refine the mesh until the results stop changing.</td></tr>
+<tr><td>Membrane forces in slabs and walls</td><td>The two programs use different elements for these forces. Up to 38% apart on coarse walls. In the frame above, on the finest mesh, 14% with Thin and 5% with Thick; in a wall alone 1.5%.</td><td>Do not design for a single peak value. Refine the mesh and compare the forces again.</td></tr>
+<tr><td>Tanks and basement walls</td><td>Bending moments within 1.1%, shear forces within 5.6%, membrane forces up to 8.3% off at the edges between walls.</td><td>Refine the mesh along these edges.</td></tr>
+<tr><td>Shear force in Thick slabs</td><td>Not reliable on a coarse mesh next to supports where the edge can rotate.</td><td>Use Thin shells, or a fine mesh there.</td></tr>
+<tr><td>Beam drawn along the top edge of a wall</td><td>The moment at the wall depends on the mesh and can be 50% too high, which makes the midspan moment too low.</td><td>Draw the beam axis at its real height, half its depth below the edge.</td></tr>
+<tr><td>P-Delta of slender members</td><td>With one element per member, displacements were 0.7% off for a cantilever at half its critical load.</td><td>Divide very slender members into two or more frames.</td></tr>
+<tr><td>Not compared with OpenSees</td><td>Heated slabs and walls, bending of angles, load through the shear centre of channels, accidental eccentricity in earthquakes. We compared them with closed-form solutions and statics instead.</td><td>Check them independently if they govern your design.</td></tr>
+</tbody></table></div></section>
+
+<section class="band zone" id="checks"><div class="in"><h2>Member checks, compared with published examples</h2>
+<p>When a case is outside the scope, the program answers “not supported” and says why. What it does not check at all, such as cracking, is listed further down.</p>
+<table class="stack"><thead><tr><th style="width:24%">Code</th><th style="width:36%">Scope</th><th>Compared with</th></tr></thead><tbody>
+<tr><td>EN 1993-1-1</td><td>Steel I and H sections, class 1 to 3, with torsion</td><td>SCI, JRC and other published examples, within 1%</td></tr>
+<tr><td>AISC 360-22 (LRFD)</td><td>Steel I and H sections, with torsion</td><td>AISC Design Examples v16.0, within 1%</td></tr>
+<tr><td>TCVN 5575:2024</td><td>Steel I and H sections, elastic</td><td>13 published beams, within 0.3%</td></tr>
+<tr><td>EN 1992-1-1</td><td>Rectangular beams and columns, up to C50/60</td><td>Published examples, within 1%</td></tr>
+<tr><td>ACI 318-19 (SI)</td><td>Rectangular beams and columns, fc′ up to 55 MPa</td><td>Published examples, within 1% (two steel areas 1.5%)</td></tr>
+<tr><td>TCVN 5574:2018</td><td>Rectangular beams and columns, B15 to B60</td><td>Published examples, within 1%. We found no published example for bending about both axes</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="scope"><div class="in two-col">
+<div><h2>Made for buildings</h2>
+<ul class="plain"><li>2D and 3D frames, trusses, slabs and walls</li><li>P-Delta and large displacements (frames)</li><li>Links, gaps, hooks, springs, tension-only members</li><li>Rigid floors and other joint constraints, end offsets, tapered members</li><li>Vibration modes and response spectra to TCVN 9386-1:2025, EN 1998-1 and ASCE 7-16</li><li>Combinations to EN 1990, ASCE 7-16 and TCVN 2737:2023</li><li>Opens and writes .s2k text files and DXF drawings; edits tables with Excel</li><li>Calculation report as PDF or Word</li><li>Optional connection with Claude Desktop, which can read the model and propose changes for you to approve</li></ul>
+<h3 style="margin-top:28px">Not in version 1.0</h3>
+<ul class="plain"><li>Member checks with earthquake combinations, and seismic detailing</li><li>Cracking, deflection and anchorage of concrete; design of slabs, walls and punching</li><li>Checks of steel hollow, channel, tee and angle sections</li><li>Cables, pushover, prestress, triangular shells</li></ul></div>
+<figure style="margin:0"><img src="slab-moments.jpg" width="1270" height="580" style="height:auto;border-radius:8px;border:1px solid var(--line)" alt="Concrete slab on beams and columns, coloured by bending moment"><figcaption class="note" style="margin-top:10px">Bending moments M11 in a slab over two bays, from an example that comes with the source code.</figcaption></figure>
+</div></section>
+
+<section class="band zone" id="report"><div class="in"><h2>Read a report before you trust one</h2>
+<p>RafiStruct writes the whole calculation as PDF or Word: model, loads, equilibrium, results, material list and member checks. These are four of the 16 pages for the steel frame.</p>
+<div class="pages"><img src="report-page-1.jpg" alt="Cover of the calculation report"><img src="report-page-2.jpg" alt="Report page with the model and its nodes"><img src="report-page-3.jpg" alt="Report page with equilibrium and deformed shape"><img src="report-page-4.jpg" alt="Report page with the checks of a member"></div>
+<h3 style="margin-top:40px">Every number of a member check</h3>
+<p>The design report as a web page, here for eight members of the frame, checked to EN 1993-1-1. For each one the report shows the forces, the clause, the formula inputs and the ratio, so you can repeat the calculation by hand. <a href="sample-report.html">Open the report on its own page</a></p>
+<iframe src="sample-report.html" title="Sample design report" loading="lazy"></iframe></div></section>
+
+<section class="band" id="get"><div class="in"><h2>Three ways to get it</h2>
+<p>Free and open source, under the MIT licence, without account or licence key. Your models stay on your computer; the connection with Claude Desktop is off until you switch it on, and what Claude then reads is sent to Anthropic. You need 64-bit Windows 10 (version 1809) or newer and a graphics driver with OpenGL 3.2.</p>
+<div class="ways">
+<div><h3>Windows installer</h3><p>Needs neither Python nor administrator rights. It is not signed with a paid certificate, so Windows may show a warning at the first start. Before you open the file, compare its SHA-256 checksum with the one published next to it on GitHub.</p><p id="get-installer"></p></div>
+<div><h3>Install with Python</h3><p>For Python 3.11 or newer. You can also run the analysis from your own scripts.</p><p id="get-pip"></p></div>
+<div><h3>Read the source code</h3><p>Every design formula names its clause, and the results of OpenSees are stored with the tests.</p><p id="get-source"></p></div>
+</div></div></section>
+
+<section class="band zone" id="author"><div class="in two-col">
+<div><h2>Who makes it, and why</h2>
+<p>I am Ta Ngoc Thien, a civil engineer and design manager with more than 15 years of experience in the design and construction of bridges and ports in Asia and Africa.</p>
+<p>Structural software is expensive, and students and engineers in small companies feel it most. I made RafiStruct to give them a capable tool that they can trust and use legally.</p>
+<p>It is also my contribution to the engineering community: anyone can download it and use it, free of charge.</p>
+<ul class="plain" style="margin-top:20px"><li>Engineers should be able to see how a result was calculated. RafiStruct shows the clause and the numbers behind every member check.</li><li>If you already have commercial software, use RafiStruct as an independent second check.</li><li>Students can read the source code and follow a calculation from the model to the reinforcement.</li><li>It includes the Vietnamese codes, next to the Eurocodes and the American codes.</li></ul></div>
+<div><h2>Errors and suggestions</h2>
+<p>If a result looks wrong or something is missing, please report it on GitHub Issues. A small model that shows the error helps most. You need a free GitHub account.</p>
+<p>Everyone can read what you write and attach there, so leave out confidential project data.</p>
+<p id="get-issues"></p></div>
+</div></section>
+
+<footer class="band"><div class="in"><p><b>Before you use it for a real structure.</b> RafiStruct is provided “as is”, without warranty. It does not replace engineering judgement: a qualified engineer must check every model, input and result independently and remains responsible for the design. The comparisons cover only the models and features named here.</p>
+<p>The comparisons were made with OpenSeesPy 3.8.0 in December 2026. RafiStruct is an independent project and is not affiliated with the OpenSees project.</p>
+<p>Copyright (c) 2026 Ta Ngoc Thien. Free and open source, under the MIT licence.</p></div></footer>
+
+<script src="model.js"></script>
+<script>{
+// Addresses for the launch. An empty one shows its "not yet" text.
+const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:"",source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
+// web: "app/"  installer: "https://github.com/Kysuchoicode/rafistruct/releases"  pip: 'pip install "rafistruct[gui]"' (a command, not an address)
+const DEC=".",num=(x,k)=>x.toFixed(k).replace(".",DEC),CHECKS={"buckling + torsion":"buckling + torsion","bending + torsion":"bending + torsion"};
+const NAMES={web:"Open the web version",installer:"Download the installer",source:"Open on GitHub",issues:"Report an error or suggest an improvement"};
+for(const k in LINKS){const p=document.getElementById("get-"+k),e=document.createElement(LINKS[k]?(k==="pip"?"code":"a"):"span");
+ if(!LINKS[k]){e.className="soon";e.textContent=k==="web"?"In development, not open yet":"Coming soon"}else if(k==="pip")e.textContent=LINKS[k];else{e.href=LINKS[k];e.textContent=NAMES[k]}
+ p.append(e)}
+const rows=[
+["Five-storey concrete building","Static cases, periods and response spectrum",1.5e-6,"&lt;\u202f0.000001%"],
+["Slabs in bending, Thin and Thick","14 random models",1e-4,"&lt;\u202f0.0001%"],
+["Frames, linear analysis","200 random models: releases, springs, links, rigid floors",2e-4,"0.0002%"],
+["Large displacements","Displacements; moments 0.2%",.28,"0.28%"],
+["Frames, P-Delta","One element per member against 16 in OpenSees",.66,"0.66%"],
+["Wall, fine mesh","Thin, membrane forces; displacements 0.16%",1.5,"1.5%"],
+["Frame, slab and wall, fine mesh","Thin, forces in beams and columns; slab moments 0.4%",2.2,"2.2%"],
+["Frame, slab and wall, fine mesh","Thick, shear in the slab; slab moments 0.5%, beam moments 2.2%",6.9,"6.9%"],
+["Frame, slab and wall, fine mesh","Thin, membrane forces; Thick 5%",14.4,"14%"]];
+document.getElementById("bars").innerHTML=rows.map(([a,b,v,t])=>`<li><div><strong>${a}</strong><small>${b}</small></div><div class="track"><i class="${v>5?"hi":""}" style="width:${((Math.log10(v)+6)/8*100).toFixed(1)}%"></i><b>${t}</b></div></li>`).join("");
+
+const cv=document.getElementById("frame"),g=cv.getContext("2d"),say=document.getElementById("say"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const C=[9,5,5.2],SC=40,W={"Column H200":4,"Beam X 300":4,"Beam Y 240":3,"Brace H100":2};
+let mode="u",yaw=-.62,pitch=.36,t0=0,pick=null,raf=0,hits=[],seen=true;
+const text={
+u:"Displacements 40 times enlarged, combination 1.35 dead + 1.5 live + 0.9 wind. The largest is 38 mm. Drag to turn, tap a member for its numbers.",
+m:"Bending moment about the strong axis, same combination, drawn on the tension side. The largest is MMAX kNm. Drag to turn, tap a member for its numbers.",
+r:"Utilisation to EN 1993-1-1: blue up to 0.50, green to 0.70, yellow to 0.90. All 93 members pass and the largest ratio is 0.86. Tap a member for its clause."};
+text.m=text.m.replace("MMAX",Math.round(Math.max(...MEMBERS.flatMap(o=>o.m.map(Math.abs)))));
+const ratio=r=>r<=.5?"#6fa8e0":r<=.7?"#4fc07a":r<=.9?"#f2cf3a":r<=1?"#f58a3c":"#e5484d";
+const mix=k=>{const a=[196,216,226],b=[255,112,66];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`};
+function view(){const w=cv.clientWidth,h=cv.clientHeight,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),s=Math.min(w/23.5,h/17.5),D=48;
+ return p=>{const x=p[0]-C[0],y=p[1]-C[1],z=p[2]-C[2],a=x*cy-y*sy,b=x*sy+y*cy,d=b*cp-z*sp,f=D/(D+d);return[w/2+a*s*f,h*.46-(b*sp+z*cp)*s*f,d]}}
+const at=(o,k,n)=>o.a.map((v,i)=>v+(o.b[i]-v)*k/n);
+function draw(now){raf=0;const w=cv.clientWidth,h=cv.clientHeight,q=devicePixelRatio||1;
+ if(cv.width!==Math.round(w*q)||cv.height!==Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
+ g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);g.lineCap=g.lineJoin="round";
+ const P=view(),line=(pts,c,l)=>{g.strokeStyle=c;g.lineWidth=l;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+ for(const y of[0,5,10])line([P([-1,y,0]),P([19,y,0])],"#2d5379",1);for(const x of[0,6,12,18])line([P([x,-1,0]),P([x,11,0])],"#2d5379",1);
+ for(const x of[0,6,12,18])for(const y of[0,5,10]){const p=P([x,y,0]);g.fillStyle="#e4572e";g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+7,p[1]+11);g.lineTo(p[0]-7,p[1]+11);g.fill()}
+ const f=still?1:(1-Math.cos((now-t0)/800))/2;hits=[];
+ const items=MEMBERS.map(o=>{const n=o.u.length-1;return{o,pts:o.u.map((u,i)=>{const p=at(o,i,n);return P(mode==="u"?p.map((v,j)=>v+u[j]/1000*SC*f):p)}),d:P(at(o,1,2))[2]}}).sort((a,b)=>b.d-a.d);
+ if(mode==="u")for(const{o}of items)line([P(o.a),P(o.b)],"#345b80",1);
+ for(const{o,pts}of items){const l=W[o.s]+(o===pick?3:0);hits.push([o,pts]);
+  if(mode==="m"){const n=o.m.length-1,e=o.m.map((m,i)=>P(at(o,i,n).map((v,j)=>v-o.y[j]*m/60)));
+   g.fillStyle="rgba(255,140,100,.5)";g.beginPath();g.moveTo(...P(o.a).slice(0,2));e.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(...P(o.b).slice(0,2));g.fill();line(e,"#ff9a76",1)}
+  if(mode==="u")for(let i=1;i<pts.length;i++){const m=(Math.hypot(...o.u[i])+Math.hypot(...o.u[i-1]))/2;line([pts[i-1],pts[i]],o===pick?"#fff":mix(Math.min(1,m*f/30)),l)}
+  else line(pts,o===pick?"#fff":mode==="r"?ratio(o.r):"#c4d8e2",mode==="m"?l*.7:l)}
+ if(mode==="u"&&!still&&seen)ask()}
+const ask=()=>{raf=raf||requestAnimationFrame(draw)};
+function tell(){const o=pick;say.textContent=!o?text[mode]:`${o.n}, ${o.s}: largest displacement ${num(Math.max(...o.u.map(u=>Math.hypot(...u))),1)} mm, largest moment ${num(Math.max(...o.m.map(Math.abs)),1)} kNm, utilisation ${num(o.r,2)} (${CHECKS[o.c]||o.c}, ${o.cl}, combination ${o.cb}).`}
+function set(m){mode=m;for(const k of"umr")document.getElementById("mode-"+k).setAttribute("aria-pressed",k===m);t0=performance.now();tell();ask()}
+for(const k of"umr")document.getElementById("mode-"+k).addEventListener("click",()=>{pick=null;set(k)});
+let from=null;
+cv.addEventListener("pointerdown",e=>{from=[e.clientX,e.clientY,yaw,pitch,0];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];if(Math.hypot(x,y)>5)from[4]=1;if(from[4]){yaw=from[2]+x*.008;if(e.pointerType==="mouse")pitch=Math.max(.02,Math.min(1.4,from[3]+y*.006));ask()}});
+cv.addEventListener("pointercancel",()=>from=null);
+cv.addEventListener("pointerup",e=>{if(from&&!from[4]){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=14;pick=null;
+ for(const[o,p]of hits)for(let i=1;i<p.length;i++){const[a,c]=[p[i-1],p[i]],dx=c[0]-a[0],dy=c[1]-a[1],k=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-a[0]-k*dx,y-a[1]-k*dy);if(d<best){best=d;pick=o}}
+ tell();ask()}from=null});
+const size=new ResizeObserver(ask);size.observe(cv);
+const see=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)ask()});see.observe(cv);
+for(const td of document.querySelectorAll(".stack td"))td.dataset.l=td.closest("table").rows[0].cells[td.cellIndex].textContent;
+set("u");
+}</script></body></html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>RafiStruct</title>
+<meta name="claude:search" content="Introduction page of RafiStruct, free structural analysis software for frames, trusses, slabs and walls. Shows a steel frame that turns in 3D with its real results, a short video, a sample design report, and the comparison with OpenSees including the known differences. Navy and orange product website.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Phần mềm phân tích kết cấu miễn phí cho khung, dàn, sàn và vách. Xem kết quả đối chiếu với OpenSees, kể cả những chỗ còn chênh lệch.">
+<link rel="icon" href="rafistruct.ico">
+<link rel="alternate" hreflang="en" href="index.html"><link rel="alternate" hreflang="fr" href="fr.html"><link rel="alternate" hreflang="vi" href="vi.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1c2d);--ink:light-dark(#12283f,#e6eff2);--soft:light-dark(#4b6076,#a9bcc9);--zone:light-dark(#dcebee,#12304c);--line:light-dark(#c3d5da,#2b4a66);--navy:#12355b;--acc:#e4572e;--acct:light-dark(#b83c17,#ff8f6b);--bar:light-dark(#12355b,#8fb8d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Barlow,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.3vw,52px);font-weight:700}h2{font-size:clamp(28px,3.2vw,40px);font-weight:700}h3{font-size:21px;font-weight:600}
+p{margin:.8em 0;max-width:68ch}a{color:var(--acct);text-underline-offset:3px}
+img,video{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.zone{background:var(--zone)}
+.hero{background:var(--navy);color:#fff;padding-top:0}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:14px 0}
+nav a{color:#fff;text-decoration:none;padding:10px 0;font-weight:500;font-size:15px}nav a:hover{text-decoration:underline}
+nav .brand{display:flex;gap:10px;align-items:center;font:700 24px Barlow,sans-serif;margin-right:auto}
+nav .lang{display:flex;gap:0 14px}nav .lang a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--acc)}
+nav img{width:40px;height:40px;border-radius:8px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(12px,2vw,32px)}
+.top p{color:#d3e2ea;font-size:17px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:6px;background:#fff;color:var(--navy);font-weight:600;text-decoration:none}
+.btn.two{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #7fa0ba}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#frame{width:100%;height:clamp(300px,40vw,500px);display:block;touch-action:pan-y;cursor:grab}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.modes button{min-height:44px;padding:0 16px;border:1.5px solid #7fa0ba;border-radius:6px;background:none;color:#fff;font:500 15px Inter,sans-serif;cursor:pointer}
+.modes button[aria-pressed=true]{background:#dcebee;border-color:#dcebee;color:var(--navy)}
+#say{min-height:4.8em;margin:.7em 0 0;font-size:14px;color:#d3e2ea}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+video{width:100%;height:auto;margin-top:28px;border-radius:8px;border:1px solid var(--line);background:var(--navy)}
+.bars{margin:28px 0 0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 24px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bars small{display:block;color:var(--soft);font-size:14px;line-height:1.45}
+.track{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:10px}
+.track i{display:block;height:14px;background:var(--bar);border-radius:0 3px 3px 0}.track .hi{background:var(--acc)}
+.track b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:24px}
+th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-top:1px solid var(--line)}th{font-weight:600;color:var(--soft);font-size:14px;border:0;padding-bottom:8px}
+td:first-child{font-weight:600}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:28px 0 0}
+.big b{display:block;font:700 clamp(30px,3.6vw,46px)/1.1 Barlow,sans-serif}.big span{color:var(--soft);font-size:15px}
+iframe{width:100%;height:620px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:24px;display:block}
+.ways>div{border-top:4px solid var(--acc);padding-top:16px}.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
+.pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}.pages img{width:100%;height:auto}.soon{display:inline-block;font-weight:600;color:var(--acct)}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul.plain{padding-left:1.1em;margin:.8em 0}ul.plain li{margin:.4em 0}
+footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90ch}footer b{color:#fff}
+@media(max-width:860px){.pages{grid-template-columns:repeat(2,minmax(0,1fr))}.top,.two-col{grid-template-columns:minmax(0,1fr)}.ways{gap:20px}.big{grid-template-columns:repeat(2,minmax(0,1fr))}.bars li{grid-template-columns:minmax(0,1fr)}nav a:not(.brand){font-size:14px}}
+@media(max-width:1100px){nav .lang{order:1;margin-left:auto}nav .brand{order:0;margin-right:0}nav::after{content:"";order:2;width:100%}nav>a:not(.brand){order:3}}
+@media(max-width:600px){.ways{grid-template-columns:minmax(0,1fr)}nav{column-gap:14px}nav .brand{font-size:20px;gap:8px}nav img{width:34px;height:34px}nav .lang{gap:0 8px}nav .lang a{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:500;color:var(--soft)}.stack td:first-child::before{display:none}iframe{height:480px}}
+@media(max-width:380px){nav{column-gap:8px}nav .brand{font-size:18px;gap:6px}nav img{width:30px;height:30px}nav>a:not(.brand){margin-right:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+
+<header class="band hero"><div class="in">
+<nav aria-label="Menu chính"><a class="brand" href="#start"><img src="rafistruct-logo.svg" alt="">RafiStruct</a><a href="#video">Video</a><a href="#web">Bản web</a><a href="#accuracy">Độ chính xác</a><a href="#checks">Thiết kế cấu kiện</a><a href="#report">Bản tính mẫu</a><a href="#get">Tải phần mềm</a><span class="lang" role="group" aria-label="Ngôn ngữ"><a href="index.html" hreflang="en" lang="en">English</a><a href="fr.html" hreflang="fr" lang="fr">Français</a><a href="vi.html" hreflang="vi" lang="vi" aria-current="true">Tiếng Việt</a></span></nav>
+<div class="top" id="start">
+<div><h1>Phần mềm phân tích kết cấu miễn phí cho khung, dàn, sàn và vách</h1>
+<p>RafiStruct chạy trên Windows, dành cho kỹ sư kết cấu. Phần mềm phân tích nội lực, kiểm tra cấu kiện thép và bê tông cốt thép theo Eurocode, tiêu chuẩn Mỹ và TCVN. Mỗi kết quả đều ghi rõ điều khoản áp dụng.</p>
+<p>Bạn có thể xem thử kết quả ngay trên trang này, chưa cần cài đặt: hãy xoay thử khung thép, rồi kéo xuống xem bảng đối chiếu với OpenSees.</p>
+<div class="act"><a class="btn" href="#accuracy">Đối chiếu với OpenSees</a><a class="btn two" href="#get">Tải RafiStruct</a></div></div>
+<div><canvas id="frame" role="img" aria-label="Khung thép 3 tầng: hình dạng biến dạng, biểu đồ mômen hoặc hệ số sử dụng do RafiStruct tính"></canvas>
+<div class="modes" role="group" aria-label="Chọn kết quả hiển thị"><button id="mode-u">Biến dạng</button><button id="mode-m">Biểu đồ mômen</button><button id="mode-r">Hệ số sử dụng</button></div>
+<p id="say" aria-live="polite"></p></div>
+</div></div></header>
+
+<section class="band" id="video"><div class="in"><h2>Từ mô hình mẫu đến kết quả thiết kế trong một phút</h2>
+<p>Video quay trực tiếp màn hình phần mềm: bắt đầu với khung thép ở trên, sau đó là sàn bê tông và nhà văn phòng bê tông 5 tầng. Giao diện, lời thuyết minh và phụ đề bằng tiếng Anh.</p>
+<video controls playsinline preload="none" width="1600" height="970" poster="tour-poster.jpg" src="rafistruct-tour.mp4"></video></div></section>
+
+<section class="band zone" id="web"><div class="in"><h2>Dùng thử ngay trên trình duyệt</h2>
+<p>Bản web không cần cài đặt, không cần tài khoản. Phép tính chạy ngay trong trình duyệt trên máy của bạn, mô hình không bị gửi đi đâu. Bản web dùng chung mã tính toán và có giao diện giống phần mềm Windows.</p><p id="get-web"></p>
+<div class="two-col" style="margin-top:24px"><img src="web-version.jpg" width="1600" height="956" loading="lazy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--line)" alt="Sàn trên dầm trong bản web của RafiStruct, khung nhìn 3D tô màu theo mô men uốn M11 và mặt bằng thể hiện chuyển vị">
+<div><h3>Làm được gì</h3><ul class="plain"><li>Mở mô hình mẫu, tạo từ mẫu dựng sẵn hoặc mở file .scm của bạn</li><li>Chạy phân tích, xem các bảng kết quả và lưu mô hình</li><li>Xoay mô hình 3D, xem biến dạng, dạng dao động, biểu đồ nội lực và màu nội lực sàn</li></ul>
+<h3 style="margin-top:20px">Việc cần phần mềm Windows</h3><ul class="plain"><li>Vẽ và sửa mô hình</li><li>Kiểm tra cấu kiện thép và bê tông</li><li>Xuất thuyết minh PDF hoặc Word</li></ul></div></div>
+<p style="margin-top:20px">Lần mở đầu tiên tải khoảng 25 MB, những lần sau trình duyệt dùng lại các file đã tải. Mô hình sàn lớn chạy nhanh hơn trên phần mềm Windows. Bản web chỉ có giao diện tiếng Anh.</p></div></section>
+
+<section class="band" id="accuracy"><div class="in"><h2>Khung cho kết quả trùng với OpenSees. Sàn và vách rất sát khi chia lưới đủ mịn.</h2>
+<p>OpenSees là phần mềm mã nguồn mở, được dùng nhiều trong nghiên cứu kết cấu và động đất. Chúng tôi đã tính 317 mô hình bằng cả hai phần mềm rồi đối chiếu kết quả. Trong đó, 232 mô hình do máy tạo ngẫu nhiên để tránh việc chỉ chọn những bài dễ. Kết quả của OpenSees được lưu cùng mã nguồn, ai cũng có thể tự kiểm tra lại.</p>
+<div class="big"><div><b>200/200</b><span>khung ngẫu nhiên cho kết quả trùng khớp khi phân tích tuyến tính</span></div><div><b>499.000</b><span>giá trị được đối chiếu trên 317 mô hình</span></div><div><b>28/28</b><span>mô hình có ràng buộc nút (constraint) cho kết quả trùng khớp</span></div><div><b>2.753</b><span>bài kiểm thử tự động của mã nguồn công khai đều đạt, ngày 01/01/2027</span></div></div>
+<ul class="bars" id="bars"></ul>
+<p class="note">Biểu đồ thể hiện chênh lệch lớn nhất, tính bằng phần trăm so với giá trị lớn nhất cùng loại trong mỗi trường hợp tải. Trục ngang theo thang logarit: cứ một phần tư chiều rộng là gấp 100 lần. “Trùng khớp” nghĩa là chênh không quá 0,0002%. “Thin” (tấm mỏng) và “Thick” (tấm dày) là hai loại phần tử tấm vỏ, mặc định là Thin. Nếu chia lưới thô, sàn và vách sẽ chênh nhiều hơn. <a href="#differences">Xem cách xử lý</a>.</p>
+</div></section>
+
+<section class="band zone" id="building"><div class="in"><h2>Một công trình hoàn chỉnh, từ tải trọng đến cốt thép</h2>
+<p>Nhà văn phòng bê tông cốt thép 5 tầng, gồm 171 dầm và cột, chịu tải gió và động đất, thiết kế theo TCVN 2737:2023 và TCVN 5574:2018. Mô hình này cũng được phân tích bằng OpenSees để đối chiếu.</p>
+<div class="two-col" style="margin-top:28px"><img src="office.jpg" width="770" height="635" style="height:auto;border-radius:8px;border:1px solid var(--line)" alt="Nhà văn phòng bê tông 5 tầng trong RafiStruct, dầm và cột tô màu theo hệ số sử dụng">
+<table style="margin:0"><thead><tr><th>RafiStruct so với OpenSees</th><th style="width:38%">Kết quả</th></tr></thead><tbody>
+<tr><td>10 trường hợp tải: chuyển vị và nội lực</td><td>trùng khớp</td></tr>
+<tr><td>15 chu kỳ dao động và tỷ lệ khối lượng tham gia</td><td>trùng khớp</td></tr>
+<tr><td>Phổ phản ứng: chuyển vị và nội lực</td><td>trùng khớp</td></tr>
+</tbody></table></div>
+<p class="note">Trong bảng này, “trùng khớp” nghĩa là chênh không quá 0,0000001%. OpenSees không tính cốt thép, nên phần thiết kế cấu kiện được đối chiếu với các ví dụ đã xuất bản, xem ở phần dưới.</p></div></section>
+
+<section class="band" id="differences"><div class="in"><h2>Chỗ nào còn chênh lệch và nên xử lý thế nào</h2>
+<p>Dưới đây là những điểm ảnh hưởng nhiều nhất đến thiết kế. Danh sách đầy đủ nằm trong file TECHNICAL_NOTES.md của mã nguồn (tiếng Anh).</p>
+<table class="stack"><thead><tr><th style="width:26%">Trường hợp</th><th style="width:44%">Kết quả đối chiếu</th><th>Nên làm gì</th></tr></thead><tbody>
+<tr><td>Động đất theo ASCE 7-16</td><td>Phần mềm chưa hiệu chỉnh nội lực theo lực cắt đáy tính theo mục 12.8, và có hiện cảnh báo.</td><td>Tự nhân hệ số hiệu chỉnh cho trường hợp tải động đất.</td></tr>
+<tr><td>Cột thép có tiết diện thay đổi, theo EN 1993-1-1</td><td>Với một cột trong tài liệu đã xuất bản, hệ số tải trọng tới hạn tính ra là 3,6, trong khi tài liệu cho 3,23. Kết quả cao hơn khoảng 11%, tức là thiên về phía không an toàn.</td><td>Chừa thêm dự trữ, hoặc kiểm tra lại tải trọng tới hạn bằng phần mềm khác.</td></tr>
+<tr><td>Sàn và vách chia lưới thô</td><td>Khung có ô sàn 6 × 5 m, mỗi ô chia 4 × 4, 8 × 8 và 16 × 16 phần tử: mômen dầm chênh lần lượt 5,9%, 1,7% và 1,5% với Thin; 17%, 5,6% và 2,2% với Thick. Vách chỉ chia vài phần tử: chuyển vị chênh đến 5,5%.</td><td>Dùng loại Thin, cạnh phần tử khoảng 0,4 m. Chia lưới mịn dần đến khi kết quả ổn định.</td></tr>
+<tr><td>Lực màng trong sàn và vách</td><td>Hai phần mềm dùng loại phần tử khác nhau để tính lực màng. Vách chia lưới thô chênh đến 38%. Với khung ở dòng trên, khi lưới mịn nhất, Thin chênh 14% và Thick chênh 5%. Vách đứng riêng chỉ chênh 1,5%.</td><td>Không lấy một giá trị đỉnh cục bộ để thiết kế. Chia lưới mịn hơn rồi so sánh lại.</td></tr>
+<tr><td>Bể nước và tường tầng hầm</td><td>Mômen uốn chênh tối đa 1,1%, lực cắt 5,6%. Lực màng ở cạnh giao giữa các tường chênh đến 8,3%.</td><td>Chia lưới mịn hơn dọc theo các cạnh giao.</td></tr>
+<tr><td>Lực cắt của sàn loại Thick</td><td>Không đáng tin cậy khi chia lưới thô, ở vùng gần gối tựa mà mép sàn xoay tự do.</td><td>Dùng loại Thin, hoặc chia lưới mịn ở vùng này.</td></tr>
+<tr><td>Dầm đặt trùng mép trên của vách</td><td>Mômen tại chỗ dầm nối vào vách phụ thuộc nhiều vào lưới, có thể lớn hơn thực tế đến 50%, khiến mômen giữa nhịp bị thiếu.</td><td>Vẽ trục dầm đúng cao độ thật, tức là thấp hơn mép vách nửa chiều cao dầm.</td></tr>
+<tr><td>P-Delta với cấu kiện mảnh</td><td>Khi mỗi cấu kiện chỉ là một phần tử, chuyển vị của một cột công xôn chịu tải bằng nửa tải trọng tới hạn chênh 0,7%.</td><td>Chia cấu kiện rất mảnh thành từ hai phần tử trở lên.</td></tr>
+<tr><td>Những phần chưa đối chiếu với OpenSees</td><td>Tải nhiệt trên sàn và vách, thép góc chịu uốn, thép chữ U với tải đặt tại tâm cắt, độ lệch tâm ngẫu nhiên khi tính động đất. Những phần này được kiểm tra bằng lời giải giải tích và điều kiện cân bằng.</td><td>Nếu chúng quyết định thiết kế, hãy kiểm tra lại bằng cách khác.</td></tr>
+</tbody></table></div></section>
+
+<section class="band zone" id="checks"><div class="in"><h2>Thiết kế cấu kiện, đối chiếu với ví dụ đã xuất bản</h2>
+<p>Gặp trường hợp ngoài phạm vi, phần mềm báo “not supported” (chưa hỗ trợ) và nêu lý do. Những nội dung phần mềm chưa kiểm tra, chẳng hạn vết nứt, được liệt kê ở phần dưới.</p>
+<table class="stack"><thead><tr><th style="width:24%">Tiêu chuẩn</th><th style="width:36%">Phạm vi áp dụng</th><th>Đối chiếu với</th></tr></thead><tbody>
+<tr><td>EN 1993-1-1</td><td>Thép hình I và H, tiết diện loại 1 đến 3, có xét xoắn</td><td>Ví dụ của SCI, JRC và các tài liệu khác, chênh trong 1%</td></tr>
+<tr><td>AISC 360-22 (LRFD)</td><td>Thép hình I và H, có xét xoắn</td><td>AISC Design Examples v16.0, chênh trong 1%</td></tr>
+<tr><td>TCVN 5575:2024</td><td>Thép hình I và H, tính đàn hồi</td><td>13 dầm trong tài liệu đã xuất bản, chênh trong 0,3%</td></tr>
+<tr><td>EN 1992-1-1</td><td>Dầm và cột tiết diện chữ nhật, bê tông đến C50/60</td><td>Ví dụ đã xuất bản, chênh trong 1%</td></tr>
+<tr><td>ACI 318-19 (SI)</td><td>Dầm và cột tiết diện chữ nhật, fc′ đến 55 MPa</td><td>Ví dụ đã xuất bản, chênh trong 1% (riêng hai giá trị diện tích cốt thép chênh 1,5%)</td></tr>
+<tr><td>TCVN 5574:2018</td><td>Dầm và cột tiết diện chữ nhật, bê tông B15 đến B60</td><td>Ví dụ đã xuất bản, chênh trong 1%. Riêng nén uốn xiên chưa tìm được ví dụ đã xuất bản để đối chiếu</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="scope"><div class="in two-col">
+<div><h2>Phù hợp cho nhà và công trình dân dụng</h2>
+<ul class="plain"><li>Khung phẳng, khung không gian, dàn, sàn và vách</li><li>P-Delta và chuyển vị lớn (cho phần tử thanh)</li><li>Phần tử link, gap, hook, lò xo, thanh chỉ chịu kéo</li><li>Sàn tuyệt đối cứng và các ràng buộc nút khác, vùng cứng đầu thanh, thanh có tiết diện thay đổi</li><li>Dao động riêng và phổ phản ứng theo TCVN 9386-1:2025, EN 1998-1 và ASCE 7-16</li><li>Tổ hợp tải trọng theo EN 1990, ASCE 7-16 và TCVN 2737:2023</li><li>Nhập và xuất file .s2k, bản vẽ DXF; chỉnh sửa bảng số liệu qua Excel</li><li>Xuất thuyết minh tính toán ra PDF hoặc Word</li><li>Có thể kết nối với Claude Desktop để đọc mô hình và đề xuất chỉnh sửa; mọi thay đổi đều do bạn duyệt</li></ul>
+<h3 style="margin-top:28px">Phiên bản 1.0 chưa có</h3>
+<ul class="plain"><li>Thiết kế cấu kiện với tổ hợp động đất, cấu tạo kháng chấn</li><li>Kiểm tra nứt, độ võng và neo cốt thép; thiết kế sàn, vách và kiểm tra chọc thủng</li><li>Kiểm tra thép hộp, thép ống, thép chữ U, chữ T và thép góc</li><li>Cáp, phân tích đẩy dần (pushover), ứng lực trước, phần tử tấm tam giác</li></ul></div>
+<figure style="margin:0"><img src="slab-moments.jpg" width="1270" height="580" style="height:auto;border-radius:8px;border:1px solid var(--line)" alt="Sàn bê tông trên dầm và cột, tô màu theo mômen uốn"><figcaption class="note" style="margin-top:10px">Mômen uốn M11 của sàn hai nhịp, lấy từ một ví dụ kèm theo mã nguồn.</figcaption></figure>
+</div></section>
+
+<section class="band zone" id="report"><div class="in"><h2>Xem thử bản tính trước khi tin dùng</h2>
+<p>RafiStruct xuất trọn bộ thuyết minh tính toán ra PDF hoặc Word: mô hình, tải trọng, kiểm tra cân bằng, kết quả, thống kê vật liệu và thiết kế cấu kiện. Dưới đây là 4 trong 16 trang của khung thép ở trên. Nội dung thuyết minh bằng tiếng Anh.</p>
+<div class="pages"><img src="report-page-1.jpg" alt="Trang bìa của thuyết minh tính toán"><img src="report-page-2.jpg" alt="Trang thuyết minh về mô hình và các nút"><img src="report-page-3.jpg" alt="Trang thuyết minh về kiểm tra cân bằng và biến dạng"><img src="report-page-4.jpg" alt="Trang thuyết minh về kiểm tra một cấu kiện"></div>
+<h3 style="margin-top:40px">Đầy đủ số liệu cho từng cấu kiện</h3>
+<p>Đây là bản tính cấu kiện ở dạng trang web, gồm 8 cấu kiện của khung thép, kiểm tra theo EN 1993-1-1. Mỗi cấu kiện đều có nội lực, điều khoản áp dụng, các giá trị thay vào công thức và hệ số sử dụng, để bạn có thể tính tay lại. <a href="sample-report.html">Mở bản tính ở trang riêng</a></p>
+<iframe src="sample-report.html" title="Bản tính cấu kiện mẫu" loading="lazy"></iframe></div></section>
+
+<section class="band" id="get"><div class="in"><h2>Ba cách cài đặt và sử dụng</h2>
+<p>Phần mềm miễn phí, mã nguồn mở theo giấy phép MIT, không cần tài khoản hay mã kích hoạt. Mô hình của bạn chỉ lưu trên máy của bạn. Kết nối với Claude Desktop mặc định là tắt; khi bạn bật, những dữ liệu Claude đọc sẽ được gửi đến Anthropic. Yêu cầu Windows 10 bản 64-bit (phiên bản 1809) trở lên và card đồ họa hỗ trợ OpenGL 3.2.</p>
+<div class="ways">
+<div><h3>Bộ cài cho Windows</h3><p>Không cần cài Python, không cần quyền quản trị. Bộ cài chưa có chữ ký số trả phí, nên Windows có thể hiện cảnh báo khi mở lần đầu. Trước khi mở, hãy đối chiếu mã SHA-256 của file với mã công bố bên cạnh file trên GitHub.</p><p id="get-installer"></p></div>
+<div><h3>Cài qua Python</h3><p>Cần Python 3.11 trở lên. Bạn cũng có thể gọi phần phân tích từ script của riêng mình.</p><p id="get-pip"></p></div>
+<div><h3>Xem mã nguồn</h3><p>Mỗi công thức thiết kế đều ghi rõ điều khoản. Kết quả của OpenSees được lưu kèm các bài kiểm thử.</p><p id="get-source"></p></div>
+</div></div></section>
+
+<section class="band zone" id="author"><div class="in two-col">
+<div><h2>Tác giả và lý do làm phần mềm</h2>
+<p>Tôi là Ta Ngoc Thien, kỹ sư xây dựng, hiện là quản lý thiết kế, có hơn 15 năm kinh nghiệm thiết kế và thi công cầu, cảng ở châu Á và châu Phi.</p>
+<p>Phần mềm kết cấu có giá rất cao, nên sinh viên và kỹ sư ở các công ty nhỏ rất khó tiếp cận. Tôi làm RafiStruct để mọi người có một công cụ đủ mạnh, đáng tin cậy và dùng hoàn toàn hợp pháp.</p>
+<p>Đây cũng là đóng góp của tôi cho cộng đồng kỹ sư: ai cũng có thể tải về và dùng miễn phí.</p>
+<ul class="plain" style="margin-top:20px"><li>Kỹ sư cần biết kết quả được tính ra như thế nào. RafiStruct ghi rõ điều khoản và số liệu của từng bước kiểm tra cấu kiện.</li><li>Nếu đã có phần mềm thương mại, bạn có thể dùng RafiStruct để kiểm tra chéo.</li><li>Sinh viên có thể đọc mã nguồn và lần theo cả quá trình tính, từ mô hình đến cốt thép.</li><li>Ngoài Eurocode và tiêu chuẩn Mỹ, phần mềm có sẵn TCVN.</li></ul></div>
+<div><h2>Báo lỗi và góp ý</h2>
+<p>Nếu thấy kết quả bất thường hoặc còn thiếu tính năng, bạn hãy báo qua GitHub Issues. Tốt nhất là gửi kèm một mô hình nhỏ tái hiện được lỗi. Bạn cần có tài khoản GitHub (miễn phí).</p>
+<p>Nội dung và file bạn gửi ở đó là công khai, vì vậy đừng đưa lên số liệu dự án cần bảo mật.</p>
+<p id="get-issues"></p></div>
+</div></section>
+
+<footer class="band"><div class="in"><p><b>Trước khi dùng cho công trình thật.</b> RafiStruct được cung cấp “nguyên trạng”, không kèm bất kỳ bảo đảm nào. Phần mềm không thay thế được đánh giá chuyên môn của kỹ sư: mọi mô hình, số liệu đầu vào và kết quả phải được kỹ sư có đủ năng lực kiểm tra độc lập, và kỹ sư đó chịu trách nhiệm về thiết kế. Kết quả đối chiếu chỉ áp dụng cho những mô hình và tính năng nêu trên trang này.</p>
+<p>Việc đối chiếu được thực hiện với OpenSeesPy 3.8.0, tháng 12/2026. RafiStruct là dự án độc lập, không liên kết với dự án OpenSees.</p>
+<p>Copyright (c) 2026 Ta Ngoc Thien. Phần mềm miễn phí, mã nguồn mở theo giấy phép MIT.</p></div></footer>
+
+<script src="model.js"></script>
+<script>{
+// Addresses for the launch. An empty one shows its "not yet" text.
+const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:"",source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
+// web: "app/"  installer: "https://github.com/Kysuchoicode/rafistruct/releases"  pip: 'pip install "rafistruct[gui]"' (a command, not an address)
+const DEC=",",num=(x,k)=>x.toFixed(k).replace(".",DEC),CHECKS={"buckling + torsion":"ổn định + xoắn","bending + torsion":"uốn + xoắn"};
+const NAMES={web:"Mở bản web",installer:"Tải bộ cài",source:"Mở trên GitHub",issues:"Báo lỗi hoặc góp ý"};
+for(const k in LINKS){const p=document.getElementById("get-"+k),e=document.createElement(LINKS[k]?(k==="pip"?"code":"a"):"span");
+ if(!LINKS[k]){e.className="soon";e.textContent=k==="web"?"Đang hoàn thiện, chưa mở":"Sắp có"}else if(k==="pip")e.textContent=LINKS[k];else{e.href=LINKS[k];e.textContent=NAMES[k]}
+ p.append(e)}
+const rows=[
+["Nhà bê tông 5 tầng","Tải trọng tĩnh, chu kỳ và phổ phản ứng",1.5e-6,"&lt;\u202f0,000001%"],
+["Sàn chịu uốn, Thin và Thick","14 mô hình ngẫu nhiên",1e-4,"&lt;\u202f0,0001%"],
+["Khung, phân tích tuyến tính","200 mô hình ngẫu nhiên: khớp đầu thanh, lò xo, link, sàn cứng",2e-4,"0,0002%"],
+["Chuyển vị lớn","Chuyển vị; riêng mômen 0,2%",.28,"0,28%"],
+["Khung, P-Delta","Mỗi cấu kiện 1 phần tử, trong OpenSees là 16",.66,"0,66%"],
+["Vách, lưới mịn","Thin, lực màng; riêng chuyển vị 0,16%",1.5,"1,5%"],
+["Khung, sàn và vách, lưới mịn","Thin, nội lực dầm và cột; riêng mômen sàn 0,4%",2.2,"2,2%"],
+["Khung, sàn và vách, lưới mịn","Thick, lực cắt sàn; mômen sàn 0,5%, mômen dầm 2,2%",6.9,"6,9%"],
+["Khung, sàn và vách, lưới mịn","Thin, lực màng; với Thick là 5%",14.4,"14%"]];
+document.getElementById("bars").innerHTML=rows.map(([a,b,v,t])=>`<li><div><strong>${a}</strong><small>${b}</small></div><div class="track"><i class="${v>5?"hi":""}" style="width:${((Math.log10(v)+6)/8*100).toFixed(1)}%"></i><b>${t}</b></div></li>`).join("");
+
+const cv=document.getElementById("frame"),g=cv.getContext("2d"),say=document.getElementById("say"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const C=[9,5,5.2],SC=40,W={"Column H200":4,"Beam X 300":4,"Beam Y 240":3,"Brace H100":2};
+let mode="u",yaw=-.62,pitch=.36,t0=0,pick=null,raf=0,hits=[],seen=true;
+const text={
+u:"Chuyển vị phóng đại 40 lần, tổ hợp 1,35 tĩnh tải + 1,5 hoạt tải + 0,9 gió. Giá trị lớn nhất là 38 mm. Kéo để xoay, bấm vào một thanh để xem số liệu.",
+m:"Mômen uốn quanh trục khỏe, cùng tổ hợp trên, vẽ ở phía thớ căng. Giá trị lớn nhất là MMAX kNm. Kéo để xoay, bấm vào một thanh để xem số liệu.",
+r:"Hệ số sử dụng theo EN 1993-1-1: xanh dương đến 0,50, xanh lá đến 0,70, vàng đến 0,90. Cả 93 thanh đều đạt, hệ số lớn nhất là 0,86. Bấm vào một thanh để xem điều khoản áp dụng."};
+text.m=text.m.replace("MMAX",Math.round(Math.max(...MEMBERS.flatMap(o=>o.m.map(Math.abs)))));
+const ratio=r=>r<=.5?"#6fa8e0":r<=.7?"#4fc07a":r<=.9?"#f2cf3a":r<=1?"#f58a3c":"#e5484d";
+const mix=k=>{const a=[196,216,226],b=[255,112,66];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`};
+function view(){const w=cv.clientWidth,h=cv.clientHeight,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),s=Math.min(w/23.5,h/17.5),D=48;
+ return p=>{const x=p[0]-C[0],y=p[1]-C[1],z=p[2]-C[2],a=x*cy-y*sy,b=x*sy+y*cy,d=b*cp-z*sp,f=D/(D+d);return[w/2+a*s*f,h*.46-(b*sp+z*cp)*s*f,d]}}
+const at=(o,k,n)=>o.a.map((v,i)=>v+(o.b[i]-v)*k/n);
+function draw(now){raf=0;const w=cv.clientWidth,h=cv.clientHeight,q=devicePixelRatio||1;
+ if(cv.width!==Math.round(w*q)||cv.height!==Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
+ g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);g.lineCap=g.lineJoin="round";
+ const P=view(),line=(pts,c,l)=>{g.strokeStyle=c;g.lineWidth=l;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+ for(const y of[0,5,10])line([P([-1,y,0]),P([19,y,0])],"#2d5379",1);for(const x of[0,6,12,18])line([P([x,-1,0]),P([x,11,0])],"#2d5379",1);
+ for(const x of[0,6,12,18])for(const y of[0,5,10]){const p=P([x,y,0]);g.fillStyle="#e4572e";g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+7,p[1]+11);g.lineTo(p[0]-7,p[1]+11);g.fill()}
+ const f=still?1:(1-Math.cos((now-t0)/800))/2;hits=[];
+ const items=MEMBERS.map(o=>{const n=o.u.length-1;return{o,pts:o.u.map((u,i)=>{const p=at(o,i,n);return P(mode==="u"?p.map((v,j)=>v+u[j]/1000*SC*f):p)}),d:P(at(o,1,2))[2]}}).sort((a,b)=>b.d-a.d);
+ if(mode==="u")for(const{o}of items)line([P(o.a),P(o.b)],"#345b80",1);
+ for(const{o,pts}of items){const l=W[o.s]+(o===pick?3:0);hits.push([o,pts]);
+  if(mode==="m"){const n=o.m.length-1,e=o.m.map((m,i)=>P(at(o,i,n).map((v,j)=>v-o.y[j]*m/60)));
+   g.fillStyle="rgba(255,140,100,.5)";g.beginPath();g.moveTo(...P(o.a).slice(0,2));e.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(...P(o.b).slice(0,2));g.fill();line(e,"#ff9a76",1)}
+  if(mode==="u")for(let i=1;i<pts.length;i++){const m=(Math.hypot(...o.u[i])+Math.hypot(...o.u[i-1]))/2;line([pts[i-1],pts[i]],o===pick?"#fff":mix(Math.min(1,m*f/30)),l)}
+  else line(pts,o===pick?"#fff":mode==="r"?ratio(o.r):"#c4d8e2",mode==="m"?l*.7:l)}
+ if(mode==="u"&&!still&&seen)ask()}
+const ask=()=>{raf=raf||requestAnimationFrame(draw)};
+function tell(){const o=pick;say.textContent=!o?text[mode]:`${o.n}, ${o.s}: chuyển vị lớn nhất ${num(Math.max(...o.u.map(u=>Math.hypot(...u))),1)} mm, mômen lớn nhất ${num(Math.max(...o.m.map(Math.abs)),1)} kNm, hệ số sử dụng ${num(o.r,2)} (${CHECKS[o.c]||o.c}, ${o.cl}, tổ hợp ${o.cb}).`}
+function set(m){mode=m;for(const k of"umr")document.getElementById("mode-"+k).setAttribute("aria-pressed",k===m);t0=performance.now();tell();ask()}
+for(const k of"umr")document.getElementById("mode-"+k).addEventListener("click",()=>{pick=null;set(k)});
+let from=null;
+cv.addEventListener("pointerdown",e=>{from=[e.clientX,e.clientY,yaw,pitch,0];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];if(Math.hypot(x,y)>5)from[4]=1;if(from[4]){yaw=from[2]+x*.008;if(e.pointerType==="mouse")pitch=Math.max(.02,Math.min(1.4,from[3]+y*.006));ask()}});
+cv.addEventListener("pointercancel",()=>from=null);
+cv.addEventListener("pointerup",e=>{if(from&&!from[4]){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=14;pick=null;
+ for(const[o,p]of hits)for(let i=1;i<p.length;i++){const[a,c]=[p[i-1],p[i]],dx=c[0]-a[0],dy=c[1]-a[1],k=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-a[0]-k*dx,y-a[1]-k*dy);if(d<best){best=d;pick=o}}
+ tell();ask()}from=null});
+const size=new ResizeObserver(ask);size.observe(cv);
+const see=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)ask()});see.observe(cv);
+for(const td of document.querySelectorAll(".stack td"))td.dataset.l=td.closest("table").rows[0].cells[td.cellIndex].textContent;
+set("u");
+}</script></body></html>
