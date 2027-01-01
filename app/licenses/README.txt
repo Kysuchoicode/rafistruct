@@ -20,5 +20,6 @@ Folder python-...
 Folder app-...
   three.js                    three.js.txt (MIT)
   PyNite (Quad3D.py)          PyNite.txt (MIT)
-  Colours of the contours     ColorBrewer.txt (Apache-2.0). This product includes color specifications and designs developed by
+  Colours of shell forces     ColorBrewer.txt (Apache-2.0). This product includes color specifications and designs developed by
                               Cynthia Brewer (http://colorbrewer.org/).
+  Colours of displacements    Turbo, Copyright 2019 Google LLC, Anton Mikhailov (Apache-2.0, text in ColorBrewer.txt), at 33 of its places

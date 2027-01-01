@@ -1,0 +1,3442 @@
+{
+ "commands": {
+  "a_new": {
+   "text": "New Model...",
+   "keys": "Ctrl+N",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"7,3 20,3 26,9 26,29 7,29 \" /><polyline fill=\"none\" points=\"20,3 20,9 \" /><polyline fill=\"none\" points=\"20,9 26,9 \" /></g><g fill=\"#ffffff\" stroke=\"#1e8c7e\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,14 16,24 \" /><polyline fill=\"none\" points=\"11,19 21,19 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_open": {
+   "text": "Open...",
+   "keys": "Ctrl+O",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#f2c14e\" stroke=\"#9a6b12\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"3,8 12,8 14,11 28,11 28,26 3,26 \" /></g><g fill=\"#f8d77e\" stroke=\"#9a6b12\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"3,26 8,15 31,15 28,26 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_save": {
+   "text": "Save",
+   "keys": "Ctrl+S",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#dde6f0\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M4,7 C4,5.34315 5.34315,4 7,4 L25,4 C26.6569,4 28,5.34315 28,7 L28,25 C28,26.6569 26.6569,28 25,28 L7,28 C5.34315,28 4,26.6569 4,25 L4,7 Z \"/></g><g fill=\"#2f5d8a\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"9\" y=\"4\" width=\"14\" height=\"8\"/></g><g fill=\"#ffffff\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"8\" y=\"17\" width=\"16\" height=\"11\"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_saveas": {
+   "text": "Save As...",
+   "keys": "Ctrl+Shift+S",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 4h18l6 6v18H4z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 24L26 10\" stroke=\"#E07B24\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_import_s2k": {
+   "text": "SAP2000 Text File (.s2k)...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 12v11M12 19l4 5 4-5\" stroke=\"#1E8C7E\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_import_dxf": {
+   "text": "DXF Drawing...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"24\" font-size=\"9\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2F5D8A\">DXF</text></svg>",
+   "checkable": false
+  },
+  "a_excel": {
+   "text": "Export Tables to Excel...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#1d6f42\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M3,7 C3,4.79086 4.79086,3 7,3 L25,3 C27.2091,3 29,4.79086 29,7 L29,25 C29,27.2091 27.2091,29 25,29 L7,29 C4.79086,29 3,27.2091 3,25 L3,7 Z \"/></g><g fill=\"#1d6f42\" stroke=\"#ffffff\" stroke-width=\"1\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" font-family=\"Segoe UI\" font-size=\"10\" font-weight=\"700\" font-style=\"normal\" ><text fill=\"#ffffff\" stroke=\"none\" xml:space=\"preserve\" x=\"6.21875\" y=\"19.6406\" font-family=\"Segoe UI\" font-size=\"10\" font-weight=\"700\" font-style=\"normal\" >XLS</text></g></g></svg>",
+   "checkable": false
+  },
+  "a_export_s2k": {
+   "text": "SAP2000 Text File (.s2k)...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 25V13M12 17l4-5 4 5\" stroke=\"#E07B24\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_export_dxf": {
+   "text": "DXF Drawing...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"24\" font-size=\"9\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">DXF</text></svg>",
+   "checkable": false
+  },
+  "a_project": {
+   "text": "Project Information...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 15h11M11 20h11M11 25h6\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_page": {
+   "text": "Page Setup...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 13h11v11H11z\" stroke=\"#2F5D8A\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"2 2\"/></svg>",
+   "checkable": false
+  },
+  "a_print": {
+   "text": "Print View...",
+   "keys": "Ctrl+P",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"9\" y=\"4\" width=\"14\" height=\"9\"/></g><g fill=\"#dde6f0\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M4,14 C4,12.8954 4.89543,12 6,12 L26,12 C27.1046,12 28,12.8954 28,14 L28,21 C28,22.1046 27.1046,23 26,23 L6,23 C4.89543,23 4,22.1046 4,21 L4,14 Z \"/></g><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"9\" y=\"19\" width=\"14\" height=\"9\"/></g><g fill=\"#ffffff\" stroke=\"#2f5d8a\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"12,22.5 20,22.5 \" /><polyline fill=\"none\" points=\"12,25.5 20,25.5 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_print_tables": {
+   "text": "Print Tables...",
+   "keys": "Ctrl+Shift+T",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 6h24v20H4z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 6h24v5H4z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#2F5D8A\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 18h24M14 11v15\" stroke=\"#5A6470\" stroke-width=\"1.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_report_setup": {
+   "text": "Report Setup...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 14h11M11 20h11\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"14\" cy=\"14\" r=\"2.6\" fill=\"#E07B24\"/><circle cx=\"19\" cy=\"20\" r=\"2.6\" fill=\"#E07B24\"/></svg>",
+   "checkable": false
+  },
+  "a_report": {
+   "text": "Create Report...",
+   "keys": "",
+   "about": "The calculation report as a PDF or Word file",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 12h6\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 24v-4M16.5 24v-8M21 24v-6\" stroke=\"#1E8C7E\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_picture": {
+   "text": "Save View as Picture...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 6h26v20H3z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 25l8-10 6 6 4-4 6 8z\" stroke=\"#1E8C7E\" stroke-width=\"1.5\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"22\" cy=\"12\" r=\"2.6\" fill=\"#E07B24\"/></svg>",
+   "checkable": false
+  },
+  "a_copy_picture": {
+   "text": "Copy View as Picture",
+   "keys": "Ctrl+Shift+C",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 3h18v15H3z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M10 11h19v17H10z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 27l6-8 4 4 3-3 4 7z\" stroke=\"#1E8C7E\" stroke-width=\"1.4\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_quit": {
+   "text": "Exit",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M18 5H5v22h13\" stroke=\"#5A6470\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 16h16M23 11l5 5-5 5\" stroke=\"#C0392B\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_undo": {
+   "text": "Undo",
+   "keys": "Ctrl+Z",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M9,13 C17,6 29,10 25,23 \"/></g><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"13,15 7,11 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"7,11 12.943,11.8254 10.0477,16.1683 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_redo": {
+   "text": "Redo",
+   "keys": "Ctrl+Y",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M23,13 C15,6 3,10 7,23 \"/></g><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"19,15 25,11 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"25,11 21.9523,16.1683 19.057,11.8254 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_cut": {
+   "text": "Cut",
+   "keys": "Ctrl+X",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M9 4l11 17M23 4L12 21\" stroke=\"#5A6470\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"9\" cy=\"24\" r=\"3.8\" fill=\"none\" stroke=\"#2F5D8A\" stroke-width=\"2.4\"/><circle cx=\"23\" cy=\"24\" r=\"3.8\" fill=\"none\" stroke=\"#2F5D8A\" stroke-width=\"2.4\"/></svg>",
+   "checkable": false
+  },
+  "a_copy": {
+   "text": "Copy",
+   "keys": "Ctrl+C",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M5 4h14v18H5z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 10h15v19H12z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_paste": {
+   "text": "Paste...",
+   "keys": "Ctrl+V",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M6 6h16v22H6z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M10 3h8v5h-8z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M14 13h13v16H14z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M17 18h7M17 22h7\" stroke=\"#2F5D8A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_delete": {
+   "text": "Delete Selected Objects",
+   "keys": "Del",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#c0392b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"8,8 24,24 \" /><polyline fill=\"none\" points=\"24,8 8,24 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_copy_assigns": {
+   "text": "Copy Assigns",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 27h26\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 17v8M16 17v8M24 17v8\" stroke=\"#E07B24\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M9 3h9v9H9z\" stroke=\"#5A6470\" stroke-width=\"1.8\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M14 7h9v9h-9z\" stroke=\"#5A6470\" stroke-width=\"1.8\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_paste_assigns": {
+   "text": "Paste Assigns...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 27h26\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 17v8M16 17v8M24 17v8\" stroke=\"#E07B24\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 2v11M11 9l5 5 5-5\" stroke=\"#1E8C7E\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_move": {
+   "text": "Move...",
+   "keys": "Ctrl+M",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M16 3v26M3 16h26M12 7l4-4 4 4M12 25l4 4 4-4M7 12l-4 4 4 4M25 12l4 4-4 4\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_nudge_left": {
+   "text": "Nudge Left",
+   "keys": "Ctrl+Left",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_nudge_right": {
+   "text": "Nudge Right",
+   "keys": "Ctrl+Right",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_nudge_up": {
+   "text": "Nudge Up",
+   "keys": "Ctrl+Up",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_nudge_down": {
+   "text": "Nudge Down",
+   "keys": "Ctrl+Down",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_replicate": {
+   "text": "Replicate...",
+   "keys": "Ctrl+R",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 28V16h7v12\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M13 28V11h7v17\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M22 28V6h7v22\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_coords": {
+   "text": "Node Coordinates...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M5 4v23h23\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"19\" cy=\"12\" r=\"3.4\" fill=\"#E07B24\"/><path d=\"M19 15v12M16 12H5\" stroke=\"#E07B24\" stroke-width=\"1.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"2 3\"/></svg>",
+   "checkable": false
+  },
+  "a_template": {
+   "text": "Add to Model From Template...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 28V8h15v20M4 18h15M11.5 8v20\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M25 4v10M20 9h10\" stroke=\"#E07B24\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_extrude": {
+   "text": "Extrude...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 26h10\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 26L16 9h12L14 26z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 14l5-8M9 6h4v4\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_merge": {
+   "text": "Merge Nodes...",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_align": {
+   "text": "Align Nodes...",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_divide": {
+   "text": "Divide Selected Frames...",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_crossings": {
+   "text": "Divide Selected Frames at Crossings",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_join": {
+   "text": "Join Selected Frames",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": false
+  },
+  "a_mesh": {
+   "text": "Mesh Selected Shells...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 5h24v22H4z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 5v22M20 5v22M4 12.5h24M4 20h24\" stroke=\"#1E8C7E\" stroke-width=\"1.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_merge_dup": {
+   "text": "Merge Duplicates...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 10L24 4\" stroke=\"#E07B24\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"4 3\"/><path d=\"M4 14L24 8\" stroke=\"#2F5D8A\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M15 14v5M12 17l3 3 3-3\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 28L26 22\" stroke=\"#2F5D8A\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_labels": {
+   "text": "Change Labels...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 9h18l8 7-8 7H3z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"12\" y=\"20\" font-size=\"11\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2F5D8A\">1 2</text></svg>",
+   "checkable": false
+  },
+  "a_dbedit": {
+   "text": "Interactive Database Editing...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 6h24v20H4z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 6h24v5H4z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#2F5D8A\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 16h24M13 11v15\" stroke=\"#5A6470\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M15 27l2-5 9-9 3 3-9 9z\" stroke=\"#E07B24\" stroke-width=\"1.8\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_3d": {
+   "text": "3D View",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#dde6f0\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"5,11 16,5 27,11 16,17 \" /></g><g fill=\"#b8cbe0\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"5,11 16,17 16,29 5,23 \" /></g><g fill=\"#93afcf\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"27,11 16,17 16,29 27,23 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_xy": {
+   "text": "Plan XY",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\"/></g><g fill=\"#ffffff\" stroke=\"#2f5d8a\" stroke-width=\"1\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" font-family=\"Segoe UI\" font-size=\"12\" font-weight=\"700\" font-style=\"normal\" ><text fill=\"#2f5d8a\" stroke=\"none\" xml:space=\"preserve\" x=\"7.1875\" y=\"20.3594\" font-family=\"Segoe UI\" font-size=\"12\" font-weight=\"700\" font-style=\"normal\" >XY</text></g></g></svg>",
+   "checkable": false
+  },
+  "a_xz": {
+   "text": "Elevation XZ",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\"/></g><g fill=\"#ffffff\" stroke=\"#2f5d8a\" stroke-width=\"1\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" font-family=\"Segoe UI\" font-size=\"12\" font-weight=\"700\" font-style=\"normal\" ><text fill=\"#2f5d8a\" stroke=\"none\" xml:space=\"preserve\" x=\"7.57813\" y=\"20.3594\" font-family=\"Segoe UI\" font-size=\"12\" font-weight=\"700\" font-style=\"normal\" >XZ</text></g></g></svg>",
+   "checkable": false
+  },
+  "a_yz": {
+   "text": "Elevation YZ",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\"/></g><g fill=\"#ffffff\" stroke=\"#2f5d8a\" stroke-width=\"1\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" font-family=\"Segoe UI\" font-size=\"12\" font-weight=\"700\" font-style=\"normal\" ><text fill=\"#2f5d8a\" stroke=\"none\" xml:space=\"preserve\" x=\"7.625\" y=\"20.3594\" font-family=\"Segoe UI\" font-size=\"12\" font-weight=\"700\" font-style=\"normal\" >YZ</text></g></g></svg>",
+   "checkable": false
+  },
+  "a_rotate": {
+   "text": "Rotate 3D View",
+   "keys": "",
+   "about": "Drag with the left button to turn the 3D view; Esc ends",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#dde6f0\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"9,11 16,7 23,11 23,19 16,23 9,19 \" /><polyline fill=\"none\" points=\"9,11 16,15 23,11 \" /><polyline fill=\"none\" points=\"16,15 16,23 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M3.19641,20.806 C4.26762,24.3255 9.59245,27 16,27 C21.6169,27 26.4017,24.9449 28.2187,22.0669 \"/><polyline fill=\"none\" points=\"25,25 29,18 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"29,18 28.5855,23.9857 24.0536,21.396 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_up": {
+   "text": "Up One Grid Line / Level",
+   "keys": "PgUp",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,26 16,6 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"16,6 18.6098,11.4027 13.3902,11.4027 \" /></g><g fill=\"#2f5d8a\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"5,28 27,28 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_down": {
+   "text": "Down One Grid Line / Level",
+   "keys": "PgDown",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,6 16,26 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"16,26 13.3902,20.5973 18.6098,20.5973 \" /></g><g fill=\"#2f5d8a\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"5,4 27,4 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_zoom_box": {
+   "text": "Zoom to Box",
+   "keys": "F2",
+   "about": "Drag a box around the part to enlarge",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"13\" cy=\"13\" r=\"8\"/><polyline fill=\"none\" points=\"19,19 27,27 \" /></g><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"9.5\" y=\"10\" width=\"7\" height=\"6\"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_zoom": {
+   "text": "Zoom All",
+   "keys": "Ctrl+E",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,4 10,4 \" /><polyline fill=\"none\" points=\"4,4 4,10 \" /><polyline fill=\"none\" points=\"28,4 22,4 \" /><polyline fill=\"none\" points=\"28,4 28,10 \" /><polyline fill=\"none\" points=\"4,28 10,28 \" /><polyline fill=\"none\" points=\"4,28 4,22 \" /><polyline fill=\"none\" points=\"28,28 22,28 \" /><polyline fill=\"none\" points=\"28,28 28,22 \" /></g><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"15\" cy=\"15\" r=\"6\"/><polyline fill=\"none\" points=\"19,19 24,24 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_zoom_in": {
+   "text": "Zoom In One Step",
+   "keys": "Shift+F2",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"13\" cy=\"13\" r=\"8\"/><polyline fill=\"none\" points=\"19,19 27,27 \" /></g><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"9,13 17,13 \" /><polyline fill=\"none\" points=\"13,9 13,17 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_zoom_out": {
+   "text": "Zoom Out One Step",
+   "keys": "Shift+F3",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"13\" cy=\"13\" r=\"8\"/><polyline fill=\"none\" points=\"19,19 27,27 \" /></g><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"9,13 17,13 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_zoom_prev": {
+   "text": "Previous Zoom",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"13\" cy=\"13\" r=\"9\" fill=\"#DDE6F0\" stroke=\"#2F5D8A\" stroke-width=\"2.6\"/><path d=\"M20 20l8 8\" stroke=\"#2F5D8A\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M18 13H9M12 9.5L8.5 13l3.5 3.5\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_named": {
+   "text": "Show Named View...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 6h26v20H3z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 6v13l5-4 5 4V6z\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_limits": {
+   "text": "Set Limits...",
+   "keys": "",
+   "about": "Show only what lies inside a box",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 4h24v24H4z\" stroke=\"#5A6470\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"3 3\"/><path d=\"M10 10h12v12H10z\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_plane": {
+   "text": "Show Bounding Plane",
+   "keys": "",
+   "about": "Show the planes of the plan and elevation windows in the 3D view",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M6 28V10h14v18M6 10l6-6h14v18l-6 6M20 10l6-6\" stroke=\"#2F5D8A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 20l8-6h18l-8 6z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": true
+  },
+  "a_measure": {
+   "text": "Measure",
+   "keys": "",
+   "about": "Click points to measure distances, angles and areas; right click starts again",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 12h26v9H3z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 12v4M13 12v5M18 12v4M23 12v5\" stroke=\"#5A6470\" stroke-width=\"1.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": true
+  },
+  "a_show_grid": {
+   "text": "Show Grid",
+   "keys": "Ctrl+D",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"6,3 6,29 \" /><polyline fill=\"none\" points=\"3,6 29,6 \" /><polyline fill=\"none\" points=\"16,3 16,29 \" /><polyline fill=\"none\" points=\"3,16 29,16 \" /><polyline fill=\"none\" points=\"26,3 26,29 \" /><polyline fill=\"none\" points=\"3,26 29,26 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_only": {
+   "text": "Show Selection Only",
+   "keys": "Ctrl+Shift+J",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#b8c0c8\" stroke-dasharray=\"1.6,3.2\" stroke-dashoffset=\"0\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"5,27 5,8 \" /><polyline fill=\"none\" points=\"5,8 27,8 \" /></g><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"27,8 27,27 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_hide": {
+   "text": "Remove Selection from View",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"5,27 5,8 \" /><polyline fill=\"none\" points=\"5,8 27,8 \" /></g><g fill=\"none\" stroke=\"#b8c0c8\" stroke-dasharray=\"1.6,3.2\" stroke-dashoffset=\"0\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"27,8 27,27 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_show_all": {
+   "text": "Show All",
+   "keys": "Ctrl+Shift+A",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"5,27 5,8 \" /><polyline fill=\"none\" points=\"5,8 27,8 \" /><polyline fill=\"none\" points=\"27,8 27,27 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_lab_n": {
+   "text": "Node Labels",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"8\" cy=\"24\" r=\"4\" fill=\"#2F5D8A\"/><text x=\"20\" y=\"15\" font-size=\"13\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">N1</text></svg>",
+   "checkable": true
+  },
+  "a_lab_f": {
+   "text": "Frame Labels",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 26h26\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"18\" font-size=\"13\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">F1</text></svg>",
+   "checkable": true
+  },
+  "a_lab_s": {
+   "text": "Shell Labels",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 5h24v22H4z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"21\" font-size=\"13\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2F5D8A\">S1</text></svg>",
+   "checkable": true
+  },
+  "a_dispopt": {
+   "text": "Set Display Options...",
+   "keys": "Ctrl+W",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,8 28,8 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"21\" cy=\"8\" r=\"3.6\"/></g><g fill=\"#2f5d8a\" stroke=\"#5a6470\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,16 28,16 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"11\" cy=\"16\" r=\"3.6\"/></g><g fill=\"#e07b24\" stroke=\"#5a6470\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,24 28,24 \" /></g><g fill=\"#1e8c7e\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"18\" cy=\"24\" r=\"3.6\"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_two": {
+   "text": "Two View Windows",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 5h26v22H3zM16 5v22\" stroke=\"#2F5D8A\" stroke-width=\"2.2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": true
+  },
+  "a_props": {
+   "text": "Show Floating Property Window",
+   "keys": "",
+   "about": "Show and change the properties of the selected objects",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 5h26v22H3zM18 5v22\" stroke=\"#2F5D8A\" stroke-width=\"2.2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M21 11h5M21 16h5M21 21h5\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": true
+  },
+  "dock:tree": {
+   "text": "Show Model Tree",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 6v20h8M7 15h8\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"7\" cy=\"6\" r=\"3.4\" fill=\"#2F5D8A\"/><circle cx=\"19\" cy=\"15\" r=\"3.4\" fill=\"#E07B24\"/><circle cx=\"19\" cy=\"26\" r=\"3.4\" fill=\"#E07B24\"/></svg>",
+   "checkable": true
+  },
+  "dock:proposal_dock": {
+   "text": "Show Proposal of Claude",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#dde6f0\" stroke=\"#2f5d8a\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M3,8 L3.54612,5.98112 L4.98112,4.54612 L7,4 L25,4 L27.0189,4.54612 L28.4539,5.98112 L29,8 L29,19 L28.4539,21.0189 L27.0189,22.4539 L25,23 L14.8571,23 L8,29 L8,23 L7,23 L4.98112,22.4539 L3.54612,21.0189 L3,19 L3,8 Z \"/></g><g fill=\"#dde6f0\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"10,19 10,9 22,9 22,19 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_grid": {
+   "text": "Grid...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"6,3 6,29 \" /><polyline fill=\"none\" points=\"3,6 29,6 \" /><polyline fill=\"none\" points=\"16,3 16,29 \" /><polyline fill=\"none\" points=\"3,16 29,16 \" /><polyline fill=\"none\" points=\"26,3 26,29 \" /><polyline fill=\"none\" points=\"3,26 29,26 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_mat": {
+   "text": "Materials...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M16 3l12 6v14l-12 6-12-6V9z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 9l12 6 12-6M16 15v14\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_sec": {
+   "text": "Frame Sections...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M9 5h14M9 27h14M16 5v22\" stroke=\"#2F5D8A\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_ssec": {
+   "text": "Shell Sections...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 19l10-9h16l-10 9z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 19v4h16v-4M19 23l10-9v-4\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#C9E4E0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_lprop": {
+   "text": "Link/Support Properties...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 16h5l2-6 4 12 4-12 4 12 2-6h5\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_psets": {
+   "text": "Named Property Sets...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 6h24v20H4z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 6h24v5H4z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#2F5D8A\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"23\" font-size=\"10\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">×0.7</text></svg>",
+   "checkable": false
+  },
+  "a_constraints": {
+   "text": "Joint Constraints...",
+   "keys": "",
+   "about": "Body, Diaphragm, Plate, Rod, Beam, Equal, Local, Weld and Line",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M6 25L16 6l10 19z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"16\" cy=\"6\" r=\"3.4\" fill=\"#2F5D8A\"/><circle cx=\"6\" cy=\"25\" r=\"3.4\" fill=\"#2F5D8A\"/><circle cx=\"26\" cy=\"25\" r=\"3.4\" fill=\"#E07B24\"/></svg>",
+   "checkable": false
+  },
+  "a_patterns": {
+   "text": "Joint Patterns...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 4v24\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M7 6L25 28H7\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"#F3C6C0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M7 13h6M7 20h12\" stroke=\"#C0392B\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_groups": {
+   "text": "Groups...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 4h26v24H3z\" stroke=\"#5A6470\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"3 3\"/><circle cx=\"11\" cy=\"12\" r=\"4\" fill=\"#2F5D8A\"/><circle cx=\"21\" cy=\"12\" r=\"4\" fill=\"#E07B24\"/><circle cx=\"16\" cy=\"21\" r=\"4\" fill=\"#1E8C7E\"/></svg>",
+   "checkable": false
+  },
+  "a_cases": {
+   "text": "Load Cases...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M8 4V18M5.5 14.5L8 18L10.5 14.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 4V18M13.5 14.5L16 18L18.5 14.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M24 4V18M21.5 14.5L24 18L26.5 14.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 22h24\" stroke=\"#2F5D8A\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_combos": {
+   "text": "Load Combinations...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 4V14M4.5 10.5L7 14L9.5 10.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M13 4V14M10.5 10.5L13 14L15.5 10.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M24 5v10M19 10h10\" stroke=\"#E07B24\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 22h24\" stroke=\"#2F5D8A\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_mass": {
+   "text": "Mass Source and Modes...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M6 28V9h20v19\" stroke=\"#5A6470\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"16\" cy=\"9\" r=\"5.5\" fill=\"#2F5D8A\"/><path d=\"M4 3c2 2 2 4 0 6M28 3c-2 2-2 4 0 6\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_spectra": {
+   "text": "Response Spectra...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 4v24h25\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 20l5-12h6c3 9 7 11 13 12\" stroke=\"#C0392B\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_quakes": {
+   "text": "Response Spectrum Cases...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M2 16h5l2-6 3 14 4-20 4 17 2-5h8\" stroke=\"#C0392B\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_select": {
+   "text": "Select",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"8,4 8,25 13,20 17,28 21,26 17,18 24,18 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_reshape": {
+   "text": "Reshape",
+   "keys": "",
+   "about": "Drag a node with the mouse; the elements at it follow",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 27L14 8h14\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"3 3\"/><path d=\"M4 27L20 16 28 8\" stroke=\"#2F5D8A\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"20\" cy=\"16\" r=\"3.6\" fill=\"#E07B24\"/><path d=\"M15 10l3 3\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": true
+  },
+  "a_dnode": {
+   "text": "Draw Node",
+   "keys": "",
+   "about": "Draw a node on its own; on a frame it divides the frame",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"16\" r=\"5\"/></g></g></svg>",
+   "checkable": true
+  },
+  "a_dframe": {
+   "text": "Draw Frame",
+   "keys": "",
+   "about": "Draw frame: click nodes / grid intersections in turn",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"6,26 26,6 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"6\" cy=\"26\" r=\"3.2\"/><circle cx=\"26\" cy=\"6\" r=\"3.2\"/></g></g></svg>",
+   "checkable": true
+  },
+  "a_qframe": {
+   "text": "Quick Draw Frame on Grid",
+   "keys": "",
+   "about": "Click a grid line segment to create a frame",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#aab1b9\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"6,3 6,29 \" /><polyline fill=\"none\" points=\"3,6 29,6 \" /><polyline fill=\"none\" points=\"16,3 16,29 \" /><polyline fill=\"none\" points=\"3,16 29,16 \" /><polyline fill=\"none\" points=\"26,3 26,29 \" /><polyline fill=\"none\" points=\"3,26 29,26 \" /></g><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"6,16 26,16 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"22,27 17,18 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"17,18 21.9051,21.4554 17.3424,23.9902 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_qbeam": {
+   "text": "Quick Draw Secondary Beams",
+   "keys": "",
+   "about": "In plan: click inside a grid cell to fill it with secondary beams",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 5h24v22H4z\" stroke=\"#2F5D8A\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 5v22M20 5v22\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": true
+  },
+  "a_qbrace": {
+   "text": "Quick Draw Braces",
+   "keys": "",
+   "about": "In elevation: click inside a grid cell to draw braces in it",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M5 28V5h22v23\" stroke=\"#2F5D8A\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M6 27L26 6M26 27L6 6\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": true
+  },
+  "a_dshell": {
+   "text": "Draw 4-Point Shell",
+   "keys": "",
+   "about": "Draw shell: click the 4 corners in order around it",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#1e8c7e\" fill-opacity=\"0.431373\" stroke=\"#176c61\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"4,22 14,28 28,10 16,4 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"4\" cy=\"22\" r=\"2.6\"/><circle cx=\"14\" cy=\"28\" r=\"2.6\"/><circle cx=\"28\" cy=\"10\" r=\"2.6\"/><circle cx=\"16\" cy=\"4\" r=\"2.6\"/></g></g></svg>",
+   "checkable": true
+  },
+  "a_rshell": {
+   "text": "Draw Rectangular Shell",
+   "keys": "",
+   "about": "Draw a rectangular shell: click two opposite corners",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#1e8c7e\" fill-opacity=\"0.431373\" stroke=\"#176c61\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"5,7 27,7 27,25 5,25 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"5\" cy=\"7\" r=\"2.6\"/><circle cx=\"27\" cy=\"25\" r=\"2.6\"/></g></g></svg>",
+   "checkable": true
+  },
+  "a_pshell": {
+   "text": "Draw Polygon Shell",
+   "keys": "",
+   "about": "Draw a polygon: click its corners in order, then right click or the first corner",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#1e8c7e\" fill-opacity=\"0.431373\" stroke=\"#176c61\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"4,14 14,4 28,9 24,27 15,19 7,26 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"4\" cy=\"14\" r=\"2.6\"/><circle cx=\"14\" cy=\"4\" r=\"2.6\"/><circle cx=\"28\" cy=\"9\" r=\"2.6\"/><circle cx=\"24\" cy=\"27\" r=\"2.6\"/><circle cx=\"15\" cy=\"19\" r=\"2.6\"/><circle cx=\"7\" cy=\"26\" r=\"2.6\"/></g></g></svg>",
+   "checkable": true
+  },
+  "a_qshell": {
+   "text": "Quick Draw Shell in Grid Cell",
+   "keys": "",
+   "about": "In plan / elevation: click inside a grid cell",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#aab1b9\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"6,3 6,29 \" /><polyline fill=\"none\" points=\"3,6 29,6 \" /><polyline fill=\"none\" points=\"16,3 16,29 \" /><polyline fill=\"none\" points=\"3,16 29,16 \" /><polyline fill=\"none\" points=\"26,3 26,29 \" /><polyline fill=\"none\" points=\"3,26 29,26 \" /></g><g fill=\"#1e8c7e\" fill-opacity=\"0.54902\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"6\" y=\"6\" width=\"10\" height=\"10\"/></g><g fill=\"#1e8c7e\" fill-opacity=\"0.54902\" stroke=\"#e07b24\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"25,26 13,13 \" /></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"13,13 18.5822,15.1997 14.7468,18.7401 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_dlink1": {
+   "text": "Draw One-Joint Link",
+   "keys": "",
+   "about": "Draw a link between a node and the ground: click the node",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#7d3c98\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,5 16,9 11,12 21,16 11,20 16,23 16,27 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"5\" r=\"3\"/></g><g fill=\"#2f5d8a\" stroke=\"#2e9e4f\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"9,28 23,28 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_dlink2": {
+   "text": "Draw Two-Joint Link",
+   "keys": "",
+   "about": "Draw a link between two nodes: click both",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#7d3c98\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,16 9,16 12,10 16,22 20,10 23,16 28,16 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"4\" cy=\"16\" r=\"3\"/><circle cx=\"28\" cy=\"16\" r=\"3\"/></g></g></svg>",
+   "checkable": true
+  },
+  "snap:points": {
+   "text": "Nodes and Grid Intersections",
+   "keys": "",
+   "about": "Snap to: Nodes and Grid Intersections",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#9ea4ab\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"8,3 8,29 \" /><polyline fill=\"none\" points=\"3,8 29,8 \" /><polyline fill=\"none\" points=\"24,3 24,29 \" /><polyline fill=\"none\" points=\"3,24 29,24 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"8\" cy=\"24\" r=\"4.5\"/></g></g></svg>",
+   "checkable": true
+  },
+  "snap:middles": {
+   "text": "Middle of Frames",
+   "keys": "",
+   "about": "Snap to: Middle of Frames",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,24 28,8 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"16\" r=\"4.5\"/></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"4\" cy=\"24\" r=\"2.6\"/><circle cx=\"28\" cy=\"8\" r=\"2.6\"/></g></g></svg>",
+   "checkable": true
+  },
+  "snap:crossings": {
+   "text": "Crossings of Frames",
+   "keys": "",
+   "about": "Snap to: Crossings of Frames",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,4 28,28 \" /><polyline fill=\"none\" points=\"28,4 4,28 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"16\" r=\"4.5\"/></g></g></svg>",
+   "checkable": true
+  },
+  "snap:perpendicular": {
+   "text": "Perpendicular to Frames",
+   "keys": "",
+   "about": "Snap to: Perpendicular to Frames",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,24 28,24 \" /><polyline fill=\"none\" points=\"16,4 16,24 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"24\" r=\"4.5\"/></g></g></svg>",
+   "checkable": true
+  },
+  "snap:lines": {
+   "text": "Any Point on Frames",
+   "keys": "",
+   "about": "Snap to: Any Point on Frames",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,24 28,8 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"22\" cy=\"12\" r=\"4.5\"/></g></g></svg>",
+   "checkable": true
+  },
+  "snap:fine": {
+   "text": "Fine Grid",
+   "keys": "",
+   "about": "Snap to: Fine Grid",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"6,3 6,29 \" /><polyline fill=\"none\" points=\"3,6 29,6 \" /><polyline fill=\"none\" points=\"16,3 16,29 \" /><polyline fill=\"none\" points=\"3,16 29,16 \" /><polyline fill=\"none\" points=\"26,3 26,29 \" /><polyline fill=\"none\" points=\"3,26 29,26 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"16\" r=\"4.5\"/></g></g></svg>",
+   "checkable": true
+  },
+  "a_sel_all": {
+   "text": "Select All",
+   "keys": "Ctrl+A",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffb000\" fill-opacity=\"0.352941\" stroke=\"#e07b24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"4\" y=\"6\" width=\"16\" height=\"16\"/><rect x=\"11\" y=\"12\" width=\"16\" height=\"16\"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_sel_by": {
+   "text": "Select by Property...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffb000\" fill-opacity=\"0.352941\" stroke=\"#e07b24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"4\" y=\"6\" width=\"16\" height=\"16\"/></g><g fill=\"#ffb000\" fill-opacity=\"0.352941\" stroke=\"#2f5d8a\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"15,18 28,18 \" /><polyline fill=\"none\" points=\"15,23 28,23 \" /><polyline fill=\"none\" points=\"15,28 28,28 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_sel_group": {
+   "text": "Select Groups...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 5h26v22H3z\" stroke=\"#5A6470\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"3 3\"/><path d=\"M7 9h8v8H7z\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M18 14h7v9h-7z\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_sel_dup": {
+   "text": "Select Duplicates",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 12L22 4\" stroke=\"#E07B24\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 16L22 8\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M18 14l10 8-5 1 3 5-2 1-3-5-3 4z\" stroke=\"#5A6470\" stroke-width=\"1.6\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_sel_inv": {
+   "text": "Invert Selection",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 4h16v16H4z\" stroke=\"#E07B24\" stroke-width=\"2.2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 12h16v16H12z\" stroke=\"#2F5D8A\" stroke-width=\"2.2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_sel_prev": {
+   "text": "Get Previous Selection",
+   "keys": "Ctrl+J",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffb000\" fill-opacity=\"0.352941\" stroke=\"#e07b24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"4\" y=\"6\" width=\"16\" height=\"16\"/></g><g fill=\"#ffb000\" fill-opacity=\"0.352941\" stroke=\"#2f5d8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"28,26 13,26 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"13,26 18.4027,23.3902 18.4027,28.6098 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_desel_by": {
+   "text": "Deselect by Property...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffb000\" fill-opacity=\"0.352941\" stroke=\"#e07b24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"4\" y=\"6\" width=\"16\" height=\"16\"/></g><g fill=\"#ffb000\" fill-opacity=\"0.352941\" stroke=\"#c0392b\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"17,25 28,25 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_sel_clear": {
+   "text": "Clear Selection",
+   "keys": "Ctrl+Q",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"4\" y=\"6\" width=\"16\" height=\"16\"/></g><g fill=\"none\" stroke=\"#c0392b\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,17 27,28 \" /><polyline fill=\"none\" points=\"27,17 16,28 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_esc": {
+   "text": "Cancel Command / Deselect",
+   "keys": "Esc",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 8h24v16H4z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"20\" font-size=\"11\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2F5D8A\">Esc</text></svg>",
+   "checkable": false
+  },
+  "a_restraint": {
+   "text": "Joint Restraints...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#dde6f0\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"16,8 7,22 25,22 \" /><polyline fill=\"none\" points=\"6,26 3,30 \" /><polyline fill=\"none\" points=\"11,26 8,30 \" /><polyline fill=\"none\" points=\"16,26 13,30 \" /><polyline fill=\"none\" points=\"21,26 18,30 \" /><polyline fill=\"none\" points=\"26,26 23,30 \" /><polyline fill=\"none\" points=\"4,26 28,26 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"8\" r=\"3\"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_spring": {
+   "text": "Joint Springs...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"5\" r=\"3\" fill=\"#2F5D8A\"/><path d=\"M16 8l5 2-10 4 10 4-10 4 5 2\" stroke=\"#1E8C7E\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 28h16\" stroke=\"#5A6470\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_nmass": {
+   "text": "Joint Masses...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 28h24M16 28V17\" stroke=\"#5A6470\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"16\" cy=\"11\" r=\"7.5\" fill=\"#2F5D8A\"/><text x=\"16\" y=\"15\" font-size=\"11\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#FFFFFF\">m</text></svg>",
+   "checkable": false
+  },
+  "a_npattern": {
+   "text": "Joint Pattern Values...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M9 4v24\" stroke=\"#2F5D8A\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"9\" cy=\"6\" r=\"2.6\" fill=\"#2F5D8A\"/><circle cx=\"9\" cy=\"16\" r=\"2.6\" fill=\"#2F5D8A\"/><circle cx=\"9\" cy=\"26\" r=\"2.6\" fill=\"#2F5D8A\"/><text x=\"21\" y=\"10\" font-size=\"9\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#C0392B\">0</text><text x=\"21\" y=\"20\" font-size=\"9\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#C0392B\">5</text><text x=\"22\" y=\"30\" font-size=\"9\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#C0392B\">10</text></svg>",
+   "checkable": false
+  },
+  "a_floor": {
+   "text": "Joint Constraints...",
+   "keys": "",
+   "about": "Rigid floors (Diaphragm) and the other constraints between nodes",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 17L14 8h15L18 17z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M5 17v11M18 17v11M29 8v12\" stroke=\"#2F5D8A\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_link1": {
+   "text": "One-Joint Links (Supports)...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#7d3c98\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,5 16,9 11,12 21,16 11,20 16,23 16,27 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"5\" r=\"3\"/></g><g fill=\"#2f5d8a\" stroke=\"#2e9e4f\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"9,28 23,28 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_link2": {
+   "text": "Link Between Two Selected Nodes...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#7d3c98\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"4,16 9,16 12,10 16,22 20,10 23,16 28,16 \" /></g><g fill=\"#2f5d8a\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"4\" cy=\"16\" r=\"3\"/><circle cx=\"28\" cy=\"16\" r=\"3\"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_fsec": {
+   "text": "Frame Section...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 24L20 8\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"4\" cy=\"25\" r=\"2.6\" fill=\"#E07B24\"/><circle cx=\"21\" cy=\"7\" r=\"2.6\" fill=\"#E07B24\"/><path d=\"M20 17h9M20 29h9M24.5 17v12\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_release": {
+   "text": "Frame End Releases...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M9 16h14\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"6\" cy=\"16\" r=\"3.6\" fill=\"#FFFFFF\" stroke=\"#E07B24\" stroke-width=\"2.4\"/><circle cx=\"26\" cy=\"16\" r=\"3.6\" fill=\"#FFFFFF\" stroke=\"#E07B24\" stroke-width=\"2.4\"/></svg>",
+   "checkable": false
+  },
+  "a_angle": {
+   "text": "Local Axis Angle...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M5 27h23M5 27L22 8\" stroke=\"#5A6470\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M17 27c0-4-1-7-4-9\" stroke=\"#E07B24\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_mods": {
+   "text": "Property Modifiers...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 23h24\" stroke=\"#2F5D8A\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"17\" font-size=\"12\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">×0.7</text></svg>",
+   "checkable": false
+  },
+  "a_tclim": {
+   "text": "Tension/Compression Limits...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 16h24\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M10 8l-6 0M4 8l3-3M4 8l3 3M22 8h6M28 8l-3-3M28 8l-3 3\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"29\" font-size=\"10\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#5A6470\">max</text></svg>",
+   "checkable": false
+  },
+  "a_offsets": {
+   "text": "End Length Offsets...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M5 4v24M27 4v24\" stroke=\"#5A6470\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 16h16\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 11v10M24 11v10\" stroke=\"#E07B24\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_wall": {
+   "text": "Connect to Wall...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 3h10v26H4z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#D3D8DE\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M14 14h15M14 19h15\" stroke=\"#2F5D8A\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"14\" cy=\"16.5\" r=\"3.4\" fill=\"#E07B24\"/></svg>",
+   "checkable": false
+  },
+  "a_lspring": {
+   "text": "Line Springs...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 8h26\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 10l3 2-6 3 6 3-6 3 3 2\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 10l3 2-6 3 6 3-6 3 3 2\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M24 10l3 2-6 3 6 3-6 3 3 2\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 26h26\" stroke=\"#5A6470\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_fdesign": {
+   "text": "Design Data...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 27L18 7\" stroke=\"#2F5D8A\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"23\" y=\"27\" font-size=\"11\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">K L</text></svg>",
+   "checkable": false
+  },
+  "a_ssec_assign": {
+   "text": "Shell Section...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 19l10-9h16l-10 9z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M22 22h8M26 18v8\" stroke=\"#2F5D8A\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_sangle": {
+   "text": "Local Axis Angle...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 19l10-9h16l-10 9z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 28A9 9 0 0 0 24 25M20 23L24 25L23 29\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_smods": {
+   "text": "Property Modifiers...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 19l10-9h16l-10 9z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"17\" y=\"30\" font-size=\"11\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">×0.7</text></svg>",
+   "checkable": false
+  },
+  "a_aspring": {
+   "text": "Area Springs...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 11l6-7h20l-6 7z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 13l3 2-6 3 6 3-6 3 3 2\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M18 13l3 2-6 3 6 3-6 3 3 2\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 28h22\" stroke=\"#5A6470\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_nload": {
+   "text": "Joint Loads...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M16 3v16M11 14l5 6 5-6\" stroke=\"#C0392B\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"16\" cy=\"25\" r=\"4\" fill=\"#2F5D8A\"/></svg>",
+   "checkable": false
+  },
+  "a_settle": {
+   "text": "Support Settlement...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M16 6l7 9H9z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M5 15h22\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"3 3\"/><path d=\"M16 18v9M12 24l4 4 4-4\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_dload": {
+   "text": "Frame Distributed Loads...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 5h24\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M5 5V17M2.5 13.5L5 17L7.5 13.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12.3 5V17M9.8 13.5L12.3 17L14.8 13.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M19.6 5V17M17.1 13.5L19.6 17L22.1 13.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M27 5V17M24.5 13.5L27 17L29.5 13.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 22h26\" stroke=\"#2F5D8A\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_pload": {
+   "text": "Frame Point Loads...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M16 3v14M11 12l5 6 5-6\" stroke=\"#C0392B\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 22h26\" stroke=\"#2F5D8A\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_slab": {
+   "text": "Slab Load to Beams...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 6h24v18H4z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 6l9 9h6l9-9M4 24l9-9M28 24l-9-9\" stroke=\"#E07B24\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_ftemp": {
+   "text": "Frame Temperature Loads...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 26L20 9\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M26 6v13\" stroke=\"#C0392B\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"26\" cy=\"22\" r=\"4.2\" fill=\"#C0392B\"/></svg>",
+   "checkable": false
+  },
+  "a_sload": {
+   "text": "Shell Uniform Loads...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M11 3V12M8.5 8.5L11 12L13.5 8.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M18 3V12M15.5 8.5L18 12L20.5 8.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M25 3V12M22.5 8.5L25 12L27.5 8.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 25l8-9h18l-8 9z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_spress": {
+   "text": "Shell Surface Pressure...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M20 4l7 4v20l-7-4z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 8H17M13.5 5.5L17 8L13.5 10.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M8 15H17M13.5 12.5L17 15L13.5 17.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M3 22H17M13.5 19.5L17 22L13.5 24.5\" stroke=\"#C0392B\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_stemp": {
+   "text": "Shell Temperature Loads...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M2 24l7-9h12l-7 9z\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"#9FCDC6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M26 6v13\" stroke=\"#C0392B\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"26\" cy=\"22\" r=\"4.2\" fill=\"#C0392B\"/></svg>",
+   "checkable": false
+  },
+  "a_group_assign": {
+   "text": "Assign to Group...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 6h18v20H3z\" stroke=\"#5A6470\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"3 3\"/><circle cx=\"12\" cy=\"16\" r=\"4\" fill=\"#2F5D8A\"/><path d=\"M26 10v12M20 16h12\" stroke=\"#E07B24\" stroke-width=\"2.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_options": {
+   "text": "Set Analysis Options...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 8h24M4 16h24M4 24h24\" stroke=\"#5A6470\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"20\" cy=\"8\" r=\"3.8\" fill=\"#2F5D8A\"/><circle cx=\"10\" cy=\"16\" r=\"3.8\" fill=\"#E07B24\"/><circle cx=\"22\" cy=\"24\" r=\"3.8\" fill=\"#2F5D8A\"/></svg>",
+   "checkable": false
+  },
+  "a_check": {
+   "text": "Check Model",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M10 18l5 5 8-10\" stroke=\"#1E8C7E\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_run": {
+   "text": "Run Analysis",
+   "keys": "F5",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#2e9e4f\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><circle cx=\"16\" cy=\"16\" r=\"14\"/></g><g fill=\"#ffffff\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"12,9 24,16 12,23 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_messages": {
+   "text": "Show Messages",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 5h26v17H14l-6 6v-6H3z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M9 11h14M9 16h9\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_last_run": {
+   "text": "Show Last Run Details...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"17\" r=\"11\" fill=\"#DDE6F0\" stroke=\"#2F5D8A\" stroke-width=\"2.4\"/><path d=\"M16 10v7l5 3\" stroke=\"#E07B24\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 3h8\" stroke=\"#2F5D8A\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_log": {
+   "text": "Show Input/Log Files...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 13h11M11 18h11M11 23h7\" stroke=\"#2F5D8A\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_lock": {
+   "text": "Lock Model",
+   "keys": "",
+   "about": "The model is locked after an analysis, so that its results stay valid. Unlocking deletes them",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M22,12 C22,7.58172 19.3137,4 16,4 C12.6863,4 10,7.58172 10,12 \"/><polyline fill=\"none\" points=\"10,12 10,15 \" /><polyline fill=\"none\" points=\"22,12 22,15 \" /></g><g fill=\"#e07b24\" stroke=\"#2f5d8a\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M7,16 C7,14.8954 7.89543,14 9,14 L23,14 C24.1046,14 25,14.8954 25,16 L25,25 C25,26.1046 24.1046,27 23,27 L9,27 C7.89543,27 7,26.1046 7,25 L7,16 Z \"/></g></g></svg>",
+   "checkable": true
+  },
+  "a_undeformed": {
+   "text": "Undeformed Model",
+   "keys": "F4",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"5,27 5,9 \" /><polyline fill=\"none\" points=\"27,27 27,9 \" /><polyline fill=\"none\" points=\"5,9 27,9 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_loads": {
+   "text": "Assigned Loads...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"3,27 29,27 \" /></g><g fill=\"none\" stroke=\"#c0392b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"7,5 7,24 \" /></g><g fill=\"#c0392b\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"7,24 4.39021,18.5973 9.60979,18.5973 \" /></g><g fill=\"#c0392b\" stroke=\"#c0392b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,5 16,24 \" /></g><g fill=\"#c0392b\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"16,24 13.3902,18.5973 18.6098,18.5973 \" /></g><g fill=\"#c0392b\" stroke=\"#c0392b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"25,5 25,24 \" /></g><g fill=\"#c0392b\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"25,24 22.3902,18.5973 27.6098,18.5973 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "option:joint_restraints": {
+   "text": "Joint Restraints",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:joint_springs": {
+   "text": "Joint Springs",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:joint_diaphragms": {
+   "text": "Joint Constraints",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:frame_releases": {
+   "text": "Frame End Releases",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:frame_end_offsets": {
+   "text": "Frame End Offsets",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:frame_modifiers": {
+   "text": "Frame Property Modifiers",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:frame_limits": {
+   "text": "Frame Tension/Compression Limits",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:frame_springs": {
+   "text": "Line Springs",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:frame_local_axes": {
+   "text": "Frame Local Axes",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:shell_modifiers": {
+   "text": "Shell Property Modifiers",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:shell_springs": {
+   "text": "Area Springs",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "option:shell_local_axes": {
+   "text": "Shell Local Axes",
+   "keys": "",
+   "about": "",
+   "icon": "",
+   "checkable": true
+  },
+  "a_deformed": {
+   "text": "Deformed Shape...",
+   "keys": "F6",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#9ea4ab\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"5,27 5,9 \" /><polyline fill=\"none\" points=\"27,27 27,9 \" /><polyline fill=\"none\" points=\"5,9 27,9 \" /></g><g fill=\"none\" stroke=\"#e07b24\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M5,27 C5,18 9,12 10,8 C17,13 24,12 31,8 M27,27 C27,18 30,12 31,8 \"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_forces": {
+   "text": "Frame Forces/Stresses...",
+   "keys": "F8",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"3,12 29,12 \" /></g><g fill=\"#2f5d8a\" fill-opacity=\"0.470588\" stroke=\"#2f5d8a\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M3,12 C11.6667,30.6667 20.3333,30.6667 29,12 \"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_shellf": {
+   "text": "Shell Forces/Stresses...",
+   "keys": "F9",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#2c7bb6\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"4\" y=\"6\" width=\"4.9\" height=\"20\"/></g><g fill=\"#abd9e9\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"8.8\" y=\"6\" width=\"4.9\" height=\"20\"/></g><g fill=\"#ffffbf\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"13.6\" y=\"6\" width=\"4.9\" height=\"20\"/></g><g fill=\"#fdae61\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"18.4\" y=\"6\" width=\"4.9\" height=\"20\"/></g><g fill=\"#d7191c\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"23.2\" y=\"6\" width=\"4.9\" height=\"20\"/></g><g fill=\"none\" stroke=\"#5a6470\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"4\" y=\"6\" width=\"24\" height=\"20\"/></g></g></svg>",
+   "checkable": false
+  },
+  "a_react": {
+   "text": "Support Reactions...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#dde6f0\" stroke=\"#5a6470\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"16,14 9,24 23,24 \" /><polyline fill=\"none\" points=\"6,27 26,27 \" /></g><g fill=\"#dde6f0\" stroke=\"#c0392b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"16,31 16,3 \" /></g><g fill=\"#c0392b\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"16,3 18.6098,8.40268 13.3902,8.40268 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_animate": {
+   "text": "Animate Deformed Shape",
+   "keys": "Shift+F6",
+   "about": "Start or stop moving the deformed shape or mode of the active view",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"none\" stroke=\"#2f5d8a\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M4,22 C12,22 20,22 28,22 \"/><path fill-rule=\"evenodd\" d=\"M4,22 C12,14 20,14 28,22 \"/><path fill-rule=\"evenodd\" d=\"M4,22 C12,6 20,6 28,22 \"/></g><g fill=\"#e07b24\" stroke=\"none\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polygon fill-rule=\"evenodd\" points=\"13,5 13,15 21,10 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_tables": {
+   "text": "Data Tables...",
+   "keys": "Ctrl+T",
+   "about": "",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#ffffff\" stroke=\"#5a6470\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"3\" y=\"5\" width=\"26\" height=\"22\"/></g><g fill=\"#2f5d8a\" stroke=\"#5a6470\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><rect x=\"3\" y=\"5\" width=\"26\" height=\"6\"/><polyline fill=\"none\" points=\"3,16 29,16 \" /><polyline fill=\"none\" points=\"3,21 29,21 \" /><polyline fill=\"none\" points=\"12,5 12,27 \" /><polyline fill=\"none\" points=\"21,5 21,27 \" /></g></g></svg>",
+   "checkable": false
+  },
+  "a_dset": {
+   "text": "Design Settings...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 14h11M11 19h11M11 24h7\" stroke=\"#E07B24\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_dcheck": {
+   "text": "Start Design Check",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 6h14M4 26h14M11 6v20\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M17 17l4 5 8-11\" stroke=\"#1E8C7E\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_dratio": {
+   "text": "Display Design Ratios",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 27V9\" stroke=\"#2E9E5B\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M12 27V14\" stroke=\"#E9B824\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 27V11\" stroke=\"#E07B24\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M28 27V5\" stroke=\"#C0392B\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_dsum": {
+   "text": "Design Summary Table...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 6h24v20H4z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 6h24v5H4z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#2F5D8A\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M4 18h24M14 11v15\" stroke=\"#5A6470\" stroke-width=\"1.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M18 14l2 2 4-4\" stroke=\"#1E8C7E\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_dsteel": {
+   "text": "Reinforcement Table...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M6 4h20v24H6z\" stroke=\"#5A6470\" stroke-width=\"2.2\" fill=\"#E3E6EA\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"11\" cy=\"9\" r=\"2.5\" fill=\"#C0392B\"/><circle cx=\"21\" cy=\"9\" r=\"2.5\" fill=\"#C0392B\"/><circle cx=\"11\" cy=\"23\" r=\"2.5\" fill=\"#C0392B\"/><circle cx=\"16\" cy=\"23\" r=\"2.5\" fill=\"#C0392B\"/><circle cx=\"21\" cy=\"23\" r=\"2.5\" fill=\"#C0392B\"/></svg>",
+   "checkable": false
+  },
+  "a_dsave": {
+   "text": "Save Design Report...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M7 3h13l6 6v20H7z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M20 3v6h6\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 13v10M12 19l4 5 4-5\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_prefs": {
+   "text": "Preferences...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l3 3M21.5 21.5l3 3M24.5 7.5l-3 3M10.5 21.5l-3 3\" stroke=\"#5A6470\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"16\" cy=\"16\" r=\"6.5\" fill=\"#FFFFFF\" stroke=\"#5A6470\" stroke-width=\"3\"/></svg>",
+   "checkable": false
+  },
+  "a_dims": {
+   "text": "Dimensions/Tolerances...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M5 6v20M27 6v20\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M6 16h20M10 12l-4 4 4 4M22 12l4 4-4 4\" stroke=\"#E07B24\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_dcolors": {
+   "text": "Set Display Colors...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 27V9l12-5 12 5v18\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M10 27V15h12v12z\" stroke=\"#E07B24\" stroke-width=\"2\" fill=\"#FFE0A8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_ocolors": {
+   "text": "Set Output Colors...",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 5h6v22H4z\" stroke=\"#C0392B\" stroke-width=\"1.4\" fill=\"#C0392B\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M10 5h6v22h-6z\" stroke=\"#E07B24\" stroke-width=\"1.4\" fill=\"#E07B24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 5h6v22h-6z\" stroke=\"#1E8C7E\" stroke-width=\"1.4\" fill=\"#1E8C7E\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M22 5h6v22h-6z\" stroke=\"#2F5D8A\" stroke-width=\"1.4\" fill=\"#2F5D8A\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>",
+   "checkable": false
+  },
+  "a_tips": {
+   "text": "Show Tool Tips In Forms",
+   "keys": "",
+   "about": "Explain a field of a window when the mouse rests on it",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 5h24v15H15l-5 6v-6H4z\" stroke=\"#2F5D8A\" stroke-width=\"2\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><text x=\"16\" y=\"17\" font-size=\"12\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2F5D8A\">i</text></svg>",
+   "checkable": true
+  },
+  "a_claude": {
+   "text": "Connect to Claude Desktop",
+   "keys": "",
+   "about": "Let Claude Desktop on this computer read the open model. What Claude reads is sent to Anthropic. Off each time the program starts",
+   "icon": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"black\" stroke-width=\"1\" fill-rule=\"evenodd\" stroke-linecap=\"square\" stroke-linejoin=\"bevel\" ><g fill=\"#dde6f0\" stroke=\"#2f5d8a\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><path fill-rule=\"evenodd\" d=\"M3,8 L3.54612,5.98112 L4.98112,4.54612 L7,4 L25,4 L27.0189,4.54612 L28.4539,5.98112 L29,8 L29,19 L28.4539,21.0189 L27.0189,22.4539 L25,23 L14.8571,23 L8,29 L8,23 L7,23 L4.98112,22.4539 L3.54612,21.0189 L3,19 L3,8 Z \"/></g><g fill=\"#dde6f0\" stroke=\"#e07b24\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" font-family=\"Sans Serif\" font-size=\"9\" font-weight=\"400\" font-style=\"normal\" ><polyline fill=\"none\" points=\"10,19 10,9 22,9 22,19 \" /></g></g></svg>",
+   "checkable": true
+  },
+  "a_help": {
+   "text": "Contents and Index",
+   "keys": "F1",
+   "about": "The user guide; F1 in a window opens its chapter",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#DDE6F0\" stroke=\"#2F5D8A\" stroke-width=\"2.2\"/><text x=\"16\" y=\"22\" font-size=\"17\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2F5D8A\">?</text></svg>",
+   "checkable": false
+  },
+  "a_about": {
+   "text": "About",
+   "keys": "",
+   "about": "",
+   "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#DDE6F0\" stroke=\"#2F5D8A\" stroke-width=\"2.2\"/><text x=\"16\" y=\"22\" font-size=\"17\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2F5D8A\">i</text></svg>",
+   "checkable": false
+  }
+ },
+ "menus": [
+  [
+   "&File",
+   [
+    "a_new",
+    "a_open",
+    null,
+    "a_save",
+    "a_saveas",
+    null,
+    [
+     "Import",
+     [
+      "a_import_s2k",
+      "a_import_dxf"
+     ]
+    ],
+    [
+     "Export",
+     [
+      "a_excel",
+      "a_export_s2k",
+      "a_export_dxf"
+     ]
+    ],
+    null,
+    "a_project",
+    "a_page",
+    "a_print",
+    "a_print_tables",
+    null,
+    "a_report_setup",
+    "a_report",
+    null,
+    "a_picture",
+    "a_copy_picture",
+    null,
+    "a_quit"
+   ]
+  ],
+  [
+   "&Edit",
+   [
+    "a_undo",
+    "a_redo",
+    null,
+    "a_cut",
+    "a_copy",
+    "a_paste",
+    "a_delete",
+    null,
+    "a_copy_assigns",
+    "a_paste_assigns",
+    null,
+    "a_move",
+    [
+     "Nudge",
+     [
+      "a_nudge_left",
+      "a_nudge_right",
+      "a_nudge_up",
+      "a_nudge_down"
+     ]
+    ],
+    "a_replicate",
+    "a_coords",
+    "a_template",
+    null,
+    "a_extrude",
+    [
+     "Edit Nodes",
+     [
+      "a_merge",
+      "a_align"
+     ]
+    ],
+    [
+     "Edit Frames",
+     [
+      "a_divide",
+      "a_crossings",
+      "a_join"
+     ]
+    ],
+    "a_mesh",
+    null,
+    "a_merge_dup",
+    "a_labels",
+    null,
+    "a_dbedit"
+   ]
+  ],
+  [
+   "&View",
+   [
+    "a_3d",
+    "a_xy",
+    "a_xz",
+    "a_yz",
+    "a_rotate",
+    null,
+    "a_up",
+    "a_down",
+    null,
+    "a_zoom_box",
+    "a_zoom",
+    "a_zoom_in",
+    "a_zoom_out",
+    "a_zoom_prev",
+    "a_named",
+    null,
+    "a_limits",
+    "a_plane",
+    "a_measure",
+    null,
+    "a_show_grid",
+    "a_only",
+    "a_hide",
+    "a_show_all",
+    null,
+    [
+     "Show Labels",
+     [
+      "a_lab_n",
+      "a_lab_f",
+      "a_lab_s"
+     ]
+    ],
+    "a_dispopt",
+    null,
+    "a_two",
+    "a_props",
+    "dock:tree",
+    "dock:proposal_dock"
+   ]
+  ],
+  [
+   "&Define",
+   [
+    "a_grid",
+    null,
+    "a_mat",
+    "a_sec",
+    "a_ssec",
+    "a_lprop",
+    "a_psets",
+    null,
+    "a_constraints",
+    "a_patterns",
+    "a_groups",
+    null,
+    "a_cases",
+    "a_combos",
+    null,
+    "a_mass",
+    "a_spectra",
+    "a_quakes"
+   ]
+  ],
+  [
+   "Dra&w",
+   [
+    "a_select",
+    "a_reshape",
+    null,
+    "a_dnode",
+    "a_dframe",
+    "a_qframe",
+    "a_qbeam",
+    "a_qbrace",
+    null,
+    "a_dshell",
+    "a_rshell",
+    "a_pshell",
+    "a_qshell",
+    null,
+    "a_dlink1",
+    "a_dlink2",
+    null,
+    [
+     "Snap to",
+     [
+      "snap:points",
+      "snap:middles",
+      "snap:crossings",
+      "snap:perpendicular",
+      "snap:lines",
+      "snap:fine"
+     ]
+    ]
+   ]
+  ],
+  [
+   "&Select",
+   [
+    "a_sel_all",
+    "a_sel_by",
+    "a_sel_group",
+    "a_sel_dup",
+    "a_sel_inv",
+    "a_sel_prev",
+    null,
+    "a_desel_by",
+    "a_sel_clear",
+    null,
+    "a_esc"
+   ]
+  ],
+  [
+   "&Assign",
+   [
+    [
+     "Joint",
+     [
+      "a_restraint",
+      "a_spring",
+      "a_nmass",
+      "a_npattern",
+      "a_floor",
+      null,
+      "a_link1",
+      "a_link2"
+     ]
+    ],
+    [
+     "Frame",
+     [
+      "a_fsec",
+      "a_release",
+      "a_angle",
+      "a_mods",
+      "a_tclim",
+      "a_offsets",
+      "a_wall",
+      "a_lspring",
+      null,
+      "a_fdesign"
+     ]
+    ],
+    [
+     "Shell",
+     [
+      "a_ssec_assign",
+      "a_sangle",
+      "a_smods",
+      "a_aspring"
+     ]
+    ],
+    null,
+    [
+     "Joint Loads",
+     [
+      "a_nload",
+      "a_settle"
+     ]
+    ],
+    [
+     "Frame Loads",
+     [
+      "a_dload",
+      "a_pload",
+      "a_slab",
+      "a_ftemp"
+     ]
+    ],
+    [
+     "Shell Loads",
+     [
+      "a_sload",
+      "a_spress",
+      "a_stemp"
+     ]
+    ],
+    null,
+    "a_group_assign"
+   ]
+  ],
+  [
+   "A&nalyze",
+   [
+    "a_options",
+    null,
+    "a_check",
+    "a_run",
+    "a_messages",
+    "a_last_run",
+    "a_log",
+    null,
+    "a_lock"
+   ]
+  ],
+  [
+   "Dis&play",
+   [
+    "a_undeformed",
+    "a_loads",
+    [
+     "Assigned to the Model",
+     [
+      "option:joint_restraints",
+      "option:joint_springs",
+      "option:joint_diaphragms",
+      "option:frame_releases",
+      "option:frame_end_offsets",
+      "option:frame_modifiers",
+      "option:frame_limits",
+      "option:frame_springs",
+      "option:frame_local_axes",
+      "option:shell_modifiers",
+      "option:shell_springs",
+      "option:shell_local_axes"
+     ]
+    ],
+    null,
+    "a_deformed",
+    "a_forces",
+    "a_shellf",
+    "a_react",
+    null,
+    "a_animate",
+    null,
+    "a_tables"
+   ]
+  ],
+  [
+   "Desi&gn",
+   [
+    "a_dset",
+    "a_dcheck",
+    null,
+    "a_dratio",
+    "a_dsum",
+    "a_dsteel",
+    "a_dsave"
+   ]
+  ],
+  [
+   "&Options",
+   [
+    "a_prefs",
+    "a_dims",
+    null,
+    "a_dcolors",
+    "a_ocolors",
+    null,
+    "a_tips",
+    null,
+    "a_claude"
+   ]
+  ],
+  [
+   "&Help",
+   [
+    "a_help",
+    "a_about"
+   ]
+  ]
+ ],
+ "tabs": [
+  {
+   "title": "Home",
+   "groups": [
+    {
+     "title": "Clipboard",
+     "items": [
+      {
+       "label": "Paste",
+       "large": true,
+       "commands": [
+        "a_paste"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Cut",
+       "large": false,
+       "commands": [
+        "a_cut"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Copy",
+       "large": false,
+       "commands": [
+        "a_copy"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Delete",
+       "large": false,
+       "commands": [
+        "a_delete"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Copy Assigns",
+       "large": false,
+       "commands": [
+        "a_copy_assigns"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Paste Assigns",
+       "large": false,
+       "commands": [
+        "a_paste_assigns"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Edit",
+     "items": [
+      {
+       "label": "Move",
+       "large": true,
+       "commands": [
+        "a_move"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Replicate",
+       "large": true,
+       "commands": [
+        "a_replicate"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Extrude",
+       "large": false,
+       "commands": [
+        "a_extrude"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Node Coordinates",
+       "large": false,
+       "commands": [
+        "a_coords"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Mesh Shells",
+       "large": false,
+       "commands": [
+        "a_mesh"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Edit Nodes",
+       "large": false,
+       "commands": [
+        "a_merge",
+        "a_align"
+       ],
+       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M4 8l9 7M28 8l-9 7M16 28v-8\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"16\" cy=\"16\" r=\"4.2\" fill=\"#E07B24\"/></svg>"
+      },
+      {
+       "label": "Edit Frames",
+       "large": false,
+       "commands": [
+        "a_divide",
+        "a_crossings",
+        "a_join"
+       ],
+       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M3 16h26\" stroke=\"#2F5D8A\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M11 9v14M21 9v14\" stroke=\"#E07B24\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>"
+      },
+      {
+       "label": "Merge Duplicates",
+       "large": false,
+       "commands": [
+        "a_merge_dup"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Nudge",
+       "large": false,
+       "commands": [
+        "a_nudge_left",
+        "a_nudge_right",
+        "a_nudge_up",
+        "a_nudge_down"
+       ],
+       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M12 12h8v8h-8z\" stroke=\"#5A6470\" stroke-width=\"2\" fill=\"#DDE6F0\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 8V3M13 6l3-3 3 3M16 24v5M13 26l3 3 3-3M8 16H3M6 13l-3 3 3 3M24 16h5M26 13l3 3-3 3\" stroke=\"#E07B24\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>"
+      }
+     ]
+    },
+    {
+     "title": "Model Data",
+     "items": [
+      {
+       "label": "Edit in\nTables",
+       "large": true,
+       "commands": [
+        "a_dbedit"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Change\nLabels",
+       "large": true,
+       "commands": [
+        "a_labels"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Select",
+     "items": [
+      {
+       "label": "Select",
+       "large": true,
+       "commands": [
+        "a_select"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "All",
+       "large": false,
+       "commands": [
+        "a_sel_all"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "By Property",
+       "large": false,
+       "commands": [
+        "a_sel_by"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "By Group",
+       "large": false,
+       "commands": [
+        "a_sel_group"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Duplicates",
+       "large": false,
+       "commands": [
+        "a_sel_dup"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Previous",
+       "large": false,
+       "commands": [
+        "a_sel_prev"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Invert",
+       "large": false,
+       "commands": [
+        "a_sel_inv"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Deselect by",
+       "large": false,
+       "commands": [
+        "a_desel_by"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Clear",
+       "large": false,
+       "commands": [
+        "a_sel_clear"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Cancel Command",
+       "large": false,
+       "commands": [
+        "a_esc"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Show",
+     "items": [
+      {
+       "label": "Selection Only",
+       "large": false,
+       "commands": [
+        "a_only"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Hide Selection",
+       "large": false,
+       "commands": [
+        "a_hide"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Show All",
+       "large": false,
+       "commands": [
+        "a_show_all"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Groups",
+     "items": [
+      {
+       "label": "Assign\nto Group",
+       "large": true,
+       "commands": [
+        "a_group_assign"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Define",
+   "groups": [
+    {
+     "title": "Grid",
+     "items": [
+      {
+       "label": "Grid",
+       "large": true,
+       "commands": [
+        "a_grid"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Properties",
+     "items": [
+      {
+       "label": "Materials",
+       "large": true,
+       "commands": [
+        "a_mat"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Frame\nSections",
+       "large": true,
+       "commands": [
+        "a_sec"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Shell\nSections",
+       "large": true,
+       "commands": [
+        "a_ssec"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Link\nProperties",
+       "large": true,
+       "commands": [
+        "a_lprop"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Joint\nConstraints",
+       "large": true,
+       "commands": [
+        "a_constraints"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Named\nProperty Sets",
+       "large": true,
+       "commands": [
+        "a_psets"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Loads",
+     "items": [
+      {
+       "label": "Load\nCases",
+       "large": true,
+       "commands": [
+        "a_cases"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Load\nCombinations",
+       "large": true,
+       "commands": [
+        "a_combos"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Joint\nPatterns",
+       "large": true,
+       "commands": [
+        "a_patterns"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Earthquake",
+     "items": [
+      {
+       "label": "Mass Source,\nModes",
+       "large": true,
+       "commands": [
+        "a_mass"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Response\nSpectra",
+       "large": true,
+       "commands": [
+        "a_spectra"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Spectrum\nCases",
+       "large": true,
+       "commands": [
+        "a_quakes"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Groups",
+     "items": [
+      {
+       "label": "Groups",
+       "large": true,
+       "commands": [
+        "a_groups"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Draw",
+   "groups": [
+    {
+     "title": "Select, Reshape",
+     "items": [
+      {
+       "label": "Select",
+       "large": true,
+       "commands": [
+        "a_select"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Reshape",
+       "large": true,
+       "commands": [
+        "a_reshape"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Nodes",
+     "items": [
+      {
+       "label": "Draw\nNode",
+       "large": true,
+       "commands": [
+        "a_dnode"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Frames",
+     "items": [
+      {
+       "label": "Draw\nFrame",
+       "large": true,
+       "commands": [
+        "a_dframe"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Quick Draw\non Grid",
+       "large": true,
+       "commands": [
+        "a_qframe"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Secondary\nBeams",
+       "large": true,
+       "commands": [
+        "a_qbeam"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Braces",
+       "large": true,
+       "commands": [
+        "a_qbrace"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Shells",
+     "items": [
+      {
+       "label": "4-Point\nShell",
+       "large": true,
+       "commands": [
+        "a_dshell"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Rectangle",
+       "large": true,
+       "commands": [
+        "a_rshell"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Polygon",
+       "large": true,
+       "commands": [
+        "a_pshell"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Quick Draw\nin Cell",
+       "large": true,
+       "commands": [
+        "a_qshell"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Links",
+     "items": [
+      {
+       "label": "One-Joint\nLink",
+       "large": true,
+       "commands": [
+        "a_dlink1"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Two-Joint\nLink",
+       "large": true,
+       "commands": [
+        "a_dlink2"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Snap to",
+     "items": [
+      {
+       "label": "Nodes, Grid",
+       "large": false,
+       "commands": [
+        "snap:points"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Middles",
+       "large": false,
+       "commands": [
+        "snap:middles"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Crossings",
+       "large": false,
+       "commands": [
+        "snap:crossings"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Perpendicular",
+       "large": false,
+       "commands": [
+        "snap:perpendicular"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "On Frames",
+       "large": false,
+       "commands": [
+        "snap:lines"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Fine Grid",
+       "large": false,
+       "commands": [
+        "snap:fine"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Template",
+     "items": [
+      {
+       "label": "Add From\nTemplate",
+       "large": true,
+       "commands": [
+        "a_template"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Assign",
+   "groups": [
+    {
+     "title": "Joint",
+     "items": [
+      {
+       "label": "Restraints",
+       "large": true,
+       "commands": [
+        "a_restraint"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Springs",
+       "large": false,
+       "commands": [
+        "a_spring"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Masses",
+       "large": false,
+       "commands": [
+        "a_nmass"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Joint Constraints",
+       "large": false,
+       "commands": [
+        "a_floor"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "One-Joint Links",
+       "large": false,
+       "commands": [
+        "a_link1"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Link Two Nodes",
+       "large": false,
+       "commands": [
+        "a_link2"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Frame",
+     "items": [
+      {
+       "label": "Frame\nSection",
+       "large": true,
+       "commands": [
+        "a_fsec"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "End\nReleases",
+       "large": true,
+       "commands": [
+        "a_release"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Local Axis Angle",
+       "large": false,
+       "commands": [
+        "a_angle"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Property Modifiers",
+       "large": false,
+       "commands": [
+        "a_mods"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "End Length Offsets",
+       "large": false,
+       "commands": [
+        "a_offsets"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "T/C Limits",
+       "large": false,
+       "commands": [
+        "a_tclim"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Connect to Wall",
+       "large": false,
+       "commands": [
+        "a_wall"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Line Springs",
+       "large": false,
+       "commands": [
+        "a_lspring"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Shell",
+     "items": [
+      {
+       "label": "Shell\nSection",
+       "large": true,
+       "commands": [
+        "a_ssec_assign"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Local Axis Angle",
+       "large": false,
+       "commands": [
+        "a_sangle"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Property Modifiers",
+       "large": false,
+       "commands": [
+        "a_smods"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Area Springs",
+       "large": false,
+       "commands": [
+        "a_aspring"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Loads",
+   "groups": [
+    {
+     "title": "Cases",
+     "items": [
+      {
+       "label": "Load\nCases",
+       "large": true,
+       "commands": [
+        "a_cases"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Joint Loads",
+     "items": [
+      {
+       "label": "Joint\nLoads",
+       "large": true,
+       "commands": [
+        "a_nload"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Support Settlement",
+       "large": false,
+       "commands": [
+        "a_settle"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Joint Pattern Values",
+       "large": false,
+       "commands": [
+        "a_npattern"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Frame Loads",
+     "items": [
+      {
+       "label": "Distributed",
+       "large": true,
+       "commands": [
+        "a_dload"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Point",
+       "large": true,
+       "commands": [
+        "a_pload"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Slab Load to Beams",
+       "large": false,
+       "commands": [
+        "a_slab"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Temperature",
+       "large": false,
+       "commands": [
+        "a_ftemp"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Shell Loads",
+     "items": [
+      {
+       "label": "Uniform",
+       "large": true,
+       "commands": [
+        "a_sload"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Surface\nPressure",
+       "large": true,
+       "commands": [
+        "a_spress"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Temperature",
+       "large": false,
+       "commands": [
+        "a_stemp"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Check",
+     "items": [
+      {
+       "label": "Assigned\nLoads",
+       "large": true,
+       "commands": [
+        "a_loads"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Analyze",
+   "groups": [
+    {
+     "title": "Prepare",
+     "items": [
+      {
+       "label": "Analysis\nOptions",
+       "large": true,
+       "commands": [
+        "a_options"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Check\nModel",
+       "large": true,
+       "commands": [
+        "a_check"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Run",
+     "items": [
+      {
+       "label": "Run\nAnalysis",
+       "large": true,
+       "commands": [
+        "a_run"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "After the Run",
+     "items": [
+      {
+       "label": "Messages",
+       "large": true,
+       "commands": [
+        "a_messages"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Last Run\nDetails",
+       "large": true,
+       "commands": [
+        "a_last_run"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Input/Log\nFiles",
+       "large": true,
+       "commands": [
+        "a_log"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Lock\nModel",
+       "large": true,
+       "commands": [
+        "a_lock"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Display",
+   "groups": [
+    {
+     "title": "Model",
+     "items": [
+      {
+       "label": "Undeformed",
+       "large": true,
+       "commands": [
+        "a_undeformed"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Assigned\nLoads",
+       "large": true,
+       "commands": [
+        "a_loads"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Assigned\nto Model",
+       "large": true,
+       "commands": [
+        "option:joint_restraints",
+        "option:joint_springs",
+        "option:joint_diaphragms",
+        "option:frame_releases",
+        "option:frame_end_offsets",
+        "option:frame_modifiers",
+        "option:frame_limits",
+        "option:frame_springs",
+        "option:frame_local_axes",
+        "option:shell_modifiers",
+        "option:shell_springs",
+        "option:shell_local_axes"
+       ],
+       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M5 28V9h22v19\" stroke=\"#2F5D8A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"5\" cy=\"9\" r=\"3.4\" fill=\"#FFFFFF\" stroke=\"#E07B24\" stroke-width=\"2.2\"/><circle cx=\"27\" cy=\"9\" r=\"3.4\" fill=\"#FFFFFF\" stroke=\"#E07B24\" stroke-width=\"2.2\"/><text x=\"16\" y=\"22\" font-size=\"9\" font-family=\"Segoe UI, Arial\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#E07B24\">1 2 3</text></svg>"
+      }
+     ]
+    },
+    {
+     "title": "Results",
+     "items": [
+      {
+       "label": "Deformed\nShape",
+       "large": true,
+       "commands": [
+        "a_deformed"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Animate",
+       "large": true,
+       "commands": [
+        "a_animate"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Frame\nForces",
+       "large": true,
+       "commands": [
+        "a_forces"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Shell\nForces",
+       "large": true,
+       "commands": [
+        "a_shellf"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Support\nReactions",
+       "large": true,
+       "commands": [
+        "a_react"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Tables",
+     "items": [
+      {
+       "label": "Data\nTables",
+       "large": true,
+       "commands": [
+        "a_tables"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Design",
+   "groups": [
+    {
+     "title": "Prepare",
+     "items": [
+      {
+       "label": "Design\nSettings",
+       "large": true,
+       "commands": [
+        "a_dset"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Design\nData",
+       "large": true,
+       "commands": [
+        "a_fdesign"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Check",
+     "items": [
+      {
+       "label": "Start\nCheck",
+       "large": true,
+       "commands": [
+        "a_dcheck"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Results",
+     "items": [
+      {
+       "label": "Design\nRatios",
+       "large": true,
+       "commands": [
+        "a_dratio"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Summary\nTable",
+       "large": true,
+       "commands": [
+        "a_dsum"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Reinforcement",
+       "large": true,
+       "commands": [
+        "a_dsteel"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Save Design\nReport",
+       "large": true,
+       "commands": [
+        "a_dsave"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Calculation Report",
+     "items": [
+      {
+       "label": "Report\nSetup",
+       "large": true,
+       "commands": [
+        "a_report_setup"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Create\nReport",
+       "large": true,
+       "commands": [
+        "a_report"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "View",
+   "groups": [
+    {
+     "title": "Views",
+     "items": [
+      {
+       "label": "3D\nView",
+       "large": true,
+       "commands": [
+        "a_3d"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Plan\nXY",
+       "large": true,
+       "commands": [
+        "a_xy"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Elevation\nXZ",
+       "large": true,
+       "commands": [
+        "a_xz"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Elevation\nYZ",
+       "large": true,
+       "commands": [
+        "a_yz"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Up One Level",
+       "large": false,
+       "commands": [
+        "a_up"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Down One Level",
+       "large": false,
+       "commands": [
+        "a_down"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Rotate 3D",
+       "large": false,
+       "commands": [
+        "a_rotate"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Named\nViews",
+       "large": true,
+       "commands": [
+        "a_named"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Zoom, Measure",
+     "items": [
+      {
+       "label": "Zoom\nAll",
+       "large": true,
+       "commands": [
+        "a_zoom"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Zoom to Box",
+       "large": false,
+       "commands": [
+        "a_zoom_box"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Zoom In",
+       "large": false,
+       "commands": [
+        "a_zoom_in"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Zoom Out",
+       "large": false,
+       "commands": [
+        "a_zoom_out"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Previous Zoom",
+       "large": false,
+       "commands": [
+        "a_zoom_prev"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Measure",
+       "large": false,
+       "commands": [
+        "a_measure"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Show",
+     "items": [
+      {
+       "label": "Display\nOptions",
+       "large": true,
+       "commands": [
+        "a_dispopt"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Grid",
+       "large": false,
+       "commands": [
+        "a_show_grid"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Selection Only",
+       "large": false,
+       "commands": [
+        "a_only"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Hide Selection",
+       "large": false,
+       "commands": [
+        "a_hide"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Show All",
+       "large": false,
+       "commands": [
+        "a_show_all"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Set Limits",
+       "large": false,
+       "commands": [
+        "a_limits"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Bounding Plane",
+       "large": false,
+       "commands": [
+        "a_plane"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Labels",
+     "items": [
+      {
+       "label": "Node Labels",
+       "large": false,
+       "commands": [
+        "a_lab_n"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Frame Labels",
+       "large": false,
+       "commands": [
+        "a_lab_f"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Shell Labels",
+       "large": false,
+       "commands": [
+        "a_lab_s"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Windows",
+     "items": [
+      {
+       "label": "Property\nWindow",
+       "large": true,
+       "commands": [
+        "a_props"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Two Windows",
+       "large": false,
+       "commands": [
+        "a_two"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Model Tree",
+       "large": false,
+       "commands": [
+        "dock:tree"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Claude Proposal",
+       "large": false,
+       "commands": [
+        "dock:proposal_dock"
+       ],
+       "icon": ""
+      }
+     ]
+    },
+    {
+     "title": "Picture",
+     "items": [
+      {
+       "label": "Save Picture",
+       "large": false,
+       "commands": [
+        "a_picture"
+       ],
+       "icon": ""
+      },
+      {
+       "label": "Copy Picture",
+       "large": false,
+       "commands": [
+        "a_copy_picture"
+       ],
+       "icon": ""
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "file": [
+  [
+   "Model",
+   [
+    "a_new",
+    "a_open",
+    "a_save",
+    "a_saveas"
+   ]
+  ],
+  [
+   "Import",
+   [
+    "a_import_s2k",
+    "a_import_dxf"
+   ]
+  ],
+  [
+   "Export",
+   [
+    "a_excel",
+    "a_export_s2k",
+    "a_export_dxf"
+   ]
+  ],
+  [
+   "Print",
+   [
+    "a_print",
+    "a_print_tables",
+    "a_page",
+    "a_project"
+   ]
+  ],
+  [
+   "Report",
+   [
+    "a_report_setup",
+    "a_report"
+   ]
+  ],
+  [
+   "Program",
+   [
+    "a_prefs",
+    "a_dims",
+    "a_dcolors",
+    "a_ocolors",
+    "a_tips",
+    "a_claude",
+    "a_help",
+    "a_about",
+    "a_quit"
+   ]
+  ]
+ ],
+ "fixed": [
+  "a_save",
+  "a_undo",
+  "a_redo"
+ ],
+ "quick": [
+  "a_new",
+  "a_open",
+  "a_print",
+  null,
+  "a_lock",
+  "a_run",
+  null,
+  "a_3d",
+  "a_rotate",
+  "a_xy",
+  "a_xz",
+  "a_yz",
+  "a_up",
+  "a_down",
+  "a_zoom",
+  "a_zoom_box",
+  "a_zoom_in",
+  "a_zoom_out",
+  "a_dispopt",
+  null,
+  "a_undeformed",
+  "a_loads",
+  "a_deformed",
+  "a_forces",
+  "a_shellf",
+  "a_react",
+  null,
+  "a_tables",
+  "a_excel",
+  null,
+  "a_claude"
+ ],
+ "draw": [
+  "a_select",
+  null,
+  "a_dnode",
+  "a_dframe",
+  "a_qframe",
+  "a_dshell",
+  "a_rshell",
+  "a_pshell",
+  "a_qshell",
+  "a_dlink1",
+  "a_dlink2",
+  null,
+  "a_restraint",
+  "a_delete",
+  null,
+  "a_grid"
+ ],
+ "colors": {
+  "tabs": "#EEF2F6",
+  "body": "#FFFFFF",
+  "line": "#D3DAE2",
+  "text": "#1F2933",
+  "faint": "#55616E",
+  "off": "#A0A9B3",
+  "accent": "#2F5D8A",
+  "on": "#CFE0F1",
+  "hover": "#E6EEF6",
+  "title": "#DDE6F0"
+ },
+ "sections": [
+  "#2F5D8A",
+  "#C0392B",
+  "#1E8C7E",
+  "#8E44AD",
+  "#D35400",
+  "#2C3E50",
+  "#16A085",
+  "#7F8C8D",
+  "#B9770E",
+  "#1F618D"
+ ],
+ "shells": [
+  "#9ec5e8",
+  "#a8dcc8",
+  "#f3c9a0",
+  "#d4b8e3",
+  "#e8e29e",
+  "#c8c8c8"
+ ],
+ "turbo": [
+  [
+   48,
+   18,
+   59
+  ],
+  [
+   57,
+   42,
+   115
+  ],
+  [
+   64,
+   64,
+   162
+  ],
+  [
+   68,
+   86,
+   199
+  ],
+  [
+   70,
+   107,
+   227
+  ],
+  [
+   70,
+   128,
+   246
+  ],
+  [
+   66,
+   148,
+   255
+  ],
+  [
+   55,
+   168,
+   250
+  ],
+  [
+   40,
+   188,
+   235
+  ],
+  [
+   28,
+   205,
+   216
+  ],
+  [
+   24,
+   221,
+   194
+  ],
+  [
+   31,
+   233,
+   175
+  ],
+  [
+   50,
+   242,
+   152
+  ],
+  [
+   78,
+   249,
+   125
+  ],
+  [
+   109,
+   254,
+   98
+  ],
+  [
+   139,
+   255,
+   75
+  ],
+  [
+   164,
+   252,
+   60
+  ],
+  [
+   185,
+   246,
+   53
+  ],
+  [
+   205,
+   236,
+   52
+  ],
+  [
+   223,
+   223,
+   55
+  ],
+  [
+   238,
+   207,
+   58
+  ],
+  [
+   248,
+   190,
+   57
+  ],
+  [
+   253,
+   172,
+   52
+  ],
+  [
+   254,
+   150,
+   43
+  ],
+  [
+   251,
+   126,
+   33
+  ],
+  [
+   244,
+   102,
+   23
+  ],
+  [
+   235,
+   80,
+   14
+  ],
+  [
+   223,
+   63,
+   8
+  ],
+  [
+   208,
+   47,
+   5
+  ],
+  [
+   190,
+   33,
+   2
+  ],
+  [
+   169,
+   22,
+   1
+  ],
+  [
+   146,
+   11,
+   1
+  ],
+  [
+   122,
+   4,
+   3
+  ]
+ ]
+}

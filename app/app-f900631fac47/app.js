@@ -1,0 +1,687 @@
+// The page: what each command does. It shows what engine.py answers and calculates no results itself.
+// The commands, menus, Ribbon and icons come from interface.json, made from the desktop program by tools/web_interface.py.
+import { Commands, Ribbon, check, choice, closePopup, closeWindow, el, group, menuBar, number, radio, read, row, showTree, showWindow, windowOf } from "./ui.js";
+import { View, short } from "./view.js";
+
+const $ = (id) => document.getElementById(id);
+const worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+const waiting = new Map();
+let calls = 0;
+
+function ask(call, ...args) {
+  return new Promise((resolve, reject) => {
+    waiting.set(++calls, { resolve, reject });
+    worker.postMessage({ id: calls, call, args });
+  });
+}
+
+const face = await (await fetch(new URL("interface.json", import.meta.url))).json();
+const NAME = "RafiStruct Web";
+const DESKTOP = "Only in the desktop program", NO_MODEL = "Open a model first", NO_RESULTS = "Run the analysis first";
+
+let ready = false, busy = false;
+let model = null;                           // the last answer of engine.py about the whole model
+let selection = [], before = [];            // [kind, name]; before: the earlier selections
+const results = () => Boolean(model?.cases.length);
+
+worker.onmessage = ({ data }) => {
+  if (data.progress) return progress(`${data.progress}…`);
+  if (data.failed) return progress(`RafiStruct could not start: ${data.failed}`, true);
+  if (data.ready) {
+    ready = true;
+    for (const e of [document, $("about").content]) e.querySelectorAll(".version").forEach((v) => { v.textContent = data.ready; });
+    progress("Ready. The first step is a model:");
+    return status("Ready");
+  }
+  const { resolve, reject } = waiting.get(data.id);
+  waiting.delete(data.id);
+  if (data.error === undefined) resolve(data.value);
+  else reject(new Error(data.error));
+};
+worker.onerror = (event) => progress(`RafiStruct could not start: ${event.message || "this browser cannot run it"}`, true);
+
+function progress(text, bad = false) {
+  $("progress").textContent = text;
+  status(text, bad);
+  refresh();
+}
+
+function status(text, bad = false) {
+  $("status").textContent = $("status").title = text;
+  $("status").classList.toggle("bad", bad);
+}
+
+// One task at a time: the commands that need Python are off until it ends
+async function task(text, work) {
+  if (busy) return;
+  busy = true;
+  document.body.classList.add("busy");
+  status(text);
+  refresh();
+  try {
+    await work();
+    if ($("status").textContent === text) status("");
+  } catch (error) {
+    status(error.message, true);
+  }
+  busy = false;
+  document.body.classList.remove("busy");
+  refresh();
+}
+
+function say(title, text) {
+  showWindow(title, el("p", {}, text), [["OK", null, true]], { modal: true });
+}
+
+// --- views
+const frames = [...document.querySelectorAll("#views .view")];
+const events = {
+  activated: activate, clicked: toggle, info, hover,
+  boxed: (objects) => select([...selection, ...objects]),
+  drawn: (view) => titles(view),
+  modeEnded: () => setMode("select"),
+};
+let views = [];
+try {
+  views = frames.map((f) => new View(f.querySelector(".canvas"), face, events));
+  views[1].setView("XY");
+} catch {
+  frames[0].querySelector(".title").textContent = "No views: this browser has no WebGL. The analysis and the tables work.";
+}
+let active = views[0], mode = "select", two = true;
+const narrow = matchMedia("(max-width: 760px)");
+const shown = () => views.filter((v, k) => k === 0 || (two && !narrow.matches));
+
+function activate(view) {
+  if (active === view) return;
+  active = view;
+  refresh();
+}
+
+function setMode(name) {
+  mode = name;
+  for (const v of views) v.mode = name;
+  $("views").dataset.mode = name;
+  refresh();
+}
+
+function showTwo(on) {
+  two = on;
+  if (active === views[1] && !on) active = views[0];
+  arrange();
+  refresh();
+}
+
+function arrange() {
+  frames[1].hidden = shown().length < 2;
+  for (const v of shown()) if (v.late) { v.late = false; show(v, v.display ?? null); }
+}
+narrow.onchange = arrange;
+
+const PLACE = { XY: ["Plan", "Z"], XZ: ["Elevation", "Y"], YZ: ["Elevation", "X"] };
+
+// As ModelView.title_text of the desktop program
+function titleOf(view) {
+  let text = "3D View";
+  if (view.view !== "3D") {
+    const [value, label] = view.levels[Math.min(view.level, view.levels.length - 1)], [name, axis] = PLACE[view.view];
+    text = `${name} ${view.view}  ${axis} = ${Number(value.toPrecision(6))}  (axis ${label})`;
+  }
+  const { kind, data } = view.result ?? {};
+  if (kind) {
+    const c = view.display.case, k = model.modes.indexOf(c), unit = data.unit ? `, ${data.unit}` : "";
+    text += `   |   ${{ deformed: "Deformed shape", diagram: "Frame forces", contour: "Shell forces" }[kind]}: ${c}`;
+    if (k >= 0) text += `, T = ${Number(model.periods[k].toPrecision(4))} s`;
+    text += kind === "deformed" ? `  (scale x${Number(view.result.scale.toPrecision(3))})` : `  (${data.title}${unit})`;
+  }
+  return view.hidden.size ? `${text}   |   Part of the model` : text;
+}
+
+function titles(view) {
+  const place = frames[views.indexOf(view)];
+  if (!place) return;
+  const [title, legend] = [place.querySelector(".title"), place.querySelector(".legend")], { data, range, colors } = view.result ?? {};
+  title.textContent = model ? titleOf(view) : "";
+  if (data?.note) title.append(el("small", {}, data.note));
+  legend.hidden = !range;
+  if (!range) return;
+  const n = colors.length, bar = el("div", { className: "bar" });
+  bar.style.background = `linear-gradient(to top, ${colors.map((c, k) => `rgb(${c}) ${(100 * k) / n}% ${(100 * (k + 1)) / n}%`).join(", ")})`;
+  legend.replaceChildren(el("b", {}, data.title), bar,
+    el("div", { className: "ticks" }, [1, 0.75, 0.5, 0.25, 0].map((t) => el("span", {}, short(range[0] + t * (range[1] - range[0]))))));
+}
+
+// --- the model and what stands around the views
+const count = (n, text) => `${n} ${text}${n === 1 ? "" : "s"}`;
+
+function take(answer) {
+  model = { ...model, ...answer };
+  $("name").textContent = document.title = `${model.name} - ${NAME}`;
+  $("state").textContent = `${count(model.nodes, "node")}, ${count(model.frames, "frame")}, ${count(model.shells, "shell")}  |  ${results() ? "Analysed" : "Not analysed"}`
+    + `${model.locked ? ", locked" : ""}`;
+  $("units").textContent = model.units;
+  showTree($("tree").lastElementChild, model.tree, openEntry);
+  const list = $("messages").querySelector("ul");
+  list.replaceChildren(...model.messages.map((m) => el("li", { className: m.kind }, m.objects.length ? el("button", { onclick: () => pick(m.objects) }, m.text) : m.text)));
+  if (!model.messages.length) list.append(el("li", {}, "No messages"));
+  if (windowOf(TABLES)) showTables();
+}
+
+function opened(name, answer) {
+  for (const w of ["Display Deformed Shape", "Display Frame Forces/Stresses", "Display Shell Forces/Stresses"]) closeWindow(w);
+  model = null;
+  [selection, before] = [[], []];
+  $("start").hidden = true;
+  take(answer);
+  $("messages").hidden = !model.messages.length;
+  for (const v of views) {
+    v.display = null;
+    v.setSelection([]);
+    v.setModel(model.geometry);
+  }
+  info(null);
+  status(`${name} is open. Analyze > Run Analysis (F5) calculates it.`);
+}
+
+const openFile = () => $("file").click();
+$("file").onchange = () => {
+  const [file] = $("file").files;
+  if (file) task("Opening…", async () => opened(file.name, await ask("open_model", await file.text())));
+  $("file").value = "";                    // so that the same file can be opened again
+};
+addEventListener("dragover", (e) => e.preventDefault());
+addEventListener("drop", (e) => {
+  e.preventDefault();
+  const [file] = e.dataTransfer.files;
+  if (file && ready) task("Opening…", async () => opened(file.name, await ask("open_model", await file.text())));
+});
+
+const samples = [...$("samples").children].map((b) => {
+  b.onclick = () => openSample(b.dataset.sample, b.textContent);
+  return { text: b.textContent, run: b.onclick };
+});
+
+function openSample(file, title) {
+  if (!ready) return status("Python is still loading");
+  return task("Opening…", async () => {
+    const answer = await fetch(new URL(`samples/${file}`, import.meta.url));
+    if (!answer.ok) throw new Error(`${title}: ${answer.status} ${answer.statusText}`);
+    opened(title, await ask("open_model", await answer.text()));
+  });
+}
+
+function download(blob, name) {
+  const link = el("a", { href: URL.createObjectURL(blob), download: name.replace(/[\\/:*?"<>|]+/g, "_") });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  status(`${link.download} was given to the browser to save`);
+}
+
+const save = () => task("Saving…", async () => download(new Blob([await ask("model_file")], { type: "application/json" }), `${model.name}.scm`));
+const picture = () => active.picture(titleOf(active)).toBlob((blob) => download(blob, `${model.name}.png`));
+
+// --- New Model: the ready templates. [label, value, smallest, largest], in the order of the functions in rafistruct.gui.templates
+const whole = (label, value, least = 1, most = 50) => ({ label, value, min: least, max: most, step: 1 }), size = (label, value) => ({ label, value, min: 0.1, step: "any" });
+const KINDS = [
+  ["", "Blank grid"],
+  ["beam", "Continuous beam", whole("Number of spans", 3), size("Span length", 6)],
+  ["frame_2d", "2D plane frame", whole("Number of bays", 3), size("Bay width", 6), whole("Number of storeys", 3, 1, 100), size("Storey height", 3.6)],
+  ["frame_3d", "3D space frame", whole("Number of bays along X", 3), size("Bay X", 6), whole("Number of bays along Y", 2), size("Bay Y", 5),
+    whole("Number of storeys", 3, 1, 100), size("Storey height", 3.6), { label: "With slabs (shells)", value: false }, whole("Divide each slab panel into n x n", 4, 1, 20)],
+  ["truss", "2D truss", { label: "Truss", value: ["Pratt", "Howe", "Warren", "Triangular roof"] }, whole("Number of panels", 6, 2, 100), size("Panel length", 2), size("Height", 2)],
+];
+
+function newModel() {
+  const fields = el("div", { className: "fields" }), list = el("select", { name: "kind", size: 5 });
+  list.append(...KINDS.map(([kind, text]) => el("option", { value: kind, disabled: !kind, title: kind ? "" : DESKTOP, selected: kind === "frame_3d" }, text)));
+  const fill = () => fields.replaceChildren(...KINDS.find(([k]) => k === list.value).slice(2).map(({ label, value, ...limits }) => row(label,
+    Array.isArray(value) ? choice("", value.map((v) => [v, v]), value[0]) : typeof value === "boolean" ? el("input", { type: "checkbox", checked: value })
+      : number("", value, { ...limits, required: true }))));
+  list.onchange = fill;
+  fill();
+  const create = () => {
+    const values = [...fields.querySelectorAll("input, select")].map((i) => (i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value));
+    task("Making the model…", async () => opened("The new model", await ask("new_model", list.value, JSON.stringify(values))));
+  };
+  showWindow("New Model", el("div", { className: "columns" }, list, el("div", {}, fields, row("Units", el("select", { disabled: true }, el("option", {}, "KN, m, C"))),
+    el("p", { className: "hint" }, "The template contains the materials C30 and steel, a column 40×40 cm, a beam 30×60 cm and a slab of 15 cm. Load case DEAD is the self weight; "
+      + "other loads are added in the desktop program."))), [["Create", create, true], ["Cancel", null]], { modal: true });
+}
+
+// --- the analysis
+const run = () => task("Analysing...", async () => {
+  const r = await ask("run");
+  take(r);
+  for (const v of views) v.setModel(r.geometry, true);
+  const gone = selection.filter((o) => !pointsOf(o).length);           // the run deletes nodes without an element
+  if (gone.length) select(selection.filter((o) => !gone.includes(o)), false);
+  before = [];
+  for (const v of views) v.setHidden(hiddenIn(v).filter((o) => pointsOf(o).length));
+  if (model.messages.length) $("messages").hidden = false;
+  if (r.error !== null) {
+    for (const v of views) v.display = null;
+    status(`Analysis failed: ${r.error}`, true);
+    return say(NAME, `Analysis failed: ${r.error}`);
+  }
+  const first = [...r.cases.filter((c) => !c.envelope).map((c) => c.name), ...r.modes][0];
+  if (first && (r.frames || r.shells)) {
+    for (const v of views) v.display = { ...DEFORMED, case: first };
+    for (const v of views) await show(v, v.display);
+  }
+  const warned = r.messages.filter((m) => m.kind === "warning").length;
+  status(`Analysis complete: ${count(r.nodes, "node")} (${6 * r.nodes} degrees of freedom), ${r.cases.length} cases/combinations, ${r.seconds.toFixed(2)} s`
+    + `${r.equilibrium === null ? "" : `, reactions equal loads within ${r.equilibrium.toExponential(1)}`}${warned ? `, ${count(warned, "warning")}` : ""}`);
+});
+
+function lock() {
+  if (!model.locked) return;
+  showWindow(NAME, el("p", {}, "The model is locked because it has been analysed. Unlock it? The analysis results are deleted."),
+    [["Yes", () => { task("Unlocking…", async () => { take(await ask("unlock")); for (const v of views) { v.display = null; v.setResult(null); } }); }, true], ["No", null]], { modal: true });
+}
+
+async function log() {
+  await task("Reading…", async () => textWindow("Input/Log Files", [await ask("log", "input"), results() ? await ask("log", "run") : ""].filter(Boolean).join("\n\n")));
+}
+const lastRun = () => task("Reading…", async () => textWindow("Last Run Details", await ask("log", "run")));
+const textWindow = (title, text) => { showWindow(title, el("pre", {}, text), [["Save", () => { download(new Blob([text], { type: "text/plain" }), `${model.name} - ${title}.txt`); return false; }],
+  ["Close", null, true]], { resize: true }); };
+
+// --- results in a view. display: {kind, case, component, ...}, what the window of the results has
+const DEFORMED = { kind: "deformed", component: "U", scaling: "auto", scale: 1, shadow: true, contours: true, continuous: true, range: "auto", low: 0, high: 1 };
+const DIAGRAM = { kind: "diagram", component: "M3", step: "both", scaling: "auto", scale: 1, style: "fill", values: true };
+const CONTOUR = { kind: "contour", component: "M11", step: "max", averaging: "all", continuous: false, range: "auto", low: 0, high: 1 };
+
+async function show(view, display) {
+  view.display = display;
+  if (!shown().includes(view)) {
+    view.late = true;                       // drawn when the second window is opened
+    return view.setResult(null);
+  }
+  if (!display) return view.setResult(null);
+  const { kind, component, step } = display;
+  const own = { ...display, limits: display.range === "user" ? [display.low, display.high] : null, userScale: display.scaling === "user" ? display.scale : null };
+  const data = await ask({ deformed: "deformed", diagram: "diagram", contour: "contour" }[kind], display.case, component, ...(kind === "contour" ? [step, display.averaging] : []));
+  delete own.kind;
+  return view.setResult(kind, data, own);
+}
+
+// A result window. content(form values): its groups; the lists of the cases and components follow the values
+function resultWindow(title, defaults, content) {
+  const view = active, same = view.display?.kind === defaults.kind ? view.display : null;
+  const cases = [...model.cases.filter((c) => defaults.kind !== "deformed" || !c.envelope).map((c) => c.name), ...(defaults.kind === "deformed" ? model.modes : [])];
+  const start = (values) => ({ ...values, case: cases.includes(values.case) ? values.case : cases.includes(view.display?.case) ? view.display.case : cases[0] });
+  const build = (values) => {
+    const box = el("div", { className: "columns" }, ...content(values, cases));
+    box.append(el("div", { className: "reset" }, el("button", { type: "button", onclick: () => box.replaceWith(build(start(defaults))) }, "Reset Form to Default Values"),
+      el("button", { type: "button", onclick: () => box.replaceWith(build(start(same ?? defaults))) }, "Reset Form to Current Window Settings")));
+    // another case or kind of scaling changes what can be chosen
+    box.onchange = (e) => { if (["case", "scaling", "range", "mode"].includes(e.target.name)) { const name = e.target.name; const next = build(collect()); box.replaceWith(next); next.querySelector(`[name=${name}]`)?.focus(); } };
+    return box;
+  };
+  const collect = () => {
+    const values = { ...defaults, ...read(windowOf(title).querySelector("form")) };
+    if (values.mode && model.modes.includes(values.case)) values.case = model.modes[Math.min(model.modes.length, Math.max(1, values.mode)) - 1];
+    return values;
+  };
+  const apply = () => {
+    const values = collect();
+    task(defaults.kind === "contour" ? "Drawing… (many shells take a while)" : "Drawing…", () => show(shown().includes(view) ? view : active, values));
+  };
+  showWindow(title, build(start(same ?? defaults)), [["OK", apply, true], ["Close", null], ["Apply", () => { apply(); return false; }]]);
+}
+
+const caseGroup = (v, cases) => group("Case/Combo", row("Case/Combo Name", choice("case", cases.map((c) => [c, c]), v.case)));
+const scaleGroup = (title, v) => group(title, el("div", { className: "row" }, radio("scaling", [["auto", "Automatic"], ["user", "User Defined"]], v.scaling),
+  number("scale", v.scale, { disabled: v.scaling !== "user", ariaLabel: "Scale" })));
+const rangeFields = (v) => [el("div", { className: "row" }, radio("range", [["auto", "Automatic"], ["user", "User Defined"]], v.range)),
+  row("Minimum Value for User Contour Range", number("low", v.low, { disabled: v.range !== "user" })),
+  row("Maximum Value for User Contour Range", number("high", v.high, { disabled: v.range !== "user" }))];
+
+const deformedWindow = () => resultWindow("Display Deformed Shape", DEFORMED, (v, cases) => {
+  const k = model.modes.indexOf(v.case);
+  return [
+    el("div", {}, caseGroup(v, cases),
+      group("Multivalued Options", row("Mode", number("mode", Math.max(1, k + 1), { min: 1, max: Math.max(1, model.modes.length), step: 1, disabled: k < 0 }))), scaleGroup("Scaling", v),
+      group("Contour Options", check("contours", "Draw Contours on Objects", v.contours),
+        row("Contour Component", choice("component", [["U", "Resultant"], ["Ux", "Ux"], ["Uy", "Uy"], ["Uz", "Uz"]], v.component)),
+        check("continuous", "Show Continuous Contours", v.continuous), ...rangeFields(v))),
+    el("div", {}, group("Options", el("div", { className: "row" }, check("shadow", "Wire Shadow", v.shadow), check("", "Cubic Curve", true, DESKTOP))),
+      group("Animation Controls", row("Cyclic Increments", el("select", { disabled: true, title: DESKTOP }, el("option", {}, "Smooth"))), check("", "Positive Only", false, DESKTOP),
+        el("button", { type: "button", onclick: animate }, "Start Animation")))];
+});
+
+const envelope = (c) => model.cases.find((x) => x.name === c)?.envelope ?? false;
+const COMPONENTS = [["P", "Axial Force (P)"], ["V2", "Shear 2-2 (V2)"], ["V3", "Shear 3-3 (V3)"], ["T", "Torsion (T)"], ["M2", "Moment 2-2 (M2)"], ["M3", "Moment 3-3 (M3)"]];
+
+const diagramWindow = () => resultWindow("Display Frame Forces/Stresses", DIAGRAM, (v, cases) => [el("div", {}, caseGroup(v, cases),
+  group("Multivalued Options", el("div", { className: "row" }, radio("step", [["both", "Envelope (Max and Min)"], ["max", "Max"], ["min", "Min"]], v.step, envelope(v.case) ? "" : "For envelopes"))),
+  group("Display Type", el("div", { className: "row" }, radio("type", [["force", "Force"], ["stress", "Stress", DESKTOP]], "force"))),
+  group("Component", el("div", { className: "grid two" }, radio("component", COMPONENTS, v.component))), scaleGroup("Scaling for Diagram", v),
+  group("Options for Diagram", el("div", { className: "row" }, radio("style", [["fill", "Fill Diagram"], ["contours", "Fill Diagram Contours", DESKTOP], ["outline", "Outline Only"]], v.style)),
+    check("values", "Show Values", v.values)))]);
+
+const contourWindow = () => resultWindow("Display Shell Forces/Stresses", CONTOUR, (v, cases) => {
+  const env = envelope(v.case), all = model.shell_forces.map((c) => [c.name, c.name, env && !c.envelope ? "Not for an envelope: the largest and smallest forces do not act together" : ""]);
+  const chosen = all.find(([c, , no]) => c === v.component && !no) ? v.component : "M11";
+  return [
+    el("div", {}, caseGroup(v, cases), group("Multivalued Options", el("div", { className: "row" }, radio("step", [["max", "Envelope Max"], ["min", "Envelope Min"]], v.step, env ? "" : "For envelopes"))),
+      group("Contour Range", ...rangeFields(v)),
+      group("Stress Averaging", el("div", { className: "column" }, radio("averaging", [["none", "None"], ["all", "At All Joints"], ["groups", "Over Groups", DESKTOP]], v.averaging))),
+      group("Miscellaneous Options", check("", "Show Deformed Shape", false, DESKTOP), check("continuous", "Show Continuous Contours", v.continuous))),
+    el("div", {}, group("Component Type", el("div", { className: "column" }, radio("type", [["force", "Resultant Forces"], ["stress", "Shell Stresses", DESKTOP]], "force"))),
+      group("Component", el("div", { className: "grid three" }, ["F", "M", "V"].map((letter) => el("div", { className: "column" }, radio("component", all.filter(([c]) => c[0] === letter), chosen))))))];
+});
+
+async function animate() {
+  if (active.playing) active.stop();
+  else {
+    if (active.display?.kind !== "deformed") {
+      const first = [...model.cases.filter((c) => !c.envelope).map((c) => c.name), ...model.modes][0];
+      await task("Drawing…", () => show(active, { ...DEFORMED, case: first }));
+    }
+    active.play();
+  }
+  refresh();
+}
+
+// --- Set Display Options
+function displayOptions() {
+  const o = active.options, d = DESKTOP;
+  const column = (title, ...checks) => el("div", { className: "column" }, el("b", {}, title), ...checks);
+  const content = [el("div", { className: "columns" },
+    column("Joints", check("nodes", "Labels", o.nodes), check("supports", "Restraints", o.supports), check("", "Springs", true, d), check("", "Joint Constraints", true, d), check("invisible", "Invisible", !o.showNodes)),
+    column("Frames", check("frames", "Labels", o.frames), ...["Sections", "Local Axes", "Releases", "End Offsets", "Modifiers", "T/C Limits", "Line Springs"].map((t) => check("", t, false, d)), check("showFrames", "Show", o.showFrames)),
+    column("Areas", check("shells", "Labels", o.shells), ...["Sections", "Local Axes", "Modifiers", "Area Springs"].map((t) => check("", t, false, d)), check("showShells", "Show", o.showShells)),
+    column("Links", check("links", "Labels", o.links), check("", "Properties", false, d), check("showLinks", "Show", o.showLinks))),
+  row("View by Colors of", choice("colors", [["objects", "Objects"], ["sections", "Sections"], ["materials", "Materials"], ["white", "White Background, Black Objects"]], o.colors)),
+  row("View Type", choice("type", [["standard", "Standard"], ["extrude", "Extrude"]], o.extrude ? "extrude" : "standard")),
+  check("grid", "Show Grid", o.grid), check("", "Shrink Objects", false, d), check("fill", "Fill Objects", o.fill), check("edges", "Show Edges", o.edges), check("all", "Apply to All Windows", false)];
+  const apply = () => {
+    const { all, type, invisible, ...options } = read(windowOf("Display Options").querySelector("form"));
+    for (const v of all ? views : [active]) v.setOptions({ ...options, extrude: type === "extrude", showNodes: !invisible });
+    refresh();
+  };
+  showWindow("Display Options", content, [["OK", apply, true], ["Cancel", null], ["Apply", () => { apply(); return false; }]]);
+}
+
+const option = (key) => () => { active.setOptions({ [key]: !active.options[key] }); refresh(); };
+
+// --- selection
+function select(objects, keep = true) {
+  if (keep && selection.length) before.push(selection);
+  selection = [...new Map(objects.map((o) => [o.join(" "), o])).values()];
+  for (const v of views) v.setSelection(selection);
+  const of = (kind) => selection.filter(([k]) => k === kind).length;
+  status(selection.length ? `Selected: ${["node", "frame", "shell", "link"].filter(of).map((k) => count(of(k), k)).join(", ")}` : "");
+  refresh();
+}
+
+function toggle(object) {
+  if (!object) return;
+  const { kind, name } = object, rest = selection.filter(([k, n]) => k !== kind || n !== name);
+  select(rest.length === selection.length ? [...selection, [kind, name]] : rest);
+}
+
+const same = ([a, b]) => ([c, d]) => a === c && b === d;
+const visible = () => ["node", "frame", "shell", "link"].flatMap((kind) => active.seen[kind].map(([n]) => [kind, n]));
+
+function invert() {
+  const chosen = new Set(selection.map((o) => o.join(" "))), { nodes, frames: f, shells, links } = model.geometry;
+  select(Object.entries({ node: nodes, frame: f, shell: shells, link: links }).flatMap(([kind, t]) => Object.keys(t).map((n) => [kind, n]))
+    .filter((o) => !chosen.has(o.join(" ")) && !active.hidden.has(o.join(" "))));
+}
+
+function previous() {
+  const last = before.pop();
+  if (last) select(last, false);
+  else status("There is no previous selection");
+}
+
+function escape() {
+  if (mode !== "select") setMode("select");
+  else select([]);
+}
+
+// Select by Property, Deselect by Property, Select Groups
+const selectBy = (title, button, off, only = null) => () => task("Reading…", async () => {
+  const all = (await ask("choices")).filter(([, [kind]]) => !only || kind === only);
+  if (!all.length) return say(title, "No groups defined.");
+  const list = el("select", { multiple: true, size: 16, ariaLabel: title }, all.map(([text], k) => el("option", { value: k }, text)));
+  const search = el("input", { type: "search", placeholder: "Search", oninput: () => { for (const o of list.options) o.hidden = !o.text.toLowerCase().includes(search.value.toLowerCase()); } });
+  const done = () => {
+    const keys = [...list.selectedOptions].map((o) => all[o.value][1]);
+    task("Selecting…", async () => {
+      const found = await ask("find_by", JSON.stringify(keys));
+      select(off ? selection.filter((o) => !found.some(same(o))) : [...selection, ...found]);
+    });
+  };
+  list.ondblclick = () => list.form.requestSubmit();
+  showWindow(title, [search, list, el("p", { className: "hint" }, "Ctrl or Shift + click for several lines. Objects that fit any of them are taken.")], [[button, done, true], ["Cancel", null]], { modal: true });
+  return undefined;
+});
+
+const duplicates = () => task("Searching…", async () => {
+  const found = await ask("extra_objects");
+  if (!found.length) return say("Select Duplicates", "No nodes, frames, shells or links lie on one another.");
+  return select(found);
+});
+
+const hiddenIn = (view) => [...view.hidden].map((k) => [k.slice(0, k.indexOf(" ")), k.slice(k.indexOf(" ") + 1)]);
+
+const hide = (how) => () => task("Drawing…", async () => {
+  const [v, now] = [active, hiddenIn(active)];
+  v.setHidden(await ask("hide", how, JSON.stringify(now), JSON.stringify(selection)));
+});
+
+function pointsOf([kind, name]) {
+  const { nodes, frames: f, shells, links } = model.geometry;
+  return ({ node: () => [name], frame: () => f[name]?.nodes, shell: () => shells[name]?.nodes, link: () => links[name] }[kind]() ?? []).map((n) => nodes[n]).filter(Boolean);
+}
+
+// A message: select what it names and go there
+function pick(named) {
+  const objects = named.filter((o) => pointsOf(o).length);              // the run may have deleted a node that a message names
+  select(objects);
+  active?.lookAt(objects.flatMap(pointsOf));
+}
+
+$("pick").onsubmit = (e) => {
+  e.preventDefault();
+  if (model && $("names").value.trim()) task("Selecting…", async () => {
+    const { objects, missing } = await ask("find", $("kind").value, $("names").value);
+    pick(objects);
+    if (missing.length) status(`Not found: ${missing.join(", ")}`, true);
+    else $("names").value = "";
+  });
+};
+
+// Double click in the model tree: the desktop program edits a definition or selects elements
+function openEntry({ action, name, text }) {
+  if (action.startsWith("select_")) return task("Selecting…", async () => select(await ask("entry_objects", action, name)));
+  const table = { materials: "Materials", sections: "Frame sections", shell_sections: "Shell sections", load_cases: "Load cases", combinations: "Load combinations" }[action];
+  if (table && model.tables.includes(table)) return showTables(table);
+  return action && status(`${text}: changed in the desktop program`);
+}
+
+// --- the object under the mouse
+const point = (p, digits = 6) => p.map((v) => Number(v.toPrecision(digits)));
+const infoBox = (text, at = null) => {
+  const box = $("info");
+  box.textContent = text;
+  box.hidden = !text;
+  box.classList.toggle("tip", Boolean(at));
+  Object.assign(box.style, at ? { left: `${at[0] + 14}px`, top: `${at[1] + 10}px` } : { left: "", top: "" });
+};
+
+async function info(view, object) {
+  if (!object) return infoBox("");
+  const { kind, name } = object, g = model.geometry, length = model.length, { kind: drawn, data } = view.result ?? {};
+  if (kind === "node") {
+    const u = drawn === "deformed" ? `\nUx, Uy, Uz = ${point(data.nodes[name], 4).join(", ")} ${data.unit}` : "";
+    return infoBox(`Node ${name}\nX, Y, Z = ${point(g.nodes[name]).join(", ")} ${length}${u}`);
+  }
+  if (kind === "link") return infoBox(`Link ${name}`);
+  if (kind === "shell") {
+    const { section, thickness, nodes } = g.shells[name];
+    const value = drawn === "contour" ? `\n${data.title} at node ${nodes[object.node]} = ${Number(data.shells[name][object.node].toPrecision(5))} ${data.unit}` : "";
+    return infoBox(`Shell ${name}\n${section}, thickness ${thickness} ${length}${value}`);
+  }
+  infoBox(`Frame ${name}\n${g.frames[name].section}`);
+  if (drawn !== "diagram" || busy) return undefined;
+  try {
+    return infoBox(`${await ask("frame_value", view.display.case, view.display.component, name, object.x)}\n${g.frames[name].section}`);
+  } catch (error) {
+    return infoBox(error.message);
+  }
+}
+
+let waits = null, hovered = false;
+
+// Coordinates of a node, or the value of a diagram, when the mouse rests
+function hover(view, at) {
+  clearTimeout(waits);
+  if (hovered) infoBox("");
+  hovered = false;
+  if (!at || busy) return;
+  waits = setTimeout(async () => {
+    const object = view.objectAt(...at, 8);
+    if (object?.kind === "node") return status(`Node ${object.name}:  ${point(model.geometry.nodes[object.name]).map((v, k) => `${"XYZ"[k]}=${v}`).join("  ")}`);
+    const on = view.diagramAt(at);
+    if (!on || busy) return undefined;
+    const now = waits, text = await ask("frame_value", view.display.case, view.display.component, on.name, on.x).catch(() => "");
+    if (now !== waits) return undefined;
+    const [box, all] = [view.element.getBoundingClientRect(), $("views").getBoundingClientRect()];
+    infoBox(text, [at[0] + box.left - all.left, at[1] + box.top - all.top]);
+    hovered = true;
+    return undefined;
+  }, 120);
+}
+
+// --- Data Tables
+const TABLES = "Data Tables", PAGE = 500;
+function cellText(v) {
+  if (typeof v !== "number") return v ?? "";
+  const a = Math.abs(v);
+  return a === 0 ? "0" : Number.isInteger(v) && a < 1e6 ? String(v) : a < 1e-3 || a >= 1e6 ? v.toExponential(4) : v.toFixed(4);
+}
+
+
+function cells(values, tag) {
+  return el("tr", {}, values.map((v) => el(tag, { className: typeof v === "number" ? "number" : "" }, String(cellText(v)))));
+}
+
+// Tables with a row for each object and case: one case at a time. The others are short.
+const BY_CASE = ["Joint displacements", "Support reactions", "Frame forces", "Shell forces", "Link forces"];
+
+function showTables(wanted = null) {
+  const old = windowOf(TABLES), last = wanted ?? old?.querySelector("#table").value;
+  const name = model.tables.includes(last) ? last : results() && !old ? "Base reactions" : model.tables[0];
+  const table = choice("table", model.tables.map((t) => [t, t]), name), cases = choice("case", model.cases.map((c) => [c.name, c.name]), active?.display?.case);
+  const each = row("Case", cases), rows = el("span"), more = el("button", { type: "button", hidden: true }, "Show more"), result = el("table", { id: "result" });
+  Object.assign(table, { id: "table" });
+  Object.assign(cases, { id: "tablecase" });
+  const fill = () => task("Reading the table…", async () => {
+    each.hidden = !results() || !BY_CASE.includes(table.value);
+    const data = await ask("table", table.value, each.hidden ? "" : cases.value);
+    let n = 0;
+    result.replaceChildren(cells(data.header, "th"));
+    more.onclick = () => {
+      result.append(...data.rows.slice(n, n + PAGE).map((r) => cells(r, "td")));
+      n = Math.min(n + PAGE, data.rows.length);
+      more.hidden = n === data.rows.length;
+      rows.textContent = more.hidden ? `${n} rows` : `${n} of ${data.rows.length} rows`;
+    };
+    more.onclick();
+  });
+  table.onchange = cases.onchange = fill;
+  const content = [el("div", { className: "row" }, row("Table", table), each, rows, more), el("div", { className: "scroll" }, result)];
+  if (old) old.querySelector(".content").replaceChildren(...content);
+  else showWindow(TABLES, content, [["Close", null, true]], { resize: true });
+  if (busy) setTimeout(function wait() { if (busy) setTimeout(wait, 50); else fill(); }, 50);
+  else fill();
+}
+
+// --- what every command does here: [function, what it needs: "ready", "model", "results", "view", checked()]. All others are in the desktop program
+const look = (name) => () => { active.setView(name); refresh(); };
+const COMMANDS = {
+  a_new: [newModel, "ready"], a_open: [openFile, "ready"], a_save: [save, "model"], a_saveas: [save, "model"], a_picture: [picture, "view"],
+  a_3d: [look("3D"), "view"], a_xy: [look("XY"), "view"], a_xz: [look("XZ"), "view"], a_yz: [look("YZ"), "view"],
+  a_up: [() => active.moveLevel(1), "plane"], a_down: [() => active.moveLevel(-1), "plane"],
+  a_rotate: [() => setMode(mode === "rotate" ? "select" : "rotate"), "view", () => mode === "rotate"],
+  a_zoom: [() => { active.rememberZoom(); active.fit(); }, "view"], a_zoom_box: [() => setMode(mode === "zoom" ? "select" : "zoom"), "view"],
+  a_zoom_in: [() => { active.rememberZoom(); active.zoom(1.1); }, "view"], a_zoom_out: [() => { active.rememberZoom(); active.zoom(1 / 1.1); }, "view"],
+  a_zoom_prev: [() => active.previousZoom() || status("There is no previous zoom"), "view"],
+  a_show_grid: [option("grid"), "view", () => active?.options.grid], a_lab_n: [option("nodes"), "view", () => active?.options.nodes],
+  a_lab_f: [option("frames"), "view", () => active?.options.frames], a_lab_s: [option("shells"), "view", () => active?.options.shells],
+  "option:joint_restraints": [option("supports"), "view", () => active?.options.supports], a_dispopt: [displayOptions, "view"],
+  a_only: [hide("only"), "selection"], a_hide: [hide("removal"), "selection"], a_show_all: [() => active.setHidden([]), "view"],
+  a_two: [() => showTwo(!two), "view", () => two], "dock:tree": [() => { $("tree").hidden = !$("tree").hidden; refresh(); }, "", () => !$("tree").hidden],
+  a_select: [() => setMode("select"), "", () => mode === "select"], a_sel_all: [() => select([...selection, ...visible()]), "view"], a_sel_inv: [invert, "view"],
+  a_sel_prev: [previous, "model"], a_sel_clear: [() => select([]), "model"], a_esc: [escape, ""], a_sel_dup: [duplicates, "model"],
+  a_sel_by: [selectBy("Select by Property", "Select", false), "model"], a_desel_by: [selectBy("Deselect by Property", "Deselect", true), "model"],
+  a_sel_group: [selectBy("Select Groups", "Select", false, "group"), "model"],
+  a_check: [() => { $("messages").hidden = false; }, "model"], a_messages: [() => { $("messages").hidden = false; }, "model"], a_run: [run, "model"], a_last_run: [lastRun, "results"],
+  a_log: [log, "model"], a_lock: [lock, "results", () => model?.locked ?? false],
+  a_undeformed: [() => { closeWindow("Display Deformed Shape"); show(active, null); refresh(); }, "view"], a_deformed: [deformedWindow, "shape"], a_forces: [diagramWindow, "diagrams"],
+  a_shellf: [contourWindow, "contours"], a_animate: [animate, "shape", () => active?.playing ?? false], a_tables: [() => { showTables(); $("table").focus(); }, "model"],
+  a_help: [() => showWindow("How to use RafiStruct Web", $("guide").content.cloneNode(true), [["Close", null, true]], { resize: true }), ""],
+  a_about: [() => showWindow("About RafiStruct Web", $("about").content.cloneNode(true), [["Close", null, true]], { modal: true }), ""],
+};
+
+// Why a command cannot be used now, or ""
+function missing(key) {
+  const needs = COMMANDS[key]?.[1];
+  if (needs === undefined) return DESKTOP;
+  if (!needs) return "";
+  if (!ready) return "Python is still loading";
+  if (needs === "ready") return "";
+  if (!model) return NO_MODEL;
+  if (needs === "model") return "";
+  if (["results", "shape", "diagrams", "contours"].includes(needs) && !results()) return NO_RESULTS;
+  if (needs !== "results" && !active) return "This browser has no WebGL";
+  if (needs === "plane" && active.view === "3D") return "For plans and elevations";
+  if (needs === "selection" && !selection.length) return "Select something first";
+  if (needs === "diagrams" && !model.frames) return "The model has no frames";
+  return needs === "contours" && !model.shells ? "The model has no shells" : "";
+}
+
+const commands = new Commands(face.commands, (key) => {
+  const off = missing(key);
+  if (off) return status(`${face.commands[key].text.replace(/\.\.\.$/, "")}: ${off[0].toLowerCase()}${off.slice(1)}`);
+  return busy && !["", "view"].includes(COMMANDS[key][1]) ? undefined : COMMANDS[key][0]();
+});
+
+function refresh() {
+  commands.update(Object.fromEntries(Object.keys(face.commands).map((key) => [key, { off: missing(key), on: COMMANDS[key]?.[2]?.() }])));
+  frames.forEach((f, k) => f.classList.toggle("active", views[k] === active && shown().length > 1));
+}
+
+// --- the parts of the page. Open Sample is where the desktop program has Open Recent
+const sampleMenu = ["Open Sample", samples];
+const menus = face.menus.map(([title, entries]) => [title, title === "&File" ? entries.flatMap((e) => (e === "a_open" ? [e, sampleMenu] : [e])) : entries]);
+menuBar($("menus"), menus, commands);
+$("quick").append(...[...face.fixed, null, ...face.quick].map((key) => (key ? commands.button(key, commands.icon(key)) : el("hr"))));
+$("draw").append(...face.draw.map((key) => (key ? commands.button(key, commands.icon(key)) : el("hr"))));
+const file = face.file.map(([title, keys]) => [title, title === "Model" ? keys.flatMap((k) => (k === "a_open" ? [k, sampleMenu] : [k])) : keys]);
+const ribbon = new Ribbon($("tabs"), $("ribbon"), face.tabs, file, commands);
+for (const b of document.querySelectorAll("#start [data-command]")) b.onclick = () => commands.run(b.dataset.command);
+for (const dock of document.querySelectorAll(".dock")) dock.querySelector(".close").onclick = () => { dock.hidden = true; refresh(); };
+$("units").onclick = () => model && status("The units are changed in the desktop program");
+if (narrow.matches) ribbon.open(face.tabs.find((t) => t.title === "Analyze"));     // the first tab has only commands that a phone does not need
+arrange();
+refresh();
+
+// --- keys of the desktop program. The browser keeps Ctrl+N, Ctrl+T and Ctrl+W for itself
+const KEYS = new Map(Object.entries(face.commands).filter(([key, c]) => c.keys && COMMANDS[key]).map(([key, c]) => [c.keys, key]));
+addEventListener("keydown", (e) => {
+  const typing = e.target.matches("input:not([type=checkbox], [type=radio]), select, textarea"), inWindow = e.target.closest("dialog");
+  if (e.key === "Escape" && document.querySelector(".popup")) return closePopup();
+  if (e.key === "Escape" && inWindow) return inWindow.matches(":modal") ? undefined : closeWindow(inWindow.ariaLabel);
+  const name = { Escape: "Esc", PageUp: "PgUp", PageDown: "PgDown" }[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  const keys = `${e.ctrlKey || e.metaKey ? "Ctrl+" : ""}${e.shiftKey ? "Shift+" : ""}${name}`;
+  if (keys === "Ctrl+F1") { e.preventDefault(); return ribbon.fold(!ribbon.folded); }
+  const key = KEYS.get(keys);
+  if (!key || document.querySelector("dialog:modal") || (typing && !/^F\d+$/.test(name) && keys !== "Ctrl+S" && keys !== "Ctrl+O")) return undefined;
+  e.preventDefault();
+  return commands.run(key);
+});

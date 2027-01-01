@@ -1,0 +1,876 @@
+// One view window: the 3D view, or a plan or elevation at a grid line. It draws the numbers of engine.py and calculates no results.
+// Z is up, lengths are those of the model. Colours, sizes, camera and mouse are those of the desktop program (gui/viewer.py).
+import * as THREE from "three";
+import { LineMaterial } from "./three/lines/LineMaterial.js";
+import { LineSegments2 } from "./three/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "./three/lines/LineSegmentsGeometry.js";
+
+// Colors of the desktop program (gui/colors.py)
+const COLOR = {
+  points: "#33414F", frames: "#2F5D8A", links: "#7D3C98", restraints: "#2E9E4F", springs: "#8E44AD", shadow: "#B0B8C0", areas: "#9EC5E8",
+  areaEdges: "#7A8896", guides: "#9AA8B8", guideLabels: "#2F5D8A", positive: "#3A7BC8", negative: "#D9534F", outline: "#203040", text: "#102030", nodeLabels: "#33414F", frameLabels: "#1F4E79", shellLabels: "#14635A", fadedShell: "#E4E8EC", fadedNode: "#9AA4AE", selection: "#FFB000",
+};
+// The color map RdYlBu of ColorBrewer, from blue (smallest) to red (largest): shell forces
+const RDYLBU = ["#313695", "#4575b4", "#74add1", "#abd9e9", "#e0f3f8", "#ffffbf", "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026"]
+  .map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
+const BANDS = 14, SMOOTH = 256;
+
+// n colours [red, green, blue] of a map, from the smallest to the largest value
+function colors(map, n) {
+  return Array.from({ length: n }, (_, k) => {
+    const at = (k / (n - 1)) * (map.length - 1), i = Math.min(Math.floor(at), map.length - 2);
+    return [0, 1, 2].map((j) => Math.round(map[i][j] + (at - i) * (map[i + 1][j] - map[i][j])));
+  });
+}
+
+const AXIS = { "3D": null, XY: 2, XZ: 1, YZ: 0 };
+const DIRECTION = { "3D": [1, -1.4, 0.9], XY: [0, 0, 1], XZ: [0, -1, 0], YZ: [1, 0, 0] };      // from the model to the eye
+const ANGLE = 30, TURN = 0.4;               // degrees: of the 3D camera; for a pixel of the mouse
+const QUAD = [0, 1, 2, 0, 2, 3];
+
+const add = (a, b, f = 1) => [a[0] + f * b[0], a[1] + f * b[1], a[2] + f * b[2]];
+const key = (kind, name) => `${kind} ${name}`;
+
+export function short(v) {
+  const a = Math.abs(v);
+  return a === 0 ? "0" : a >= 1000 || a < 0.01 ? String(Number(v.toPrecision(3))) : v.toFixed(2);
+}
+
+export class View {
+  // style: {sections, shells, turbo} of interface.json. events: {activated(view), clicked(object), boxed(objects), info(object), hover(object, point, place),
+  // drawn(view), modeEnded()}
+  constructor(element, style, events) {
+    Object.assign(this, { element, style, events });
+    this.options = { nodes: false, frames: false, shells: false, links: false, grid: true, supports: true, showNodes: true, showFrames: true, showShells: true,
+      showLinks: true, extrude: false, fill: true, edges: true, colors: "sections" };
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setClearAlpha(0);
+    this.overlay = document.createElement("canvas");            // labels, axes, the box of the mouse
+    this.overlay.className = "overlay";
+    element.append(this.renderer.domElement, this.overlay);
+    this.scene = new THREE.Scene();
+    this.scene.add(new THREE.AmbientLight("#ffffff", 1.6));
+    this.sun = new THREE.DirectionalLight("#ffffff", 1.6);
+    this.scene.add(this.sun, this.sun.target);
+    this.cameras = { true: new THREE.PerspectiveCamera(ANGLE, 1, 0.1, 10), false: new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10) };
+    this.view = "3D";
+    this.level = 0;
+    this.mode = "select";
+    this.hidden = new Set();
+    this.selection = new Set();
+    this.zooms = [];
+    this.labels = [];
+    this.model = this.result = null;
+    this.drawn = new THREE.Group();
+    this.chosen = new THREE.Group();
+    this.scene.add(this.drawn, this.chosen);
+    this.dot = dotTexture();
+    this.look("3D");
+    this._mouse();
+    new ResizeObserver(() => this._resize()).observe(element);
+    this._resize();
+  }
+
+  // --- what is shown
+  setModel(model, keep = false) {
+    this.stop();
+    this.model = model;
+    this.result = null;
+    if (!keep) {
+      this.hidden = new Set();
+      // the graphics card has 7 digits only: draw around the middle of the model
+      this.middle = model.low.map((v, k) => (v + model.high[k]) / 2);
+      this.level = Math.min(this.view === "XY" ? 1 : this.level, this.levels.length - 1);
+      this.fit();
+    }
+    this.redraw();
+  }
+
+  // kind: "deformed", "diagram", "contour" or null (the model alone); data: the answer of engine.py; how: {userScale, limits, ...} of the result window, null where it says Automatic
+  setResult(kind, data, how = {}) {
+    this.stop();
+    this.result = kind && { kind, data, ...how };
+    this.redraw();
+  }
+
+  setOptions(options) {
+    Object.assign(this.options, options);
+    this.redraw();
+  }
+
+  setHidden(objects) {
+    this.hidden = new Set(objects.map(([kind, name]) => key(kind, name)));
+    this.redraw();
+  }
+
+  setSelection(objects) {
+    this.selection = new Set(objects.map(([kind, name]) => key(kind, name)));
+    this._drawSelection();
+    this.render();
+  }
+
+  // --- the plane of a plan or elevation
+  get axis() {
+    return AXIS[this.view];
+  }
+
+  // [coordinate, label] of the grid lines that the view can stand on
+  get levels() {
+    const lines = this.axis === null ? [] : this.model?.grid["xyz"[this.axis]];
+    return lines?.length ? lines : [[0, ""]];
+  }
+
+  setView(view) {
+    this.view = view;
+    if (view !== "3D") {
+      this.level = Math.min(this.level, this.levels.length - 1);
+      if (view === "XY" && this.level === 0 && this.levels.length > 1) this.level = 1;
+    }
+    this.zooms = [];
+    this.look(view);
+    this.redraw();
+  }
+
+  moveLevel(step) {
+    if (this.axis === null) return;
+    this.level = Math.max(0, Math.min(this.levels.length - 1, this.level + step));
+    this.redraw();
+  }
+
+  _shown(points) {
+    if (this.axis === null) return true;
+    const value = this.levels[this.level][0], small = 1e-5 * this.model.size;
+    return points.every((p) => Math.abs(p[this.axis] - value) <= small);
+  }
+
+  // The objects in the plane that are not hidden: {nodes: [[name, point]], frames: [[name, [point, point]]], ...}
+  _collect() {
+    const { nodes, frames, shells, links } = this.model, { options } = this;
+    const at = (names) => names.map((n) => nodes[n]);
+    const take = (kind, table, points, on = true) => (on ? Object.keys(table).map((n) => [n, points(table[n])])
+      .filter(([n, P]) => !this.hidden.has(key(kind, n)) && this._shown(P)) : []);
+    this.seen = {
+      node: take("node", nodes, (p) => [p]).map(([n, [p]]) => [n, p]), frame: take("frame", frames, (f) => at(f.nodes), options.showFrames),
+      shell: take("shell", shells, (s) => at(s.nodes), options.showShells), link: take("link", links, at, options.showLinks),
+    };
+  }
+
+  redraw() {
+    clear(this.drawn);
+    this.labels = [];
+    this.diagrams = [];
+    this.moving = [];
+    if (this.model) {
+      this._collect();
+      const kind = this.result?.kind;
+      if (this.options.grid) this._drawGrid();
+      this._drawModel(kind === "deformed" || kind === "diagram");
+      if (kind === "deformed") this._drawDeformed();
+      if (kind === "diagram") this._drawDiagram();
+      if (kind === "contour") this._drawContour();
+      this._drawSelection();
+    }
+    this.render();
+    this.events.drawn(this);
+  }
+
+  // --- animation of the deformed shape
+  play() {
+    const start = performance.now();
+    const step = (now) => {
+      this._phase(Math.sin(((now - start) / 1600) * 2 * Math.PI));
+      this.render();
+      this.timer = requestAnimationFrame(step);
+    };
+    this.stop();
+    this.timer = requestAnimationFrame(step);
+  }
+
+  stop() {
+    if (this.timer) cancelAnimationFrame(this.timer);
+    this.timer = null;
+    if (this.moving?.length) {
+      this._phase(1);
+      this.render();
+    }
+  }
+
+  get playing() {
+    return Boolean(this.timer);
+  }
+
+  _phase(factor) {
+    for (const move of this.moving) move(factor);
+  }
+
+  // --- drawing
+  _in(p) {
+    return [p[0] - this.middle[0], p[1] - this.middle[1], p[2] - this.middle[2]];
+  }
+
+  // points: two for each segment; colors: one for each point, or one for all
+  _lines(points, color, width, { opacity = 1, group = this.drawn } = {}) {
+    if (!points.length) return null;
+    const each = Array.isArray(color), geometry = new LineSegmentsGeometry().setPositions(points.flatMap((p) => this._in(p)));
+    if (each) geometry.setColors(color.flat());
+    const material = new LineMaterial({ color: each ? "#ffffff" : color, vertexColors: each, linewidth: width, transparent: opacity < 1, opacity });
+    const lines = new LineSegments2(geometry, material);
+    lines.frustumCulled = false;
+    group.add(lines);
+    return lines;
+  }
+
+  _mesh(points, material, index = null, uv = null, group = this.drawn) {
+    if (!points.length) return null;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap((p) => this._in(p)), 3));
+    if (index) geometry.setIndex(index);
+    if (uv) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    if (!index) geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return mesh;
+  }
+
+  _dots(points, color, size, group = this.drawn) {
+    if (!points.length) return null;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap((p) => this._in(p)), 3));
+    const dots = new THREE.Points(geometry, new THREE.PointsMaterial({ color, size, sizeAttenuation: false,
+      map: this.dot, alphaTest: 0.5 }));
+    dots.frustumCulled = false;
+    dots.renderOrder = 2;
+    group.add(dots);
+    return dots;
+  }
+
+  _fill(color, opacity) {
+    return new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity === 1,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  }
+
+  _corners(shell) {
+    return this.model.shells[shell].nodes.map((n) => this.model.nodes[n]);
+  }
+
+  _color(kind, name) {
+    const { frames, shells, sections, shell_sections: slabs } = this.model, by = this.options.colors;
+    if (by === "white") return kind === "frame" ? "#202020" : "#F4F4F4";
+    if (by === "objects") return kind === "frame" ? COLOR.frames : COLOR.areas;
+    const list = kind === "frame" ? this.style.sections : this.style.shells, object = (kind === "frame" ? frames : shells)[name];
+    return list[(by === "materials" ? object.material : (kind === "frame" ? sections : slabs).indexOf(object.section)) % list.length];
+  }
+
+  // Grid lines: in the 3D view at every level, with labels at the lowest; in a plane with its own two directions
+  _drawGrid() {
+    const { x, y, z } = this.model.grid, out = 0.06 * this.model.size, lines = [], axis = this.axis;
+    if (!x.length || !y.length || !z.length) return;
+    const label = (p, text) => this.labels.push({ p, text, color: COLOR.guideLabels, box: true });
+    const first = (g) => g[0][0], last = (g) => g.at(-1)[0];
+    if (axis === null) {
+      for (const [h] of z) {
+        for (const [v] of x) lines.push([v, first(y), h], [v, last(y), h]);
+        for (const [v] of y) lines.push([first(x), v, h], [last(x), v, h]);
+      }
+      for (const [v, text] of x) label([v, first(y) - out, first(z)], text);
+      for (const [v, text] of y) label([first(x) - out, v, first(z)], text);
+    } else {
+      const value = this.levels[this.level][0], [A, B] = [[y, z], [x, z], [x, y]][axis];
+      const at = (a, b) => [[value, a, b], [a, value, b], [a, b, value]][axis];
+      for (const [a, text] of A) {
+        lines.push(at(a, first(B) - 0.6 * out), at(a, last(B) + 0.6 * out));
+        label(at(a, last(B) + out), text);
+      }
+      for (const [b, text] of B) {
+        lines.push(at(first(A) - 0.6 * out, b), at(last(A) + 0.6 * out, b));
+        label(at(first(A) - out, b), text);
+      }
+    }
+    this._lines(lines, COLOR.guides, 1, { opacity: axis === null ? 0.55 : 0.9 });
+  }
+
+  _drawModel(faded) {
+    const { supports } = this.model, kind = this.result?.kind, { options, seen } = this;
+    const solid = options.extrude && !faded;
+    if (kind !== "deformed" || this.result.shadow) this._drawElements(faded, solid, kind);
+    const joints = options.showNodes && (kind !== "deformed" || this.result.shadow) ? seen.node.map(([, p]) => p) : [];
+    this._dots(joints, faded ? COLOR.fadedNode : COLOR.points, seen.node.length < 150 ? 9 : 7);
+    if (options.supports) this._drawSupports(supports);
+    const middle = (P) => P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]);
+    if (options.nodes) for (const [n, p] of seen.node) this.labels.push({ p, text: n, color: COLOR.nodeLabels, dy: -10 });
+    for (const [kindOf, on, color] of [["frame", options.frames, COLOR.frameLabels], ["shell", options.shells, COLOR.shellLabels], ["link", options.links, COLOR.links]]) {
+      if (on) for (const [n, P] of seen[kindOf]) this.labels.push({ p: middle(P), text: n, color, dy: 0 });
+    }
+  }
+
+  _drawElements(faded, solid, kind) {
+    const { options, seen } = this, by = (items, color) => Map.groupBy(items, color);
+    for (const [color, items] of faded ? [[COLOR.shadow, seen.frame]] : by(seen.frame, ([n]) => this._color("frame", n))) {
+      if (solid) this._mesh(this._solids(items.map(([n]) => n)), new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, flatShading: true }));
+      this._lines(items.flatMap(([, P]) => P), color, solid ? 1 : faded ? 2 : 3);
+    }
+    this._lines(seen.link.flatMap(([, P]) => P), faded ? COLOR.shadow : COLOR.links, faded ? 2 : 3);
+    this._dots(seen.link.map(([, [a, b]]) => add(a, add(b, a, -1), 0.5)), faded ? COLOR.shadow : COLOR.links, 9);
+    if (kind === "contour") return;
+    for (const [color, items] of faded ? [[COLOR.fadedShell, seen.shell]] : by(seen.shell, ([n]) => this._color("shell", n))) {
+      const corners = items.flatMap(([, P]) => P);
+      if (options.fill) this._mesh(corners, this._fill(color, faded ? 0.35 : 0.75), this._quads(items.length));
+      if (options.edges || !options.fill) this._lines(this._edges(corners), faded ? COLOR.shadow : COLOR.areaEdges, 1);
+    }
+  }
+
+  _quads(n) {
+    return Array.from({ length: n }, (_, k) => QUAD.map((i) => 4 * k + i)).flat();
+  }
+
+  _edges(corners) {
+    return corners.flatMap((p, k) => [p, corners[k % 4 === 3 ? k - 3 : k + 1]]);
+  }
+
+  // Triangles of frames with their sections. An end of a section can have inner corners, so it is divided by three.js.
+  _solids(names) {
+    const out = [];
+    for (const n of names) for (const { points, faces } of this.model.frames[n].solids) for (const face of faces) {
+      const P = face.map((i) => points[i]);
+      if (P.length === 4) {
+        out.push(...QUAD.map((i) => P[i]));
+        continue;
+      }
+      const [a, b, c] = [P[0], P[1], P[Math.floor(P.length / 2)]].map((p) => new THREE.Vector3(...p));
+      const u = b.clone().sub(a).normalize(), v = c.clone().sub(a);
+      v.addScaledVector(u, -v.dot(u)).normalize();
+      const flat = P.map((p) => { const d = new THREE.Vector3(...p).sub(a); return new THREE.Vector2(d.dot(u), d.dot(v)); });
+      for (const t of THREE.ShapeUtils.triangulateShape(flat, [])) out.push(...t.map((i) => P[i]));
+    }
+    return out;
+  }
+
+  _drawSupports(supports) {
+    const s = 0.022 * this.model.size;
+    const shapes = {
+      fixed: () => [new THREE.BoxGeometry(2.2 * s, 2.2 * s, 0.6 * s), -0.5 * s], roller: () => [new THREE.SphereGeometry(0.6 * s, 16, 12), -0.6 * s],
+      pinned: () => [new THREE.ConeGeometry(0.9 * s, 1.5 * s, 16).rotateX(Math.PI / 2), -0.75 * s],
+      spring: () => [new THREE.SphereGeometry(0.45 * s, 16, 12), -0.45 * s],
+    };
+    for (const [kind, shape] of Object.entries(shapes)) {
+      const names = this.seen.node.map(([n]) => n).filter((n) => supports[n] === kind);
+      if (!names.length) continue;
+      const [geometry, down] = shape();
+      const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color: kind === "spring" ? COLOR.springs : COLOR.restraints }), names.length);
+      names.forEach((n, k) => {
+        const [x, y, z] = this._in(this.model.nodes[n]);
+        mesh.setMatrixAt(k, new THREE.Matrix4().makeTranslation(x, y, z + down));
+      });
+      mesh.frustumCulled = false;
+      this.drawn.add(mesh);
+    }
+  }
+
+  // Smallest and largest value, and the place of a value between them from 0 to 1. limits: those of the result window, or null
+  _range(values, limits) {
+    let low = Infinity, high = -Infinity;
+    for (const v of limits ?? values) {
+      low = Math.min(low, v);
+      high = Math.max(high, v);
+    }
+    this.result.range = values.length ? [low, high] : null;
+    return (v) => (high > low ? Math.min(1, Math.max(0, (v - low) / (high - low))) : 0.5);
+  }
+
+  // The colours of the values, for the drawing and for the bar
+  _palette(map) {
+    const list = colors(map, this.result.continuous ? SMOOTH : BANDS);
+    this.result.colors = list;
+    const texture = new THREE.DataTexture(new Uint8Array(list.flatMap((c) => [...c, 255])), list.length, 1);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return { material: new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+      at: (place) => list[Math.min(list.length - 1, Math.floor(place * list.length))] };
+  }
+
+  _drawDeformed() {
+    const { data, contours, limits } = this.result, { nodes, shells } = this.model;
+    const frames = this.seen.frame.map(([n]) => data.frames[n]), shellNodes = this.seen.shell.flatMap(([n]) => shells[n].nodes);
+    // the automatic scale is for what this window shows: data.scale belongs to the largest displacement of the model
+    const moves = [...frames.flatMap((f) => f.moved), ...[...shellNodes, ...this.seen.node.map(([n]) => n)].map((n) => data.nodes[n])];
+    const scale = this.result.scale = this.result.userScale ?? data.scale * this._share(data.largest, moves.map((u) => Math.hypot(...u)));
+    const place = this._range([...frames.flatMap((f) => f.values), ...shellNodes.map((n) => data.values[n])], limits);
+    const palette = this._palette(this.style.turbo);
+    if (!contours) this.result.range = null;
+    const color = (v) => {
+      const c = new THREE.Color().setRGB(...palette.at(place(v)).map((x) => x / 255), THREE.SRGBColorSpace);
+      return [c.r, c.g, c.b];
+    };
+    const pairs = (rows) => rows.slice(1).flatMap((r, k) => [rows[k], r]);
+    const line = (factor) => frames.flatMap((f) => pairs(f.base.map((p, k) => add(p, f.moved[k], factor))));
+    const corner = (factor) => shellNodes.map((n) => add(nodes[n], data.nodes[n], factor));
+    const follow = (geometry, points) => this.moving.push((t) => geometry.setPositions(points(t * scale).flatMap((p) => this._in(p))));
+    const lines = this._lines(line(scale), contours ? frames.flatMap((f) => pairs(f.values.map(color))) : COLOR.frames, 4);
+    if (lines) follow(lines.geometry, line);
+    const moved = (dots, points) => dots && this.moving.push((t) => {
+      dots.geometry.attributes.position.array.set(points(t * scale).flatMap((p) => this._in(p)));
+      dots.geometry.attributes.position.needsUpdate = true;
+    });
+    const joints = (factor) => this.seen.node.map(([n, p]) => add(p, data.nodes[n], factor));
+    if (this.options.showNodes) moved(this._dots(joints(scale), COLOR.points, 7), joints);
+    const mesh = this._mesh(corner(scale), contours ? palette.material : this._fill(COLOR.areas, 0.75), this._quads(this.seen.shell.length),
+      shellNodes.flatMap((n) => [place(data.values[n]), 0.5]));
+    if (!mesh) return;
+    moved(mesh, corner);
+    follow(this._lines(this._edges(corner(scale)), "#555555", 1).geometry, (factor) => this._edges(corner(factor)));
+  }
+
+  // How much larger the results are drawn because the largest one is not in this window
+  _share(largest, values) {
+    const here = values.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
+    return here > 0 ? largest / here : 1;
+  }
+
+  // style: "fill" or "outline"; step: "both" curves of an envelope, "max" or "min"
+  _drawDiagram() {
+    const { data, values: show, step, style } = this.result, fills = { positive: [], negative: [] }, outline = [], small = 1e-6 * data.largest;
+    const seen = this.seen.frame.flatMap(([n]) => data.frames[n].values.flat());
+    const scale = this.result.scale = this.result.userScale === null ? this._share(data.largest, seen) : this.result.userScale / data.scale;
+    for (const [name] of this.seen.frame) {
+      const f = data.frames[name], shown = new Set(), direction = f.directions[this.view];
+      const label = (curve, k) => {
+        const v = used[curve][k], text = v.toFixed(6);
+        if (Math.abs(v) <= small || shown.has(text)) return;
+        shown.add(text);
+        this.labels.push({ p: curves[curve][k], text: short(v), color: COLOR.text, dy: 0, weight: Math.abs(v) });
+      };
+      const used = f.values.length < 2 || step === "both" ? f.values : [f.values[step === "max" ? 0 : 1]];
+      const curves = used.map((values) => f.base.map((p, k) => add(p, direction, scale * values[k])));
+      curves.forEach((curve, c) => {
+        const values = used[c];
+        this.diagrams.push({ name, x: f.x, base: f.base, curve });
+        for (let k = 0; k + 1 < curve.length; k++) {
+          const quad = [f.base[k], f.base[k + 1], curve[k + 1], curve[k]];
+          if (style !== "outline") fills[values[k] + values[k + 1] >= 0 ? "positive" : "negative"].push(...quad);
+          outline.push(curve[k], curve[k + 1]);
+        }
+        outline.push(f.base[0], curve[0], f.base.at(-1), curve.at(-1));
+      });
+      if (!show) continue;
+      const all = used.flatMap((values, c) => values.map((v, k) => [v, c, k])).sort((a, b) => a[0] - b[0]);
+      for (const [, c, k] of [all.at(-1), all[0]]) label(c, k);
+      for (const k of [0, f.x.length - 1]) used.forEach((_, c) => label(c, k));
+    }
+    for (const [kind, points] of Object.entries(fills)) this._mesh(points, this._fill(COLOR[kind], 0.55), this._quads(points.length / 4));
+    this._lines(outline, COLOR.outline, 1.5);
+  }
+
+  _drawContour() {
+    const { data, limits } = this.result, names = this.seen.shell.map(([n]) => n);
+    const values = names.flatMap((s) => data.shells[s]), place = this._range(values, limits), corners = names.flatMap((s) => this._corners(s));
+    this._mesh(corners, this._palette(RDYLBU).material, this._quads(names.length), values.flatMap((v) => [place(v), 0.5]));
+    if (this.options.edges) this._lines(this._edges(corners), "#666666", 0.7);
+  }
+
+  _drawSelection() {
+    clear(this.chosen);
+    if (!this.model) return;
+    const of = (kind) => this.seen[kind].filter(([n]) => this.selection.has(key(kind, n))).map(([, p]) => p), group = this.chosen;
+    this._lines([...of("frame"), ...of("link")].flat(), COLOR.selection, 6, { group });
+    const shells = of("shell").flat();
+    this._mesh(shells, this._fill(COLOR.selection, 0.55), this._quads(shells.length / 4), null, group);
+    this._lines(this._edges(shells), "#B07A00", 1.5, { group });
+    this._dots(of("node"), COLOR.selection, 15, group);
+  }
+
+  // --- camera: what it looks at, from where, and half the height that it sees there
+  get camera() {
+    return this.cameras[this.axis === null];
+  }
+
+  look(view) {
+    this.eye = { to: new THREE.Vector3(), from: new THREE.Vector3(...DIRECTION[view]).normalize(), up: view === "XY" ? [0, 1, 0] : [0, 0, 1], half: 1 };
+    this.fit();
+  }
+
+  // The whole model in the window, in the direction it is seen now: the sphere around it, as VTK does
+  fit() {
+    if (!this.model) return;
+    const { low, high } = this.model, out = this.options.grid ? 0.06 * this.model.size : 0;
+    // the labels of the grid stand before the lines of the lowest values, in a plane at its ends
+    const edge = this.axis === null ? [[out, out, 0], [0, 0, 0]] : [[0, 1, 2].map((k) => (k === this.axis ? 0 : out)), [0, 1, 2].map((k) => (k === this.axis ? 0 : out))];
+    const a = low.map((v, k) => v - edge[0][k]), b = high.map((v, k) => v + edge[1][k]);
+    if (this.axis !== null) a[this.axis] = b[this.axis] = this.levels[this.level][0];
+    this._see(a, b, this.axis === null ? 0.95 : 1);
+    this.render();
+  }
+
+  _see(a, b, zoom) {
+    const radius = Math.max(Math.hypot(...a.map((v, k) => b[k] - v)) / 2, 1e-6 * this.model.size), narrow = Math.min(1, this.aspect ?? 1);
+    this.eye.to.set(...this._in(a.map((v, k) => (v + b[k]) / 2)));
+    if (this.axis !== null) this.eye.half = radius / narrow / zoom;
+    else {
+      const t = Math.tan((ANGLE / 2) * (Math.PI / 180)), angle = Math.atan(t * narrow);
+      this.eye.half = (radius / Math.sin(angle)) * t / zoom;
+    }
+  }
+
+  // Bring points to the middle, large enough to see; the 3D view if they are not in this plane
+  lookAt(points) {
+    if (!points.length) return;
+    if (!this._shown(points)) this.setView("3D");
+    this.rememberZoom();
+    const end = (f) => [0, 1, 2].map((k) => points.reduce((v, p) => f(v, p[k]), points[0][k])), [low, high] = [end(Math.min), end(Math.max)];
+    const half = Math.max(1.5 * Math.hypot(...low.map((v, k) => high[k] - v)), 0.15 * this.model.size) / 2, c = low.map((v, k) => (v + high[k]) / 2);
+    this._see(c.map((v) => v - half), c.map((v) => v + half), 1);
+    this.render();
+  }
+
+  rememberZoom() {
+    this.zooms.push({ ...this.eye, to: this.eye.to.clone(), from: this.eye.from.clone() });
+    this.zooms.splice(0, this.zooms.length - 30);
+  }
+
+  previousZoom() {
+    const eye = this.zooms.pop();
+    if (!eye) return false;
+    this.eye = eye;
+    this.render();
+    return true;
+  }
+
+  // factor > 1 makes the model larger; the point of the window at x, y stays where it is
+  zoom(factor, x = this.width / 2, y = this.height / 2) {
+    const before = this._offset(x, y);
+    this.eye.half /= factor;
+    this.eye.to.add(before.multiplyScalar(1 - 1 / factor));
+    this.render();
+  }
+
+  zoomTo(x1, y1, x2, y2) {
+    this.rememberZoom();
+    this.eye.to.add(this._offset((x1 + x2) / 2, (y1 + y2) / 2));
+    this.eye.half /= Math.min(this.width / Math.max(Math.abs(x2 - x1), 1), this.height / Math.max(Math.abs(y2 - y1), 1));
+    this.render();
+  }
+
+  // From the middle of the window to a point of it, in the plane through the middle of what is seen
+  _offset(x, y) {
+    const { right, up } = this._frame(), pixel = (2 * this.eye.half) / this.height;
+    return right.multiplyScalar((x - this.width / 2) * pixel).add(up.multiplyScalar((this.height / 2 - y) * pixel));
+  }
+
+  _frame() {
+    const { from } = this.eye, right = new THREE.Vector3(...this.eye.up).cross(from).normalize();
+    return { right, up: from.clone().cross(right) };
+  }
+
+  pan(dx, dy) {
+    this.eye.to.sub(this._offset(this.width / 2 + dx, this.height / 2 + dy));
+    this.render();
+  }
+
+  // As if the mouse held the model; the Z axis stays upright
+  turn(dx, dy) {
+    if (this.axis !== null) return;
+    const { from } = this.eye, degree = Math.PI / 180, around = Math.atan2(from.y, from.x) - dx * TURN * degree;
+    const high = Math.max(-89 * degree, Math.min(89 * degree, Math.asin(Math.max(-1, Math.min(1, from.z))) + dy * TURN * degree));
+    from.set(Math.cos(high) * Math.cos(around), Math.cos(high) * Math.sin(around), Math.sin(high));
+    this.render();
+  }
+
+  _aim() {
+    const { camera, eye } = this, size = this.model?.size ?? 1, flat = this.axis !== null;
+    const far = flat ? 4 * size : eye.half / Math.tan((ANGLE / 2) * (Math.PI / 180));
+    camera.up.set(...eye.up);
+    camera.position.copy(eye.to).addScaledVector(eye.from, far);
+    camera.lookAt(eye.to);
+    camera.near = flat ? 0.01 * size : Math.max(far - 2 * size - eye.to.length(), 1e-3 * far);
+    camera.far = flat ? 8 * size : far + 2 * size + eye.to.length();
+    if (flat) Object.assign(camera, { left: -eye.half * this.aspect, right: eye.half * this.aspect, top: eye.half, bottom: -eye.half });
+    else camera.aspect = this.aspect;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    this.sun.position.copy(camera.position);
+    this.sun.target.position.copy(eye.to);
+  }
+
+  _resize() {
+    const { clientWidth: w, clientHeight: h } = this.element, ratio = this.renderer.getPixelRatio();
+    if (!w || !h) return;
+    const first = !this.width;
+    Object.assign(this, { width: w, height: h, aspect: w / h });
+    this.renderer.setSize(w, h);
+    Object.assign(this.overlay, { width: w * ratio, height: h * ratio });
+    Object.assign(this.overlay.style, { width: `${w}px`, height: `${h}px` });
+    if (first) this.fit();
+    this.render();
+  }
+
+  // Pixels from the top left corner of the view, and the depth
+  screen(p) {
+    const v = new THREE.Vector3(...this._in(p)).project(this.camera);
+    return [((v.x + 1) / 2) * this.width, ((1 - v.y) / 2) * this.height, v.z];
+  }
+
+  render() {
+    if (!this.width) return;
+    this._aim();
+    this.renderer.render(this.scene, this.camera);
+    const ink = this.overlay.getContext("2d"), ratio = this.renderer.getPixelRatio();
+    ink.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ink.clearRect(0, 0, this.width, this.height);
+    if (!this.model) return;
+    ink.font = '12px "Segoe UI", system-ui, sans-serif';
+    ink.textAlign = "center";
+    ink.textBaseline = "middle";
+    ink.lineWidth = 3;
+    ink.strokeStyle = "rgba(255,255,255,0.85)";
+    // A label that would cover another one is left out, the largest values come first. Zoom in to see the others.
+    const taken = new Set();
+    if (!this.playing) for (const { p, text, color, dy } of this.labels.filter((l) => !l.box).sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))) {
+      const [x, y] = this.screen(p);
+      if (x < 0 || y < 0 || x > this.width || y > this.height) continue;
+      const half = ink.measureText(text).width / 2 + 2, cells = [];
+      for (let i = Math.floor((x - half) / 8); i <= (x + half) / 8; i++) for (const j of [0, 1]) cells.push(`${i},${Math.floor((y + dy - 6) / 12) + j}`);
+      if (cells.some((c) => taken.has(c))) continue;
+      cells.forEach((c) => taken.add(c));
+      ink.strokeText(text, x, y + dy);
+      ink.fillStyle = color;
+      ink.fillText(text, x, y + dy);
+    }
+    for (const { p, text, color } of this.labels.filter((l) => l.box)) {
+      const [x, y] = this.screen(p), half = ink.measureText(text).width / 2 + 4;
+      ink.fillStyle = "rgba(255,255,255,0.9)";
+      ink.beginPath();
+      ink.roundRect(x - half, y - 9, 2 * half, 17, 3);
+      ink.fill();
+      ink.fillStyle = color;
+      ink.fillText(text, x, y);
+    }
+    this._axes(ink);
+    if (!this.band) return;
+    const [x1, y1, x2, y2] = this.band;
+    ink.lineWidth = 1;
+    ink.strokeStyle = "#2F5D8A";
+    ink.fillStyle = "rgba(47,93,138,0.12)";
+    ink.setLineDash(x2 < x1 ? [5, 4] : []);
+    ink.fillRect(x1, y1, x2 - x1, y2 - y1);
+    ink.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    ink.setLineDash([]);
+  }
+
+  // The view as a picture: background, drawing, labels and title
+  picture(title) {
+    const canvas = document.createElement("canvas"), { width, height } = this.overlay, ink = canvas.getContext("2d"), ratio = this.renderer.getPixelRatio();
+    Object.assign(canvas, { width, height });
+    const ground = ink.createLinearGradient(0, height, 0, 0);
+    ground.addColorStop(0, "#FFFFFF");
+    ground.addColorStop(1, "#E3EAF2");
+    ink.fillStyle = ground;
+    ink.fillRect(0, 0, width, height);
+    this.render();
+    ink.drawImage(this.renderer.domElement, 0, 0);
+    ink.drawImage(this.overlay, 0, 0);
+    ink.fillStyle = "#203040";
+    ink.font = `${15 * ratio}px "Segoe UI", system-ui, sans-serif`;
+    ink.fillText(title, 10 * ratio, 22 * ratio);
+    return canvas;
+  }
+
+  _axes(ink) {
+    const inverse = new THREE.Matrix3().setFromMatrix4(this.camera.matrixWorldInverse), x0 = 62, y0 = this.height - 72;
+    ink.lineWidth = 2;
+    ink.font = 'italic bold 12px "Segoe UI", system-ui, sans-serif';
+    const arrows = [["X", [1, 0, 0], "#FF7F50"], ["Y", [0, 1, 0], "#3CB371"], ["Z", [0, 0, 1], "#0000FF"]]
+      .map(([name, d, color]) => [name, new THREE.Vector3(...d).applyMatrix3(inverse), color]).sort((a, b) => a[1].z - b[1].z);
+    for (const [name, v, color] of arrows) {
+      const long = Math.hypot(v.x, v.y), [x, y] = [x0 + 34 * v.x, y0 - 34 * v.y];
+      ink.strokeStyle = ink.fillStyle = color;
+      ink.beginPath();
+      if (long < 0.05) ink.arc(x0, y0, 3.5, 0, 2 * Math.PI);
+      else {
+        const [u, w] = [v.x / long, -v.y / long];
+        ink.moveTo(x0, y0);
+        ink.lineTo(x, y);
+        ink.stroke();
+        ink.beginPath();
+        ink.moveTo(x + 3 * u, y + 3 * w);
+        ink.lineTo(x - 6 * u - 3 * w, y - 6 * w + 3 * u);
+        ink.lineTo(x - 6 * u + 3 * w, y - 6 * w - 3 * u);
+      }
+      ink.fill();
+      ink.fillStyle = "#000000";
+      if (long < 0.05) ink.fillText(name, x0 + 7, y0 - 8);
+      else ink.fillText(name, x + 9 * (v.x / long) + 2, y - 9 * (v.y / long));
+    }
+  }
+
+  // --- mouse: left selects (a drag: a box), right turns and shows information, middle moves, wheel zooms. Fingers: one turns or taps, two move and zoom
+  _mouse() {
+    const canvas = this.renderer.domElement, fingers = new Map();
+    let down = null, wheel = 0;
+    const at = (e) => { const box = canvas.getBoundingClientRect(); return [e.clientX - box.left, e.clientY - box.top]; };
+    const turns = () => (this.axis === null ? "turn" : "pan");
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    canvas.addEventListener("pointerdown", (e) => {
+      this.events.activated(this);
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      const touch = e.pointerType === "touch", [x, y] = at(e);
+      if (touch) fingers.set(e.pointerId, [x, y]);
+      if (fingers.size > 1) {
+        down = null;
+        this.band = null;
+        return;
+      }
+      const left = { select: "box", zoom: "box", rotate: "turn" }[this.mode];
+      if (left === "turn" && e.button === 0 && this.axis !== null) this.setView("3D");
+      down = { x, y, button: e.button, touch, moved: false, does: this.mode === "zoom" && e.button === 0 ? "box"
+        : touch || e.button === 2 ? turns() : e.button === 1 ? (e.shiftKey ? turns() : "pan") : left };
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      const [x, y] = at(e);
+      if (fingers.size > 1 && fingers.has(e.pointerId)) {
+        const [[, other]] = [...fingers].filter(([id]) => id !== e.pointerId), last = fingers.get(e.pointerId);
+        const far = (p) => Math.max(Math.hypot(p[0] - other[0], p[1] - other[1]), 20), middle = (p) => [(p[0] + other[0]) / 2, (p[1] + other[1]) / 2];
+        fingers.set(e.pointerId, [x, y]);
+        const [a, b] = [middle(last), middle([x, y])];
+        this.pan(b[0] - a[0], b[1] - a[1]);
+        this.zoom(far([x, y]) / far(last), ...b);
+        return;
+      }
+      if (!down) {
+        if (e.pointerType !== "touch" && this.model) this.events.hover(this, [x, y]);
+        return;
+      }
+      if (!down.moved && Math.hypot(x - down.x, y - down.y) <= (down.touch ? 8 : 4)) return;
+      if (!down.moved) Object.assign(down, { moved: true, last: [down.x, down.y] });
+      const [dx, dy] = [x - down.last[0], y - down.last[1]];
+      down.last = [x, y];
+      if (down.does === "box") {
+        this.band = [down.x, down.y, x, y];
+        this.render();
+      } else this[down.does](dx, dy);
+    });
+    const end = (e, cancelled) => {
+      const press = down, [x, y] = at(e);
+      fingers.delete(e.pointerId);
+      down = null;
+      this.band = null;
+      if (!press || cancelled || !this.model) return this.render();
+      if (press.moved) {
+        if (press.does !== "box") return undefined;
+        if (this.mode === "zoom") {
+          this.zoomTo(press.x, press.y, x, y);
+          return this.events.modeEnded();
+        }
+        this.render();
+        return this.events.boxed(this.objectsIn(press.x, press.y, x, y));
+      }
+      const object = this.objectAt(x, y, press.touch ? 16 : 8);
+      if (press.button === 2 || press.touch) this.events.info(this, object);
+      if (press.button === 0 && this.mode === "select") this.events.clicked(object);
+      return undefined;
+    };
+    canvas.addEventListener("pointerup", (e) => end(e, false));
+    canvas.addEventListener("pointercancel", (e) => end(e, true));
+    canvas.addEventListener("pointerleave", () => this.events.hover(this, null));
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (!this.model) return;
+      if (e.timeStamp - wheel > 800) this.rememberZoom();
+      wheel = e.timeStamp;
+      this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaMode ? 30 * e.deltaY : e.deltaY)) / 600), ...at(e));
+    }, { passive: false });
+  }
+
+  // [kind, name] of the objects in a box. Drawn to the left: also those that only cross it
+  objectsIn(x1, y1, x2, y2) {
+    const cross = x2 < x1, [xa, xb] = [Math.min(x1, x2), Math.max(x1, x2)], [ya, yb] = [Math.min(y1, y2), Math.max(y1, y2)], out = [];
+    const inside = (p) => { const [x, y] = this.screen(p); return x >= xa && x <= xb && y >= ya && y <= yb; };
+    for (const kind of this.options.showNodes ? ["node", "frame", "shell", "link"] : ["frame", "shell", "link"]) for (const [name, place] of this.seen[kind]) {
+      const P = kind === "node" ? [place] : place;
+      const sides = P.length < 2 ? [] : P.slice(P.length > 2 ? 0 : 1).map((p, k) => (P.length > 2 ? [p, P[(k + 1) % P.length]] : [P[0], p]));
+      const hit = !cross || P.length < 2 ? P.every(inside) : sides.some(([a, b]) => Array.from({ length: 9 }, (_, k) => add(a, add(b, a, -1), k / 8)).some(inside))
+        || (P.length > 2 && insidePolygon([(xa + xb) / 2, (ya + yb) / 2], P.map((p) => this.screen(p))));
+      if (hit) out.push([kind, name]);
+    }
+    return out;
+  }
+
+  // Name, distance from end i, of the diagram at a point of the window
+  diagramAt(at) {
+    for (const { name, x: stations, base, curve } of this.diagrams) {
+      const B = base.map((p) => this.screen(p)), C = curve.map((p) => this.screen(p));
+      for (let k = 0; k + 1 < B.length; k++) {
+        if (!insidePolygon(at, [B[k], B[k + 1], C[k + 1], C[k]])) continue;
+        const [a, b] = [near(at, B[k], C[k])[0], near(at, B[k + 1], C[k + 1])[0]];
+        return { kind: "frame", name, x: stations[k] + (a / Math.max(a + b, 1e-12)) * (stations[k + 1] - stations[k]) };
+      }
+    }
+    return null;
+  }
+
+  // {kind, name}, for a frame with the distance x from end i; null if nothing is there
+  objectAt(x, y, radius) {
+    const at = [x, y], { nodes, shells } = this.model, diagram = this.result?.kind === "diagram";
+    const S = new Map(), screen = (n) => S.get(n) ?? S.set(n, this.screen(nodes[n])).get(n);
+    let best = null, limit = radius;
+    if (this.options.showNodes) for (const [name] of this.seen.node) {
+      const p = screen(name), d = Math.hypot(p[0] - x, p[1] - y);
+      if (d < limit) [best, limit] = [{ kind: "node", name }, d];
+    }
+    if (best && !diagram) return best;
+    limit = radius;
+    let line = null;
+    for (const kind of ["frame", "link"]) for (const [name, [a, b]] of this.seen[kind]) {
+      const names = kind === "frame" ? this.model.frames[name].nodes : this.model.links[name], [d, t] = near(at, ...names.map(screen));
+      if (d < limit) [line, limit] = [{ kind, name, x: t * Math.hypot(...a.map((v, k) => b[k] - v)) }, d];
+    }
+    if (line ?? best) return line ?? best;
+    const on = this.diagramAt(at);
+    if (on) return on;
+    let depth = Infinity;
+    for (const [name] of this.seen.shell) {
+      const P = shells[name].nodes.map(screen), z = P.reduce((v, p) => v + p[2] / 4, 0), far = (p) => Math.hypot(p[0] - x, p[1] - y);
+      if (z < depth && insidePolygon(at, P)) [best, depth] = [{ kind: "shell", name, node: P.reduce((m, p, k) => (far(p) < far(P[m]) ? k : m), 0) }, z];
+    }
+    return best;
+  }
+}
+
+function clear(group) {
+  for (const child of [...group.children]) {
+    child.geometry.dispose();
+    if (child.material.map && !child.isPoints) child.material.map.dispose();
+    child.material.dispose();
+    group.remove(child);
+  }
+}
+
+// A ball with light from the front
+function dotTexture() {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 64 }), ink = canvas.getContext("2d");
+  const light = ink.createRadialGradient(32, 32, 0, 32, 32, 31);
+  light.addColorStop(0, "#ffffff");
+  light.addColorStop(1, "#707070");
+  ink.fillStyle = light;
+  ink.arc(32, 32, 31, 0, 2 * Math.PI);
+  ink.fill();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+// The nearest place on a segment of the screen: [distance, share of the length]
+function near([x, y], a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / Math.max(dx * dx + dy * dy, 1e-12)));
+  return [Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y), t];
+}
+
+function insidePolygon([x, y], polygon) {
+  let odd = false;
+  polygon.forEach(([x1, y1], k) => {
+    const [x2, y2] = polygon[(k + 1) % polygon.length];
+    if (y1 > y !== y2 > y && x1 + ((y - y1) * (x2 - x1)) / (y2 - y1) > x) odd = !odd;
+  });
+  return odd;
+}
