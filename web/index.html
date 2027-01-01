@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RafiStruct Web</title>
+<link rel="icon" href="logo.png">
+<style>
+body { font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: #1d2733; margin: 0 auto; max-width: 1100px; padding: 16px; }
+h1 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
+h1 img { width: 32px; }
+h1 small { font-weight: normal; color: #5a6775; }
+.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+#status { min-height: 1.5em; }
+.bad, .error { color: #b3261e; }
+.warning { color: #7a4f00; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #cfd6de; padding: 3px 10px; text-align: left; white-space: nowrap; }
+th { background: #eef2f6; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+footer { color: #5a6775; font-size: 13px; margin-top: 32px; }
+</style>
+</head>
+<body>
+<h1><img src="logo.png" alt=""> RafiStruct Web <small id="version"></small></h1>
+<div class="tools">
+  <label>Sample <select id="sample" disabled><option value="">Choose…</option><!-- samples --></select></label>
+  <label>Model file <input id="file" type="file" accept=".scm,.json" disabled></label>
+  <button id="run" disabled>Run Analysis</button>
+</div>
+<p id="status" role="status">Starting…</p>
+<p id="model"></p>
+<ul id="messages"></ul>
+<div class="scroll"><table id="reactions"></table></div>
+<footer>The analysis runs in your browser. Your model is not sent anywhere. Provided "as is", without warranty: a qualified engineer must check
+every model and result independently.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

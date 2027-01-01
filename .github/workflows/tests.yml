@@ -1,0 +1,88 @@
+# Whole test suite on every pull request (ROADMAP 10.2). OpenSees is not needed: its results are
+# stored in verification/reference/opensees/.
+name: tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        # 3.11 is the oldest version that PyNiteFEA 3.3 supports
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pytest
+
+  interface:
+    # starts the real interface on Windows, opens a model, runs it and checks equilibrium (ROADMAP 10.3)
+    name: interface (windows-latest, Python 3.13)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[gui,test]"
+      # The runner has no graphics driver (only OpenGL 1.1), so the 3D views cannot start. Use the software
+      # OpenGL (Mesa) that PySide6 ships: next to python.exe it is loaded instead of the Windows one.
+      - name: Software OpenGL
+        shell: python
+        run: |
+          import pathlib, shutil, sys, PySide6
+          target = pathlib.Path(sys.base_prefix, "opengl32.dll")
+          shutil.copy(pathlib.Path(PySide6.__file__).parent / "opengl32sw.dll", target)
+          print(target, target.stat().st_size)
+      # the extension of Claude Desktop with the real program channel, a named pipe on Windows (ROADMAP 14.4)
+      - run: python packaging/claude_desktop/build.py
+      - run: python -m pytest tests/test_assistant_channel.py -v
+      - run: python -m pytest tests/test_gui_smoke.py -v
+        env:
+          QT_OPENGL: desktop
+          # this Mesa offers 3.0 by default, VTK needs 3.2
+          MESA_GL_VERSION_OVERRIDE: 3.3COMPAT
+          MESA_GLSL_VERSION_OVERRIDE: "330"
+
+  web:
+    # builds the web version and runs it in Chrome: the page, and every model of verification/ against OpenSees (ROADMAP 17.1)
+    name: web (ubuntu-latest, Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python -m pip install -e .
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: web
+      - run: python web/build.py
+      - run: node web/check.mjs

@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rafistruct"
+dynamic = ["version"]
+description = "RafiStruct: free structural analysis software for frames, trusses, slabs and walls"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Kysuchoicode" }]
+keywords = ["structural analysis", "finite element", "civil engineering", "frame", "shell", "Eurocode", "AISC", "ACI", "TCVN"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "PyNiteFEA>=3.3,<3.4"]
+
+[project.optional-dependencies]
+test = ["pytest", "openpyxl>=3.1", "python-docx>=1.1", "mutmut==3.10.0"]
+# only to run OpenSees again (verification/opensees_benchmark.py --run); the tests read its stored results
+verify = ["openseespy>=3.7"]
+gui = ["PySide6>=6.6", "pyvista>=0.43", "pyvistaqt>=0.11", "openpyxl>=3.1", "python-docx>=1.1"]
+
+[project.urls]
+Homepage = "https://github.com/Kysuchoicode/rafistruct"
+Issues = "https://github.com/Kysuchoicode/rafistruct/issues"
+
+[project.scripts]
+rafistruct-gui = "rafistruct.gui:main"
+
+# the version is written once, in src/rafistruct/__init__.py
+[tool.setuptools.dynamic]
+version = { attr = "rafistruct.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rafistruct = ["sections/data/*.csv", "sections/user_folder/*", "gui/logo/*", "gui/guide/*.md"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+# Mutation testing (ROADMAP 2.5.4). Run with `mutmut run` on Linux, macOS or WSL
+# (mutmut 3 does not run on plain Windows). Report: verification/mutation/README.md.
+[tool.mutmut]
+source_paths = ["src/"]
+only_mutate = [
+    "src/rafistruct/element.py",
+    "src/rafistruct/analysis.py",
+    "src/rafistruct/shell.py",
+    "src/rafistruct/design/*",
+]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["verification/", "examples/", "tools/"]
+# The comparisons with OpenSees are left out of the full run (see verification/mutation/README.md).
+pytest_add_cli_args = ["-k", "not test_matches_opensees", "-p", "no:cacheprovider"]
