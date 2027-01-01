@@ -147,7 +147,7 @@ footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90
 <p>Gratuit et à code source ouvert, sous licence MIT, sans compte ni clé de licence. Vos modèles restent sur votre ordinateur ; la connexion avec Claude Desktop est désactivée tant que vous ne l’activez pas, et ce que Claude lit alors est envoyé à Anthropic. Il faut Windows 10 64 bits (version 1809) ou plus récent et un pilote graphique avec OpenGL 3.2.</p>
 <div class="ways">
 <div><h3>Programme d’installation Windows</h3><p>Ne demande ni Python ni droits d’administrateur. Il n’est pas signé avec un certificat payant : Windows peut donc afficher un avertissement au premier lancement. Avant d’ouvrir le fichier, comparez son empreinte SHA-256 avec celle publiée à côté du fichier sur GitHub.</p><p id="get-installer"></p></div>
-<div><h3>Installation avec Python</h3><p>Pour Python 3.11 ou plus récent. Vous pouvez aussi lancer le calcul depuis vos propres scripts.</p><p id="get-pip"></p></div>
+<div><h3>Installation avec Python</h3><p>Pour Python 3.11 ou plus récent. Vous pouvez aussi lancer le calcul depuis vos propres scripts. Après la commande ci-dessous, lancez-le avec rafistruct-gui.</p><p id="get-pip"></p></div>
 <div><h3>Lire le code source</h3><p>Chaque formule de vérification cite son article, et les résultats d’OpenSees sont conservés avec les tests.</p><p id="get-source"></p></div>
 </div></div></section>
 
@@ -170,7 +170,7 @@ footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90
 <script src="model.js"></script>
 <script>{
 // Addresses for the launch. An empty one shows its "not yet" text.
-const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:"",source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
+const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:'pip install "rafistruct[gui]"',source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
 // web: "app/"  installer: "https://github.com/Kysuchoicode/rafistruct/releases"  pip: 'pip install "rafistruct[gui]"' (a command, not an address)
 const DEC=",",num=(x,k)=>x.toFixed(k).replace(".",DEC),CHECKS={"buckling + torsion":"flambement + torsion","bending + torsion":"flexion + torsion"};
 const NAMES={web:"Ouvrir la version web",installer:"Télécharger le programme d’installation",source:"Ouvrir sur GitHub",issues:"Signaler une erreur ou proposer une amélioration"};

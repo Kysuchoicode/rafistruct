@@ -147,7 +147,7 @@ footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90
 <p>Phần mềm miễn phí, mã nguồn mở theo giấy phép MIT, không cần tài khoản hay mã kích hoạt. Mô hình của bạn chỉ lưu trên máy của bạn. Kết nối với Claude Desktop mặc định là tắt; khi bạn bật, những dữ liệu Claude đọc sẽ được gửi đến Anthropic. Yêu cầu Windows 10 bản 64-bit (phiên bản 1809) trở lên và card đồ họa hỗ trợ OpenGL 3.2.</p>
 <div class="ways">
 <div><h3>Bộ cài cho Windows</h3><p>Không cần cài Python, không cần quyền quản trị. Bộ cài chưa có chữ ký số trả phí, nên Windows có thể hiện cảnh báo khi mở lần đầu. Trước khi mở, hãy đối chiếu mã SHA-256 của file với mã công bố bên cạnh file trên GitHub.</p><p id="get-installer"></p></div>
-<div><h3>Cài qua Python</h3><p>Cần Python 3.11 trở lên. Bạn cũng có thể gọi phần phân tích từ script của riêng mình.</p><p id="get-pip"></p></div>
+<div><h3>Cài qua Python</h3><p>Cần Python 3.11 trở lên. Bạn cũng có thể gọi phần phân tích từ script của riêng mình. Chạy lệnh dưới đây, rồi mở phần mềm bằng lệnh rafistruct-gui.</p><p id="get-pip"></p></div>
 <div><h3>Xem mã nguồn</h3><p>Mỗi công thức thiết kế đều ghi rõ điều khoản. Kết quả của OpenSees được lưu kèm các bài kiểm thử.</p><p id="get-source"></p></div>
 </div></div></section>
 
@@ -170,7 +170,7 @@ footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90
 <script src="model.js"></script>
 <script>{
 // Addresses for the launch. An empty one shows its "not yet" text.
-const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:"",source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
+const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:'pip install "rafistruct[gui]"',source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
 // web: "app/"  installer: "https://github.com/Kysuchoicode/rafistruct/releases"  pip: 'pip install "rafistruct[gui]"' (a command, not an address)
 const DEC=",",num=(x,k)=>x.toFixed(k).replace(".",DEC),CHECKS={"buckling + torsion":"ổn định + xoắn","bending + torsion":"uốn + xoắn"};
 const NAMES={web:"Mở bản web",installer:"Tải bộ cài",source:"Mở trên GitHub",issues:"Báo lỗi hoặc góp ý"};

@@ -147,7 +147,7 @@ footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90
 <p>Free and open source, under the MIT licence, without account or licence key. Your models stay on your computer; the connection with Claude Desktop is off until you switch it on, and what Claude then reads is sent to Anthropic. You need 64-bit Windows 10 (version 1809) or newer and a graphics driver with OpenGL 3.2.</p>
 <div class="ways">
 <div><h3>Windows installer</h3><p>Needs neither Python nor administrator rights. It is not signed with a paid certificate, so Windows may show a warning at the first start. Before you open the file, compare its SHA-256 checksum with the one published next to it on GitHub.</p><p id="get-installer"></p></div>
-<div><h3>Install with Python</h3><p>For Python 3.11 or newer. You can also run the analysis from your own scripts.</p><p id="get-pip"></p></div>
+<div><h3>Install with Python</h3><p>For Python 3.11 or newer. You can also run the analysis from your own scripts. After the command below, start it with rafistruct-gui.</p><p id="get-pip"></p></div>
 <div><h3>Read the source code</h3><p>Every design formula names its clause, and the results of OpenSees are stored with the tests.</p><p id="get-source"></p></div>
 </div></div></section>
 
@@ -170,7 +170,7 @@ footer{background:var(--navy);color:#d3e2ea;font-size:14px}footer p{max-width:90
 <script src="model.js"></script>
 <script>{
 // Addresses for the launch. An empty one shows its "not yet" text.
-const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:"",source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
+const LINKS={web:"app/",installer:"https://github.com/Kysuchoicode/rafistruct/releases",pip:'pip install "rafistruct[gui]"',source:"https://github.com/Kysuchoicode/rafistruct",issues:"https://github.com/Kysuchoicode/rafistruct/issues"};
 // web: "app/"  installer: "https://github.com/Kysuchoicode/rafistruct/releases"  pip: 'pip install "rafistruct[gui]"' (a command, not an address)
 const DEC=".",num=(x,k)=>x.toFixed(k).replace(".",DEC),CHECKS={"buckling + torsion":"buckling + torsion","bending + torsion":"bending + torsion"};
 const NAMES={web:"Open the web version",installer:"Download the installer",source:"Open on GitHub",issues:"Report an error or suggest an improvement"};
