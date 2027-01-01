@@ -80,7 +80,7 @@ const frames = [...document.querySelectorAll("#views .view")];
 const events = {
   activated: activate, clicked: toggle, info, hover,
   boxed: (objects) => select([...selection, ...objects]),
-  drawn: (view) => titles(view),
+  drawn: (view) => { titles(view); follow(view); },
   modeEnded: () => setMode("select"),
   draw, say: (text) => status(text), crossings: (names) => ask("crossing_points", JSON.stringify(names)),
 };
@@ -135,9 +135,10 @@ function titleOf(view) {
   const { kind, data } = view.result ?? {};
   if (kind) {
     const c = view.display.case, k = model.modes.indexOf(c), unit = data.unit ? `, ${data.unit}` : "";
-    text += `   |   ${{ deformed: "Deformed shape", diagram: "Frame forces", contour: "Shell forces" }[kind]}: ${c}`;
+    text += `   |   ${{ deformed: "Deformed shape", diagram: "Frame forces", contour: "Shell forces", loads: "Loads", reactions: "Reactions" }[kind]}: ${c}`;
     if (k >= 0) text += `, T = ${Number(model.periods[k].toPrecision(4))} s`;
-    text += kind === "deformed" ? `  (scale x${Number(view.result.scale.toPrecision(3))})` : `  (${data.title}${unit})`;
+    if (kind === "loads" || kind === "reactions") text += data.title && `  (${data.title})`;
+    else text += kind === "deformed" ? `  (scale x${Number(view.result.scale.toPrecision(3))})` : `  (${data.title}${unit})`;
   }
   return view.hidden.size ? `${text}   |   Part of the model` : text;
 }
@@ -145,14 +146,15 @@ function titleOf(view) {
 function titles(view) {
   const place = frames[views.indexOf(view)];
   if (!place) return;
-  const [title, legend] = [place.querySelector(".title"), place.querySelector(".legend")], { data, range, colors } = view.result ?? {};
+  const [title, legend, notes] = [".title", ".legend", ".notes"].map((c) => place.querySelector(c)), { data, range, colors } = view.result ?? {};
   title.textContent = model ? titleOf(view) : "";
+  notes.textContent = [data?.self_weight, ...(data?.notes ?? [])].filter(Boolean).join("\n");
   if (data?.note) title.append(el("small", {}, data.note));
   legend.hidden = !range;
   if (!range) return;
   const n = colors.length, bar = el("div", { className: "bar" });
   bar.style.background = `linear-gradient(to top, ${colors.map((c, k) => `rgb(${c}) ${(100 * k) / n}% ${(100 * (k + 1)) / n}%`).join(", ")})`;
-  legend.replaceChildren(el("b", {}, data.title), bar,
+  legend.replaceChildren(el("b", {}, view.result.kind === "loads" ? data.unit : data.title), bar,
     el("div", { className: "ticks" }, [1, 0.75, 0.5, 0.25, 0].map((t) => el("span", {}, short(range[0] + t * (range[1] - range[0]))))));
 }
 
@@ -162,7 +164,7 @@ const count = (n, text) => `${n} ${text}${n === 1 ? "" : "s"}`;
 function take(answer) {
   model = { ...model, ...answer };
   showName();
-  for (const [key, names] of [["frame", model.geometry?.sections], ["shell", model.geometry?.shell_sections]]) if (names && !names.includes(tool[key])) tool[key] = names[0] ?? "";
+  for (const [key, names] of [["frame", model.geometry?.sections], ["shell", model.geometry?.shell_sections], ["link", model.geometry?.link_properties]]) if (names && !names.includes(tool[key])) tool[key] = names[0] ?? "";
   if (DRAW_MODES.includes(mode)) showTool();
   $("state").textContent = `${count(model.nodes, "node")}, ${count(model.frames, "frame")}, ${count(model.shells, "shell")}  |  ${results() ? "Analysed" : "Not analysed"}`
     + `${model.locked ? ", locked" : ""}`;
@@ -250,11 +252,14 @@ const save = () => task("Saving…", async () => {
 });
 const picture = () => active.picture(titleOf(active)).toBlob((blob) => download(blob, `${model.name}.png`));
 
-// --- changes of the model, one after the other. The results belong to the model of before, so a locked model asks first
+// --- changes of the model, one after the other. The results belong to the model of before, so a locked model asks first.
+// The loads are not results: a view that shows them goes on, if their case is still there
+const LOADS = { kind: "loads", type: "all", direction: null, face: null, contours: false, values: true, corners: false, joint_loads: true };
 function withoutResults() {
   closeResults();
-  for (const v of views) v.display = null;
+  for (const v of views) if (v.display?.kind !== "loads" || !model.load_cases.includes(v.display.case)) v.display = null;
 }
+const again = async () => { for (const v of views) await show(v, v.display).catch((error) => { v.display = null; status(error.message, true); }); };
 
 async function permit() {
   if (!model.locked) return true;
@@ -264,14 +269,16 @@ async function permit() {
   }
   take(await ask("unlock"));
   withoutResults();
-  for (const v of views) v.setResult(null);
+  await again();
   refresh();
   return true;
 }
 
 function changed(answer) {
-  withoutResults();
   take(answer);
+  withoutResults();
+  // after an assignment of loads the view shows them all
+  if (answer.shown && active) active.display = { ...LOADS, case: answer.shown };
   const exists = (o) => pointsOf(o).length;
   before = before.map((b) => b.filter(exists)).filter((b) => b.length);
   selection = answer.selection;
@@ -284,6 +291,8 @@ function changed(answer) {
   info(null);
   status(answer.said ? `${answer.said}.` : "");
   refresh();
+  if (answer.warning) say(NAME, answer.warning);
+  return again();
 }
 
 let line = Promise.resolve();
@@ -295,7 +304,7 @@ function change(what, values = null) {
     await task("Changing the model…", async () => {
       const chosen = JSON.stringify(selection), answer = await (values ? ask("change", what, JSON.stringify(values), chosen) : ask(what, chosen));
       if (answer.error) throw new Error(`${answer.error}. The model was not changed.`);
-      changed(answer);
+      await changed(answer);
     });
   }).catch((error) => status(error.message, true));
   return line;
@@ -310,7 +319,7 @@ const formOf = (name, args) => () => form(name, args).catch((error) => say(NAME,
 const newModel = async () => await discard() && form("new", {}, null, (answer) => opened("The new model", answer));
 
 const define = (kind) => () => definitionList({ ask, kind, open: form,
-  remove: async (name) => {
+  remove: async (kind, name) => {
     if (!(await permit())) return "";
     const answer = await ask("delete_definition", kind, name, JSON.stringify(selection));
     if (!answer.error) changed(answer);
@@ -318,7 +327,7 @@ const define = (kind) => () => definitionList({ ask, kind, open: form,
   } });
 
 // --- drawing. tool: what the next click draws with
-const tool = { frame: "", shell: "", n1: "1", n2: "1", size: "0", x: "0", y: "0", z: "0", by: "number", number: "2", spacing: "0", along: "short", brace: "x", pinned: true };
+const tool = { frame: "", shell: "", link: "", n1: "1", n2: "1", size: "0", x: "0", y: "0", z: "0", by: "number", number: "2", spacing: "0", along: "short", brace: "x", pinned: true };
 const TOOLS = {                             // title, fields, what to do
   node: ["Draw Node", ["x", "y", "z"], "Click a point. Nodes that no element uses are deleted when the analysis runs."],
   frame: ["Draw Frame", ["frame"], "Click nodes or grid intersections in turn. Right click, Esc or Finish ends the line."],
@@ -329,6 +338,8 @@ const TOOLS = {                             // title, fields, what to do
   rect_shell: ["Draw Rectangular Shell", ["shell", "n1", "n2", "size"], "Click two opposite corners."],
   poly_shell: ["Draw Polygon Shell", ["shell", "size"], "Click the corners in order. The first corner, right click or Finish closes it."],
   quick_shell: ["Quick Draw Shell", ["shell", "n1", "n2"], "Click a grid cell in a plan or elevation, or drag a box around several."],
+  link1: ["Draw 1-Joint Link", ["link"], "Click the joint that the link connects to the ground."],
+  link2: ["Draw 2-Joint Link", ["link"], "Click the two ends."],
   reshape: ["Reshape", [], "Drag a node to its new place."],
 };
 
@@ -341,7 +352,7 @@ function showTool() {
     const text = (label) => row(label, el("input", { name: key, value: tool[key], inputMode: "decimal", oninput: (e) => { tool[key] = e.target.value; } }));
     const pick = (label, options) => row(label, Object.assign(choice(key, options, tool[key]), { onchange: (e) => { tool[key] = e.target.value; if (key === "by") showTool(); } }));
     return {
-      frame: () => pick("Frame section", same(g.sections)), shell: () => pick("Shell section", same(g.shell_sections)),
+      frame: () => pick("Frame section", same(g.sections)), shell: () => pick("Shell section", same(g.shell_sections)), link: () => pick("Link property", same(g.link_properties)),
       n1: () => text("Divisions along edge 1"), n2: () => text("Divisions along edge 2"), size: () => text(`Largest element (${model.length}), 0 = off`),
       x: () => text(`Offset X (${model.length})`), y: () => text(`Offset Y (${model.length})`), z: () => text(`Offset Z (${model.length})`),
       by: () => pick("Beams per cell by", [["number", "Number of beams"], ["spacing", "Largest spacing"]]),
@@ -383,6 +394,7 @@ function draw(what, data) {
     quick_beam: () => ["beams", { cells: data, ...frame(), pinned: tool.pinned, along: tool.along, number: number ? value("number", "Number", true) : 0,
       spacing: number ? 0 : value("spacing", "Largest spacing") }],
     quick_brace: () => ["braces", { cells: data, ...frame(), pinned: tool.pinned, kind: tool.brace }],
+    link1: () => ["link", { points: data, prop: tool.link }], link2: () => ["link", { points: data, prop: tool.link }],
     reshape: () => ["reshape", { node: data[0], to: data[1] }],
   };
   try {
@@ -409,7 +421,8 @@ const run = () => task("Analysing...", async () => {
   for (const v of views) v.setHidden(hiddenIn(v).filter((o) => pointsOf(o).length));
   if (model.messages.length) $("messages").hidden = false;
   if (r.error !== null) {
-    for (const v of views) v.display = null;
+    withoutResults();
+    await again();
     status(`Analysis failed: ${r.error}`, true);
     return say(NAME, `Analysis failed: ${r.error}`);
   }
@@ -429,7 +442,7 @@ function lock() {
     return task("Locking…", async () => take(await ask("lock")));
   }
   showWindow(NAME, el("p", {}, "The model is locked because it has been analysed. Unlock it? The analysis results are deleted."),
-    [["Yes", () => { task("Unlocking…", async () => { take(await ask("unlock")); for (const v of views) { v.display = null; v.setResult(null); } }); }, true], ["No", null]], { modal: true });
+    [["Yes", () => { task("Unlocking…", async () => { take(await ask("unlock")); withoutResults(); await again(); }); }, true], ["No", null]], { modal: true });
   return undefined;
 }
 
@@ -462,11 +475,29 @@ async function show(view, display) {
   }
   if (!display) return view.setResult(null);
   const { kind, component, step } = display;
+  if (kind === "loads" || kind === "reactions") {
+    const names = view.names(), { kind: _, case: c, ...options } = display;
+    const data = await ask(kind, c, ...(kind === "loads" ? [JSON.stringify(options)] : []), names);
+    return view.display === display ? view.setResult(kind, { ...data, names }, { limits: data.range, continuous: false }) : undefined;
+  }
   const own = { ...display, limits: display.range === "user" ? [display.low, display.high] : null, userScale: display.scaling === "user" ? display.scale : null };
   const data = await ask({ deformed: "deformed", diagram: "diagram", contour: "contour" }[kind], display.case, component, ...(kind === "contour" ? [step, display.averaging] : []));
   delete own.kind;
   return view.setResult(kind, data, own);
 }
+
+// Loads and reactions are drawn for the objects in the view: another plane, or hidden objects, ask for them again
+function follow(view) {
+  if (!["loads", "reactions"].includes(view.result?.kind) || view.names() === view.result.data.names) return;
+  show(view, view.display).catch((error) => status(error.message, true));
+}
+
+// The windows of forms_assign.py that only change what a view shows
+const display = (name) => () => {
+  const view = active, now = view.display ?? {};
+  openForm({ ask, name, args: now.kind === "loads" ? now : { case: now.case ?? null }, selection: () => selection,
+    done: (answer) => task("Drawing…", () => show(view, answer.display)) }).catch((error) => say(NAME, `${error.message}.`));
+};
 
 // A result window. content(form values): its groups; the lists of the cases and components follow the values
 function resultWindow(title, defaults, content) {
@@ -552,9 +583,13 @@ function displayOptions() {
   const o = active.options, d = DESKTOP;
   const column = (title, ...checks) => el("div", { className: "column" }, el("b", {}, title), ...checks);
   const content = [el("div", { className: "columns" },
-    column("Joints", check("nodes", "Labels", o.nodes), check("supports", "Restraints", o.supports), check("", "Springs", true, d), check("", "Joint Constraints", true, d), check("invisible", "Invisible", !o.showNodes)),
-    column("Frames", check("frames", "Labels", o.frames), ...["Sections", "Local Axes", "Releases", "End Offsets", "Modifiers", "T/C Limits", "Line Springs"].map((t) => check("", t, false, d)), check("showFrames", "Show", o.showFrames)),
-    column("Areas", check("shells", "Labels", o.shells), ...["Sections", "Local Axes", "Modifiers", "Area Springs"].map((t) => check("", t, false, d)), check("showShells", "Show", o.showShells)),
+    column("Joints", check("nodes", "Labels", o.nodes), check("supports", "Restraints", o.supports), check("springs", "Springs", o.springs),
+      check("floors", "Joint Constraints", o.floors), check("invisible", "Invisible", !o.showNodes)),
+    column("Frames", check("frames", "Labels", o.frames), check("", "Sections", false, d), check("frame_axes", "Local Axes", o.frame_axes),
+      check("releases", "Releases", o.releases), check("offsets", "End Offsets", o.offsets), check("frame_modifiers", "Modifiers", o.frame_modifiers),
+      check("frame_limits", "T/C Limits", o.frame_limits), check("frame_springs", "Line Springs", o.frame_springs), check("showFrames", "Show", o.showFrames)),
+    column("Areas", check("shells", "Labels", o.shells), check("", "Sections", false, d), check("shell_axes", "Local Axes", o.shell_axes),
+      check("shell_modifiers", "Modifiers", o.shell_modifiers), check("shell_springs", "Area Springs", o.shell_springs), check("showShells", "Show", o.showShells)),
     column("Links", check("links", "Labels", o.links), check("", "Properties", false, d), check("showLinks", "Show", o.showLinks))),
   row("View by Colors of", choice("colors", [["objects", "Objects"], ["sections", "Sections"], ["materials", "Materials"], ["white", "White Background, Black Objects"]], o.colors)),
   row("View Type", choice("type", [["standard", "Standard"], ["extrude", "Extrude"]], o.extrude ? "extrude" : "standard")),
@@ -563,11 +598,21 @@ function displayOptions() {
     const { all, type, invisible, ...options } = read(windowOf("Display Options").querySelector("form"));
     for (const v of all ? views : [active]) v.setOptions({ ...options, extrude: type === "extrude", showNodes: !invisible });
     refresh();
+    axes();
   };
   showWindow("Display Options", content, [["OK", apply, true], ["Cancel", null], ["Apply", () => { apply(); return false; }]]);
 }
 
-const option = (key) => () => { active.setOptions({ [key]: !active.options[key] }); refresh(); };
+const option = (key) => () => { active.setOptions({ [key]: !active.options[key] }); refresh(); axes(); };
+
+// The local axes are asked for when a view first shows them
+function axes() {
+  if (!model || model.geometry.axes || !views.some((v) => v.options.frame_axes || v.options.shell_axes)) return;
+  task("Drawing…", async () => {
+    model.geometry.axes = await ask("local_axes");
+    for (const v of views) v.redraw();
+  });
+}
 
 // --- selection
 function select(objects, keep = true) {
@@ -663,11 +708,12 @@ $("pick").onsubmit = (e) => {
 function openEntry({ action, name, text }) {
   if (action.startsWith("select_")) return task("Selecting…", async () => select(await ask("entry_objects", action, name)));
   if (action === "grid") return formOf("grid")();
-  if (["materials", "sections", "shell_sections"].includes(action)) {
-    return name ? formOf({ materials: "material", sections: "section", shell_sections: "shell_section" }[action], { old: name })() : define(action)();
-  }
-  const table = { load_cases: "Load cases", combinations: "Load combinations" }[action];
-  if (table && model.tables.includes(table)) return showTables(table);
+  const one = { materials: "material", sections: "section", shell_sections: "shell_section", link_properties: "link_property", joint_patterns: "joint_pattern",
+    combinations: "combination", spectra: "spectrum", spectrum_cases: "spectrum_case" }[action];
+  if (one) return name ? formOf(one, { old: name })() : define(action)();
+  if (action === "groups") return define("groups")();
+  if (action === "property_sets") return sets();
+  if (["load_cases", "mass_source", "rename_model"].includes(action)) return formOf(action)();
   return action && status(`${text}: changed in the desktop program`);
 }
 
@@ -771,13 +817,28 @@ function showTables(wanted = null) {
 
 // --- what every command does here: [function, what it needs (see missing), checked()]. All others are in the desktop program
 const look = (name) => () => { active.setView(name); refresh(); };
+const sets = define("property_sets:frame_modifiers");
+const forms = (needs, names) => Object.fromEntries(Object.entries(names).map(([key, name]) => [key, [formOf(name), needs]]));
+const options = (names) => Object.fromEntries(Object.entries(names).map(([name, key]) => [`option:${name}`, [option(key), "view", () => active?.options[key]]]));
 const tools = (...names) => Object.fromEntries(names.map(([key, name]) => [key, [drawing(name), "view", () => mode === name]]));
 const COMMANDS = {
   a_undo: [() => change("undo"), "undo"], a_redo: [() => change("redo"), "redo"], a_delete: [() => change("delete", {}), "selection"],
   a_grid: [formOf("grid"), "model"], a_mat: [define("materials"), "model"], a_sec: [define("sections"), "model"], a_ssec: [define("shell_sections"), "model"],
-  a_restraint: [formOf("restraint"), "nodes"],
+  a_lprop: [define("link_properties"), "model"], a_psets: [sets, "model"], a_constraints: [define("constraints"), "model"], a_patterns: [define("joint_patterns"), "model"],
+  a_groups: [define("groups"), "model"], a_combos: [define("combinations"), "model"], a_spectra: [define("spectra"), "model"], a_quakes: [define("spectrum_cases"), "model"],
+  ...forms("model", { a_cases: "load_cases", a_mass: "mass_source", a_floor: "joint_constraints" }), ...forms("selection", { a_group_assign: "to_group" }),
+  ...forms("nodes", { a_restraint: "restraint", a_spring: "springs", a_nmass: "mass", a_npattern: "pattern_values", a_link1: "one_joint_links", a_link2: "two_joint_link",
+    a_nload: "node_load", a_settle: "settlement" }),
+  ...forms("frames", { a_fsec: "frame_section", a_release: "releases", a_angle: "angle", a_mods: "modifiers", a_tclim: "limits", a_offsets: "end_offsets", a_wall: "wall",
+    a_lspring: "line_springs", a_fdesign: "design_data", a_dload: "line_load", a_pload: "point_load", a_slab: "slab_load", a_ftemp: "temperature" }),
+  ...forms("shells", { a_ssec_assign: "assign_shell_section", a_sangle: "shell_angle", a_smods: "shell_modifiers", a_aspring: "area_springs", a_sload: "shell_load",
+    a_spress: "shell_pressure", a_stemp: "shell_temperature" }),
+  ...options({ joint_springs: "springs", joint_diaphragms: "floors", frame_releases: "releases", frame_end_offsets: "offsets", frame_modifiers: "frame_modifiers",
+    frame_limits: "frame_limits", frame_springs: "frame_springs", frame_local_axes: "frame_axes", shell_modifiers: "shell_modifiers", shell_springs: "shell_springs",
+    shell_local_axes: "shell_axes" }),
+  a_loads: [display("show_loads"), "view"], a_react: [display("show_reactions"), "shape"],
   ...tools(["a_dnode", "node"], ["a_dframe", "frame"], ["a_qframe", "quick_frame"], ["a_qbeam", "quick_beam"], ["a_qbrace", "quick_brace"], ["a_dshell", "shell"],
-    ["a_rshell", "rect_shell"], ["a_pshell", "poly_shell"], ["a_qshell", "quick_shell"], ["a_reshape", "reshape"]), ...snapTo,
+    ["a_rshell", "rect_shell"], ["a_pshell", "poly_shell"], ["a_qshell", "quick_shell"], ["a_dlink1", "link1"], ["a_dlink2", "link2"], ["a_reshape", "reshape"]), ...snapTo,
   a_new: [newModel, "ready"], a_open: [openFile, "ready"], a_save: [save, "model"], a_saveas: [save, "model"], a_picture: [picture, "view"],
   a_3d: [look("3D"), "view"], a_xy: [look("XY"), "view"], a_xz: [look("XZ"), "view"], a_yz: [look("YZ"), "view"],
   a_up: [() => active.moveLevel(1), "plane"], a_down: [() => active.moveLevel(-1), "plane"],
@@ -812,7 +873,8 @@ function missing(key) {
   if (!model) return NO_MODEL;
   if (needs === "model") return "";
   if (needs === "undo" || needs === "redo") return model[needs] ? "" : `There is nothing to ${needs}`;
-  if (needs === "nodes") return selection.some(([k]) => k === "node") ? "" : "Select nodes first";
+  const kind = { nodes: "node", frames: "frame", shells: "shell" }[needs];
+  if (kind) return selection.some(([k]) => k === kind) ? "" : `Select ${needs} first`;
   if (["results", "shape", "diagrams", "contours"].includes(needs) && !results()) return NO_RESULTS;
   if (needs !== "results" && !active) return "This browser has no WebGL";
   if (needs === "plane" && active.view === "3D") return "For plans and elevations";

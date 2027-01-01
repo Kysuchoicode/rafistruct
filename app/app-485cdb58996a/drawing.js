@@ -1,6 +1,6 @@
 // Drawing with the mouse in one view (ROADMAP 19.1): which point a click takes, what a click would make, and the grid lines and cells of
 // the quick commands. As in the desktop program (gui/viewer.py, gui/snapping.py). It changes nothing itself: it tells the page what was drawn.
-export const SNAP_MODES = ["node", "frame", "shell", "rect_shell", "poly_shell"];          // a click takes a point
+export const SNAP_MODES = ["node", "frame", "shell", "rect_shell", "poly_shell", "link1", "link2"];     // a click takes a point
 export const CELL_MODES = { quick_shell: [["XY", "XZ", "YZ"], "Quick shell drawing works in plan or elevation"],
   quick_beam: [["XY"], "Secondary beams are drawn in a plan view"], quick_brace: [["XZ", "YZ"], "Braces are drawn in an elevation view"] };
 export const BOX_MODES = ["quick_frame", ...Object.keys(CELL_MODES)];                       // a click or a box takes grid lines or cells
@@ -176,13 +176,16 @@ export class Pen {
     if (!taken) return events.say("Click a node, a grid intersection or a point of Draw > Snap to");
     const [p] = taken, { points } = this;
     this.at = null;
-    if (mode === "node") return events.draw("node", p);
+    if (mode === "node" || mode === "link1") return events.draw(mode, mode === "node" ? p : [p]);
     if (mode === "poly_shell" && points.length > 2 && Math.hypot(...sub(points[0], p)) <= 1e-5 * this.view.model.size) return this.finish();
     points.push(p);
     if (mode === "frame" && points.length > 1) {
       const [a, b] = points;
       this.points = [b];
       events.draw("frame", [a, b]);
+    } else if (mode === "link2" && points.length > 1) {
+      this.points = [];
+      events.draw("link2", points);
     } else if (mode === "shell" && points.length === 4) {
       this.points = [];
       events.draw("shell", points);
@@ -226,7 +229,7 @@ export class Pen {
 
   _neighbours(name) {
     const { nodes, frames, shells, links } = this.view.model, out = [];
-    for (const [a, b] of [...Object.values(frames).map((f) => f.nodes), ...Object.values(links)]) if (a === name || b === name) out.push(nodes[a === name ? b : a]);
+    for (const [a, b] of [...Object.values(frames).map((f) => f.nodes), ...Object.values(links).filter((l) => l.length > 1)]) if (a === name || b === name) out.push(nodes[a === name ? b : a]);
     for (const { nodes: q } of Object.values(shells)) {
       const k = q.indexOf(name);
       if (k >= 0) out.push(nodes[q[(k + 3) % 4]], nodes[q[(k + 1) % 4]]);

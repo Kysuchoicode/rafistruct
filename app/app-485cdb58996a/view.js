@@ -9,7 +9,8 @@ import { BOX_MODES, DRAW_MODES, Pen } from "./drawing.js";
 // Colors of the desktop program (gui/colors.py)
 const COLOR = {
   points: "#33414F", frames: "#2F5D8A", links: "#7D3C98", restraints: "#2E9E4F", springs: "#8E44AD", shadow: "#B0B8C0", areas: "#9EC5E8",
-  areaEdges: "#7A8896", guides: "#9AA8B8", guideLabels: "#2F5D8A", positive: "#3A7BC8", negative: "#D9534F", outline: "#203040", text: "#102030", nodeLabels: "#33414F", frameLabels: "#1F4E79", shellLabels: "#14635A", fadedShell: "#E4E8EC", fadedNode: "#9AA4AE", selection: "#FFB000",
+  areaEdges: "#7A8896", guides: "#9AA8B8", guideLabels: "#2F5D8A", positive: "#3A7BC8", negative: "#D9534F", outline: "#203040", text: "#102030", nodeLabels: "#33414F", frameLabels: "#1F4E79", shellLabels: "#14635A", assigned: "#8E1F5B", releases: "#17A2B8", releaseLabels: "#0B7285", offsets: "#1B1F24", floors: "#C0398B", constraints: "#0E8A7D",
+  loads: "#D35400", loadLabels: "#8B3A00", moments: "#8E44AD", reactions: "#C0392B", reactionLabels: "#8B1A10", fadedShell: "#E4E8EC", fadedNode: "#9AA4AE", selection: "#FFB000",
 };
 // The color map RdYlBu of ColorBrewer, from blue (smallest) to red (largest): shell forces
 const RDYLBU = ["#313695", "#4575b4", "#74add1", "#abd9e9", "#e0f3f8", "#ffffbf", "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026"]
@@ -43,7 +44,8 @@ export class View {
   constructor(element, style, events, snaps) {
     Object.assign(this, { element, style, events });
     this.options = { nodes: false, frames: false, shells: false, links: false, grid: true, supports: true, showNodes: true, showFrames: true, showShells: true,
-      showLinks: true, extrude: false, fill: true, edges: true, colors: "sections" };
+      showLinks: true, springs: true, floors: true, releases: true, offsets: true, frame_axes: false, shell_axes: false, frame_modifiers: false, frame_limits: false,
+      frame_springs: false, shell_modifiers: false, shell_springs: false, extrude: false, fill: true, edges: true, colors: "sections" };
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearAlpha(0);
@@ -157,8 +159,16 @@ export class View {
       .filter(([n, P]) => !this.hidden.has(key(kind, n)) && this._shown(P)) : []);
     this.seen = {
       node: take("node", nodes, (p) => [p]).map(([n, [p]]) => [n, p]), frame: take("frame", frames, (f) => at(f.nodes), options.showFrames),
-      shell: take("shell", shells, (s) => at(s.nodes), options.showShells), link: take("link", links, at, options.showLinks),
+      shell: take("shell", shells, (s) => at(s.nodes), options.showShells),
+      // a link to the ground is drawn below its node
+      link: take("link", links, at, options.showLinks).map(([n, P]) => [n, P.length > 1 ? P : [add(P[0], [0, 0, -0.05 * this.model.size]), P[0]]]),
     };
+  }
+
+  // The names of the objects that are seen, for the loads and reactions
+  names() {
+    const of = (kind) => this.seen[kind].map(([n]) => n);
+    return JSON.stringify({ node: of("node"), frame: of("frame"), shell: of("shell") });
   }
 
   redraw() {
@@ -174,6 +184,8 @@ export class View {
       if (kind === "deformed") this._drawDeformed();
       if (kind === "diagram") this._drawDiagram();
       if (kind === "contour") this._drawContour();
+      if (kind === "loads" || kind === "reactions") this._drawLoads(kind);
+      if (kind !== "deformed" && kind !== "diagram") this._drawAssigned();
       this._drawSelection();
       this.pen.changed();
     }
@@ -303,7 +315,7 @@ export class View {
     if (kind !== "deformed" || this.result.shadow) this._drawElements(faded, solid, kind);
     const joints = options.showNodes && (kind !== "deformed" || this.result.shadow) ? seen.node.map(([, p]) => p) : [];
     this._dots(joints, faded ? COLOR.fadedNode : COLOR.points, seen.node.length < 150 ? 9 : 7);
-    if (options.supports) this._drawSupports(supports);
+    this._drawSupports(supports);
     const middle = (P) => P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]);
     if (options.nodes) for (const [n, p] of seen.node) this.labels.push({ p, text: n, color: COLOR.nodeLabels, dy: -10 });
     for (const [kindOf, on, color] of [["frame", options.frames, COLOR.frameLabels], ["shell", options.shells, COLOR.shellLabels], ["link", options.links, COLOR.links]]) {
@@ -360,8 +372,9 @@ export class View {
       pinned: () => [new THREE.ConeGeometry(0.9 * s, 1.5 * s, 16).rotateX(Math.PI / 2), -0.75 * s],
       spring: () => [new THREE.SphereGeometry(0.45 * s, 16, 12), -0.45 * s],
     };
+    const springs = new Set(this.options.springs ? this.model.springs : []);
     for (const [kind, shape] of Object.entries(shapes)) {
-      const names = this.seen.node.map(([n]) => n).filter((n) => supports[n] === kind);
+      const names = this.seen.node.map(([n]) => n).filter((n) => (kind === "spring" ? springs.has(n) : this.options.supports && supports[n] === kind));
       if (!names.length) continue;
       const [geometry, down] = shape();
       const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color: kind === "spring" ? COLOR.springs : COLOR.restraints }), names.length);
@@ -371,6 +384,76 @@ export class View {
       });
       mesh.frustumCulled = false;
       this.drawn.add(mesh);
+    }
+  }
+
+  // Arrows from points, each with its direction and length. tip, radius, shaft: parts of the length
+  _arrows(starts, arrows, color, tip = 0.3, radius = 0.1, shaft = 0.03) {
+    if (!starts.length) return;
+    const material = new THREE.MeshLambertMaterial({ color }), up = new THREE.Vector3(0, 1, 0);
+    const parts = [new THREE.CylinderGeometry(shaft, shaft, 1 - tip, 8).translate(0, (1 - tip) / 2, 0), new THREE.ConeGeometry(radius, tip, 12).translate(0, 1 - tip / 2, 0)];
+    for (const geometry of parts) {
+      const mesh = new THREE.InstancedMesh(geometry, material, starts.length);
+      starts.forEach((p, k) => {
+        const v = new THREE.Vector3(...arrows[k]), long = v.length(), turn = new THREE.Quaternion().setFromUnitVectors(up, v.divideScalar(long));
+        mesh.setMatrixAt(k, new THREE.Matrix4().compose(new THREE.Vector3(...this._in(p)), turn, new THREE.Vector3(long, long, long)));
+      });
+      mesh.frustumCulled = false;
+      this.drawn.add(mesh);
+    }
+  }
+
+  // Instances of one shape at points
+  _symbols(points, geometry, color) {
+    if (!points.length) return;
+    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }), points.length);
+    points.forEach((p, k) => mesh.setMatrixAt(k, new THREE.Matrix4().makeTranslation(...this._in(p))));
+    mesh.frustumCulled = false;
+    this.drawn.add(mesh);
+  }
+
+  // The loads of a case, or the reactions: numbers, arrows and texts of engine.py
+  _drawLoads(kind) {
+    const { data } = this.result, loads = kind === "loads", s = 0.022 * this.model.size;
+    if (loads && data.names === this.names()) this._drawLoadContours(data.contours);
+    this._arrows(data.starts, data.arrows, loads ? COLOR.loads : COLOR.reactions, 0.3, 0.1, loads ? 0.03 : 0.035);
+    if (loads) {
+      this._lines(data.lines.flatMap((P) => P.slice(1).flatMap((p, k) => [P[k], p])), COLOR.loads, 1.5);
+      this._symbols(data.moments, new THREE.RingGeometry(0.9 * s, 1.3 * s, 24).rotateX(Math.PI / 2), COLOR.moments);
+    }
+    const color = loads ? (this.result.range ? "#101010" : COLOR.loadLabels) : COLOR.reactionLabels;
+    for (const [p, text] of data.labels) this.labels.push({ p, text, color, dy: 0 });
+  }
+
+  _drawLoadContours(contours) {
+    const names = Object.keys(contours);
+    if (!names.length) return;
+    const place = this._range(names.flatMap((n) => contours[n]), this.result.limits), corners = names.flatMap((n) => this._corners(n));
+    this._mesh(corners, this._palette(RDYLBU).material, this._quads(names.length), names.flatMap((n) => contours[n]).flatMap((v) => [place(v), 0.5]));
+    if (this.options.edges) this._lines(this._edges(corners), "#666666", 0.7);
+  }
+
+  // What Display > Assigned to the Model shows
+  _drawAssigned() {
+    const { options, seen, model } = this, { assigned, axes } = model, s = 0.022 * model.size;
+    const frames = new Set(seen.frame.map(([n]) => n)), nodes = new Map(seen.node), of = (table) => Object.keys(table).filter((n) => frames.has(n)).flatMap((n) => table[n]);
+    if (options.offsets) this._lines(of(assigned.offsets), COLOR.offsets, 7);
+    if (options.releases) {
+      const marks = of(assigned.releases);
+      this._symbols(marks.map(([p]) => p), new THREE.SphereGeometry(0.35 * s, 12, 8), COLOR.releases);
+      if (marks.length <= 30) for (const [p, text] of marks) this.labels.push({ p: add(p, [0, 0, 0.8 * s]), text, color: COLOR.releaseLabels, dy: 0 });
+    }
+    if (options.floors) {
+      const star = (names) => { const P = names.map((n) => nodes.get(n)), c = P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]); return P.flatMap((p) => [c, p]); };
+      const whole = (names) => names.length && names.every((n) => nodes.has(n));
+      this._lines(assigned.floors.filter((f) => whole(f.nodes)).flatMap((f) => star(f.ends)), COLOR.floors, 1);
+      this._lines(assigned.constraints.filter(whole).flatMap(star), COLOR.constraints, 2);
+    }
+    const shown = axes ? [...(options.frame_axes ? seen.frame.map(([n]) => axes.frame[n]) : []), ...(options.shell_axes ? seen.shell.map(([n]) => axes.shell[n]) : [])] : [];
+    ["#D62728", "#2CA02C", "#1F5FD0"].forEach((color, k) => this._arrows(shown.map(([c]) => c), shown.map(([, R, long]) => R[k].map((v) => v * long)), color, 0.25, 0.08, 0.03));
+    for (const kind of ["frame", "shell"]) for (const [n, P] of seen[kind]) {
+      const own = assigned.texts[kind][n], text = own && Object.keys(own).filter((o) => options[o]).map((o) => own[o]).join(", ");
+      if (text) this.labels.push({ p: add(P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]), [0, 0, -0.8 * s]), text, color: COLOR.assigned, dy: 0 });
     }
   }
 
@@ -655,13 +738,15 @@ export class View {
     if (!this.playing) for (const { p, text, color, dy } of this.labels.filter((l) => !l.box).sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))) {
       const [x, y] = this.screen(p);
       if (x < 0 || y < 0 || x > this.width || y > this.height) continue;
-      const half = ink.measureText(text).width / 2 + 2, cells = [];
-      for (let i = Math.floor((x - half) / 8); i <= (x + half) / 8; i++) for (const j of [0, 1]) cells.push(`${i},${Math.floor((y + dy - 6) / 12) + j}`);
+      const rows = text.split("\n"), half = Math.max(...rows.map((t) => ink.measureText(t).width)) / 2 + 2, cells = [];
+      for (let i = Math.floor((x - half) / 8); i <= (x + half) / 8; i++) for (let j = 0; j <= rows.length; j++) cells.push(`${i},${Math.floor((y + dy - 6) / 12) + j}`);
       if (cells.some((c) => taken.has(c))) continue;
       cells.forEach((c) => taken.add(c));
-      ink.strokeText(text, x, y + dy);
       ink.fillStyle = color;
-      ink.fillText(text, x, y + dy);
+      rows.forEach((t, k) => {
+        ink.strokeText(t, x, y + dy + 12 * k);
+        ink.fillText(t, x, y + dy + 12 * k);
+      });
     }
     for (const { p, text, color } of this.labels.filter((l) => l.box)) {
       const [x, y] = this.screen(p), half = ink.measureText(text).width / 2 + 4;
@@ -873,7 +958,7 @@ export class View {
     limit = radius;
     let line = null;
     for (const kind of ["frame", "link"]) for (const [name, [a, b]] of this.seen[kind]) {
-      const names = kind === "frame" ? this.model.frames[name].nodes : this.model.links[name], [d, t] = near(at, ...names.map(screen));
+      const names = kind === "frame" ? this.model.frames[name].nodes : this.model.links[name], [d, t] = near(at, ...(names.length > 1 ? names.map(screen) : [a, b].map((p) => this.screen(p))));
       if (d < limit) [line, limit] = [{ kind, name, x: t * Math.hypot(...a.map((v, k) => b[k] - v)) }, d];
     }
     if (line ?? best) return line ?? best;
