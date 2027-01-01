@@ -231,7 +231,7 @@ export function showTree(element, entries, opened) {
   element.replaceChildren(...entries.map((e) => line(e, "")));
 }
 
-// --- windows. buttons: [[text, run or null, main]]; run returns false to keep the window open
+// --- windows. buttons: [[text, run or null, main]]; run returns false to keep the window open. ended(): after the window was closed in any way
 const windows = document.getElementById("windows");
 const open = new Map();
 
@@ -240,9 +240,9 @@ export function closeWindow(name) {
   open.delete(name);
 }
 
-export function showWindow(name, content, buttons, { modal = false, resize = false, entered = null } = {}) {
+export function showWindow(name, content, buttons, { modal = false, resize = false, entered = null, ended = null } = {}) {
   closeWindow(name);
-  const close = () => { closeWindow(name); closed?.focus?.(); }, closed = document.activeElement;
+  const close = () => { closeWindow(name); closed?.focus?.(); ended?.(); }, closed = document.activeElement;
   const act = (run) => () => { if (run?.() !== false) close(); };
   const head = el("h2", {}, name, el("button", { type: "button", className: "close", ariaLabel: "Close", onclick: close }, "×"));
   const form = el("form", { onsubmit: (e) => { e.preventDefault(); act(entered ?? buttons.find((b) => b[2])?.[1])(); } }, el("div", { className: "content" }, content),
@@ -260,6 +260,12 @@ export function showWindow(name, content, buttons, { modal = false, resize = fal
   let [x, y] = [Math.max(0, (innerWidth - box.width) / 2), Math.max(0, (innerHeight - box.height) / 2.6)];
   const move = () => Object.assign(w.style, { left: `${x}px`, top: `${y}px` });
   move();
+  // a window that grows, for a choice that asks for more, stays on the screen with its buttons
+  new ResizeObserver(() => {
+    const { width, height } = w.getBoundingClientRect();
+    const inside = [Math.max(0, Math.min(x, innerWidth - width)), Math.max(0, Math.min(y, innerHeight - height))];
+    if (height && (inside[0] < x || inside[1] < y)) [x, y] = inside, move();
+  }).observe(w);
   head.onpointerdown = (e) => {
     if (e.target !== head) return;
     head.setPointerCapture(e.pointerId);
@@ -276,6 +282,14 @@ export function showWindow(name, content, buttons, { modal = false, resize = fal
 }
 
 export const windowOf = (name) => open.get(name);
+
+// A question with its answers [[text, value, main]]; null when the window is closed without one
+export function question(title, text, answers) {
+  return new Promise((resolve) => {
+    let answer = null;
+    showWindow(title, el("p", {}, text), answers.map(([label, value, main]) => [label, () => { answer = value; }, main]), { modal: true, ended: () => resolve(answer) });
+  });
+}
 
 // --- forms
 export function group(name, ...children) {

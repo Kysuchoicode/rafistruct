@@ -67,7 +67,7 @@ header h1 { flex: 1; margin: 0; min-width: 120px; font-size: 13px; font-weight: 
 .filemenu h3 { margin: 4px 8px; font-size: 12px; color: var(--accent); }
 
 /* the views and what is around them */
-main { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / auto auto minmax(0, 1fr); }
+main { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / auto auto minmax(0, 1fr) auto; }
 #draw { display: flex; flex-direction: column; grid-row: 1 / 3; align-items: center; gap: 4px; width: 40px; padding: 8px 0; overflow-y: auto; border-right: 1px solid var(--line); }
 #draw hr { flex: none; width: 24px; height: 1px; margin: 2px 0; background: #C8D0D8; }
 #draw button { flex: none; }
@@ -85,13 +85,18 @@ main { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto
 #messages ul { flex: 1; margin: 0; padding: 2px 6px; overflow-y: auto; list-style: none; background: #fff; }
 #messages li button { padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 #messages li button:hover { text-decoration: underline; }
+#drawing { width: 270px; grid-area: 1 / 4 / 3 / 5; border-left: 1px solid var(--line); }
+#drawing > div { display: grid; align-content: start; gap: 8px; padding: 8px 10px; overflow-y: auto; }
+#drawing .line { gap: 8px; }
+#drawing input:not([type="checkbox"]) { width: 76px; }
+#drawing select { min-width: 0; max-width: 140px; }
 #views { position: relative; display: flex; gap: 5px; min-width: 0; grid-column: 3; }
 .view { position: relative; flex: 1; min-width: 0; overflow: hidden; border: 2px solid #C8D0D8; background: linear-gradient(to top, #FFFFFF, #E3EAF2); touch-action: none; container-type: inline-size; }
 .view.active { border-color: var(--accent); }
 .canvas { position: absolute; inset: 0; }
 .canvas canvas { position: absolute; inset: 0; }
 [data-mode="rotate"] .canvas { cursor: grab; }
-[data-mode="zoom"] .canvas { cursor: crosshair; }
+[data-mode="zoom"] .canvas, [data-mode="draw"] .canvas { cursor: crosshair; }
 .overlay { pointer-events: none; }
 .title, .legend { position: absolute; pointer-events: none; color: #203040; }
 .title { top: 3px; left: 7px; right: 7px; font-size: 14px; white-space: pre-wrap; }
@@ -148,6 +153,20 @@ legend { padding: 0 3px; }
 .fields { display: grid; gap: 7px; min-width: 320px; }
 .columns > select { min-width: 170px; padding: 2px; }
 .columns > select + div { display: grid; gap: 9px; max-width: 340px; }
+.form { display: grid; gap: 8px; min-width: 320px; max-width: 860px; }
+.form .hint, .form pre { margin: 0; max-width: 460px; }
+.form pre, .detail { padding: 6px 8px; background: #fff; border: 1px solid var(--line); font-size: 12px; }
+.columns > fieldset td > input { width: 92px; }
+.form .line > input { width: 130px; }
+.form .line > select { max-width: 240px; }
+.form select[multiple] { width: 100%; }
+.form td { padding: 1px 2px; }
+.form td > input, .form td > select { width: 100%; min-width: 84px; }
+.form .table .scroll { max-height: 46vh; margin: 0 0 6px; }
+.matrix th { position: static; font-weight: normal; }
+.definitions { display: flex; gap: 12px; }
+.definitions > select { min-width: 220px; padding: 2px; }
+.definitions .detail { margin: 0; min-width: 180px; max-width: 320px; white-space: pre-wrap; }
 .content > select, .content > input { width: 360px; max-width: 100%; margin-bottom: 6px; display: block; }
 .content > .line, .content > .check { margin: 6px 0; }
 .content:has(> .scroll) { display: flex; flex-direction: column; }
@@ -175,4 +194,6 @@ th { position: sticky; top: 0; background: var(--tabs); font-weight: 600; }
   .legend { top: 24%; height: 45%; }
   #info { left: 8px; bottom: 90px; }
   dialog { width: 98vw; }
+  .form { min-width: 0; }
+  #drawing { position: fixed; z-index: 5; inset: auto 0 0; width: auto; max-height: 42vh; background: var(--window); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgb(0 0 0 / 0.15); }
 }

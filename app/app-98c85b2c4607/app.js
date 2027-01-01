@@ -1,6 +1,8 @@
 // The page: what each command does. It shows what engine.py answers and calculates no results itself.
 // The commands, menus, Ribbon and icons come from interface.json, made from the desktop program by tools/web_interface.py.
-import { Commands, Ribbon, check, choice, closePopup, closeWindow, el, group, menuBar, number, radio, read, row, showTree, showWindow, windowOf } from "./ui.js";
+import { Commands, Ribbon, check, choice, closePopup, closeWindow, el, group, menuBar, number, question, radio, read, row, showTree, showWindow, windowOf } from "./ui.js";
+import { DRAW_MODES, SNAPS } from "./drawing.js";
+import { definitionList, openForm } from "./forms.js";
 import { View, short } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -80,10 +82,12 @@ const events = {
   boxed: (objects) => select([...selection, ...objects]),
   drawn: (view) => titles(view),
   modeEnded: () => setMode("select"),
+  draw, say: (text) => status(text), crossings: (names) => ask("crossing_points", JSON.stringify(names)),
 };
+const snaps = new Set(["points", "middles", "crossings"]);
 let views = [];
 try {
-  views = frames.map((f) => new View(f.querySelector(".canvas"), face, events));
+  views = frames.map((f) => new View(f.querySelector(".canvas"), face, events, snaps));
   views[1].setView("XY");
 } catch {
   frames[0].querySelector(".title").textContent = "No views: this browser has no WebGL. The analysis and the tables work.";
@@ -100,8 +104,9 @@ function activate(view) {
 
 function setMode(name) {
   mode = name;
-  for (const v of views) v.mode = name;
-  $("views").dataset.mode = name;
+  for (const v of views) v.setMode(name);
+  $("views").dataset.mode = DRAW_MODES.includes(name) ? "draw" : name;
+  showTool();
   refresh();
 }
 
@@ -156,7 +161,9 @@ const count = (n, text) => `${n} ${text}${n === 1 ? "" : "s"}`;
 
 function take(answer) {
   model = { ...model, ...answer };
-  $("name").textContent = document.title = `${model.name} - ${NAME}`;
+  showName();
+  for (const [key, names] of [["frame", model.geometry?.sections], ["shell", model.geometry?.shell_sections]]) if (names && !names.includes(tool[key])) tool[key] = names[0] ?? "";
+  if (DRAW_MODES.includes(mode)) showTool();
   $("state").textContent = `${count(model.nodes, "node")}, ${count(model.frames, "frame")}, ${count(model.shells, "shell")}  |  ${results() ? "Analysed" : "Not analysed"}`
     + `${model.locked ? ", locked" : ""}`;
   $("units").textContent = model.units;
@@ -167,9 +174,16 @@ function take(answer) {
   if (windowOf(TABLES)) showTables();
 }
 
+function showName() {
+  $("name").textContent = document.title = `${model.dirty ? "*" : ""}${model.name} - ${NAME}`;
+}
+
+const closeResults = () => ["Display Deformed Shape", "Display Frame Forces/Stresses", "Display Shell Forces/Stresses"].forEach(closeWindow);
+
 function opened(name, answer) {
-  for (const w of ["Display Deformed Shape", "Display Frame Forces/Stresses", "Display Shell Forces/Stresses"]) closeWindow(w);
+  closeResults();
   model = null;
+  setMode("select");
   [selection, before] = [[], []];
   $("start").hidden = true;
   take(answer);
@@ -181,19 +195,30 @@ function opened(name, answer) {
   }
   info(null);
   status(`${name} is open. Analyze > Run Analysis (F5) calculates it.`);
+  refresh();
 }
 
+// Before another model takes the place of a changed one. false: the user wants to keep it
+async function discard() {
+  if (!model?.dirty) return true;
+  const answer = await question(NAME, "The model has changed. Save it?", [["Save", "save", true], ["Don't Save", "no"], ["Cancel", null]]);
+  if (answer === "save") await save();
+  return Boolean(answer);
+}
+addEventListener("beforeunload", (e) => { if (model?.dirty) e.preventDefault(); });
+
+const readFile = async (file) => await discard() && task("Opening…", async () => opened(file.name, await ask("open_model", await file.text())));
 const openFile = () => $("file").click();
 $("file").onchange = () => {
   const [file] = $("file").files;
-  if (file) task("Opening…", async () => opened(file.name, await ask("open_model", await file.text())));
+  if (file) readFile(file);
   $("file").value = "";                    // so that the same file can be opened again
 };
 addEventListener("dragover", (e) => e.preventDefault());
 addEventListener("drop", (e) => {
   e.preventDefault();
   const [file] = e.dataTransfer.files;
-  if (file && ready) task("Opening…", async () => opened(file.name, await ask("open_model", await file.text())));
+  if (file && ready) readFile(file);
 });
 
 const samples = [...$("samples").children].map((b) => {
@@ -201,8 +226,9 @@ const samples = [...$("samples").children].map((b) => {
   return { text: b.textContent, run: b.onclick };
 });
 
-function openSample(file, title) {
+async function openSample(file, title) {
   if (!ready) return status("Python is still loading");
+  if (!(await discard())) return undefined;
   return task("Opening…", async () => {
     const answer = await fetch(new URL(`samples/${file}`, import.meta.url));
     if (!answer.ok) throw new Error(`${title}: ${answer.status} ${answer.statusText}`);
@@ -217,36 +243,160 @@ function download(blob, name) {
   status(`${link.download} was given to the browser to save`);
 }
 
-const save = () => task("Saving…", async () => download(new Blob([await ask("model_file")], { type: "application/json" }), `${model.name}.scm`));
+const save = () => task("Saving…", async () => {
+  download(new Blob([await ask("model_file")], { type: "application/json" }), `${model.name}.scm`);
+  model.dirty = false;
+  showName();
+});
 const picture = () => active.picture(titleOf(active)).toBlob((blob) => download(blob, `${model.name}.png`));
 
-// --- New Model: the ready templates. [label, value, smallest, largest], in the order of the functions in rafistruct.gui.templates
-const whole = (label, value, least = 1, most = 50) => ({ label, value, min: least, max: most, step: 1 }), size = (label, value) => ({ label, value, min: 0.1, step: "any" });
-const KINDS = [
-  ["", "Blank grid"],
-  ["beam", "Continuous beam", whole("Number of spans", 3), size("Span length", 6)],
-  ["frame_2d", "2D plane frame", whole("Number of bays", 3), size("Bay width", 6), whole("Number of storeys", 3, 1, 100), size("Storey height", 3.6)],
-  ["frame_3d", "3D space frame", whole("Number of bays along X", 3), size("Bay X", 6), whole("Number of bays along Y", 2), size("Bay Y", 5),
-    whole("Number of storeys", 3, 1, 100), size("Storey height", 3.6), { label: "With slabs (shells)", value: false }, whole("Divide each slab panel into n x n", 4, 1, 20)],
-  ["truss", "2D truss", { label: "Truss", value: ["Pratt", "Howe", "Warren", "Triangular roof"] }, whole("Number of panels", 6, 2, 100), size("Panel length", 2), size("Height", 2)],
-];
-
-function newModel() {
-  const fields = el("div", { className: "fields" }), list = el("select", { name: "kind", size: 5 });
-  list.append(...KINDS.map(([kind, text]) => el("option", { value: kind, disabled: !kind, title: kind ? "" : DESKTOP, selected: kind === "frame_3d" }, text)));
-  const fill = () => fields.replaceChildren(...KINDS.find(([k]) => k === list.value).slice(2).map(({ label, value, ...limits }) => row(label,
-    Array.isArray(value) ? choice("", value.map((v) => [v, v]), value[0]) : typeof value === "boolean" ? el("input", { type: "checkbox", checked: value })
-      : number("", value, { ...limits, required: true }))));
-  list.onchange = fill;
-  fill();
-  const create = () => {
-    const values = [...fields.querySelectorAll("input, select")].map((i) => (i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value));
-    task("Making the model…", async () => opened("The new model", await ask("new_model", list.value, JSON.stringify(values))));
-  };
-  showWindow("New Model", el("div", { className: "columns" }, list, el("div", {}, fields, row("Units", el("select", { disabled: true }, el("option", {}, "KN, m, C"))),
-    el("p", { className: "hint" }, "The template contains the materials C30 and steel, a column 40×40 cm, a beam 30×60 cm and a slab of 15 cm. Load case DEAD is the self weight; "
-      + "other loads are added in the desktop program."))), [["Create", create, true], ["Cancel", null]], { modal: true });
+// --- changes of the model, one after the other. The results belong to the model of before, so a locked model asks first
+function withoutResults() {
+  closeResults();
+  for (const v of views) v.display = null;
 }
+
+async function permit() {
+  if (!model.locked) return true;
+  if (!(await question(NAME, "The model is locked because it has been analysed. Unlock it to make this change? The analysis results are deleted.", [["Yes", true, true], ["No", false]]))) {
+    status("The model is locked and was not changed");
+    return false;
+  }
+  take(await ask("unlock"));
+  withoutResults();
+  for (const v of views) v.setResult(null);
+  refresh();
+  return true;
+}
+
+function changed(answer) {
+  withoutResults();
+  take(answer);
+  const exists = (o) => pointsOf(o).length;
+  before = before.map((b) => b.filter(exists)).filter((b) => b.length);
+  selection = answer.selection;
+  if (!model.messages.length) $("messages").hidden = true;
+  for (const v of views) {
+    v.hidden = new Set(hiddenIn(v).filter(exists).map((o) => o.join(" ")));
+    v.selection = new Set(selection.map((o) => o.join(" ")));
+    v.setModel(model.geometry, true);
+  }
+  info(null);
+  status(answer.said ? `${answer.said}.` : "");
+  refresh();
+}
+
+let line = Promise.resolve();
+// what: a name of CHANGES in engine.py, or "undo", "redo". Clicks can come faster than the changes are made
+function change(what, values = null) {
+  line = line.then(async () => {
+    if (!model || !(await permit())) return;
+    while (busy) await new Promise((done) => { setTimeout(done, 20); });
+    await task("Changing the model…", async () => {
+      const chosen = JSON.stringify(selection), answer = await (values ? ask("change", what, JSON.stringify(values), chosen) : ask(what, chosen));
+      if (answer.error) throw new Error(`${answer.error}. The model was not changed.`);
+      changed(answer);
+    });
+  }).catch((error) => status(error.message, true));
+  return line;
+}
+
+// --- windows that ask for data
+async function form(name, args = {}, then = null, done = changed) {
+  return openForm({ ask, name, args, selection: () => selection, permit: name === "new" ? null : permit, done: (answer) => { done(answer); then?.(); } });
+}
+const formOf = (name, args) => () => form(name, args).catch((error) => say(NAME, `${error.message}.`));
+
+const newModel = async () => await discard() && form("new", {}, null, (answer) => opened("The new model", answer));
+
+const define = (kind) => () => definitionList({ ask, kind, open: form,
+  remove: async (name) => {
+    if (!(await permit())) return "";
+    const answer = await ask("delete_definition", kind, name, JSON.stringify(selection));
+    if (!answer.error) changed(answer);
+    return answer.error ?? "";
+  } });
+
+// --- drawing. tool: what the next click draws with
+const tool = { frame: "", shell: "", n1: "1", n2: "1", size: "0", x: "0", y: "0", z: "0", by: "number", number: "2", spacing: "0", along: "short", brace: "x", pinned: true };
+const TOOLS = {                             // title, fields, what to do
+  node: ["Draw Node", ["x", "y", "z"], "Click a point. Nodes that no element uses are deleted when the analysis runs."],
+  frame: ["Draw Frame", ["frame"], "Click nodes or grid intersections in turn. Right click, Esc or Finish ends the line."],
+  quick_frame: ["Quick Draw Frame", ["frame"], "Click a part of a grid line, or drag a box around several."],
+  quick_beam: ["Secondary Beams", ["frame", "by", "number", "spacing", "along", "pinned"], "Click a grid cell in a plan, or drag a box around several."],
+  quick_brace: ["Braces", ["frame", "brace", "pinned"], "Click a grid cell in an elevation, or drag a box around several."],
+  shell: ["Draw 4-Point Shell", ["shell", "n1", "n2"], "Click the 4 corners in order around it."],
+  rect_shell: ["Draw Rectangular Shell", ["shell", "n1", "n2", "size"], "Click two opposite corners."],
+  poly_shell: ["Draw Polygon Shell", ["shell", "size"], "Click the corners in order. The first corner, right click or Finish closes it."],
+  quick_shell: ["Quick Draw Shell", ["shell", "n1", "n2"], "Click a grid cell in a plan or elevation, or drag a box around several."],
+  reshape: ["Reshape", [], "Drag a node to its new place."],
+};
+
+function showTool() {
+  const box = $("drawing"), [title, fields, tip] = TOOLS[mode] ?? [];
+  box.hidden = !title || !model;
+  if (box.hidden) return;
+  const g = model.geometry, same = (names) => names.map((n) => [n, n]);
+  const field = (key) => {
+    const text = (label) => row(label, el("input", { name: key, value: tool[key], inputMode: "decimal", oninput: (e) => { tool[key] = e.target.value; } }));
+    const pick = (label, options) => row(label, Object.assign(choice(key, options, tool[key]), { onchange: (e) => { tool[key] = e.target.value; if (key === "by") showTool(); } }));
+    return {
+      frame: () => pick("Frame section", same(g.sections)), shell: () => pick("Shell section", same(g.shell_sections)),
+      n1: () => text("Divisions along edge 1"), n2: () => text("Divisions along edge 2"), size: () => text(`Largest element (${model.length}), 0 = off`),
+      x: () => text(`Offset X (${model.length})`), y: () => text(`Offset Y (${model.length})`), z: () => text(`Offset Z (${model.length})`),
+      by: () => pick("Beams per cell by", [["number", "Number of beams"], ["spacing", "Largest spacing"]]),
+      number: () => tool.by === "number" && text("Number"), spacing: () => tool.by === "spacing" && text(`Largest spacing (${model.length})`),
+      along: () => pick("Beams parallel to", [["short", "Shorter side of the cell"], ["X", "X"], ["Y", "Y"]]),
+      brace: () => pick("Brace type", [["x", "X"], ["v", "V"], ["inverted", "Inverted V"]]),
+      pinned: () => { const c = check(key, "Pinned at both ends (M2, M3)", tool.pinned); c.firstChild.onchange = (e) => { tool.pinned = e.target.checked; }; return c; },
+    }[key]();
+  };
+  box.querySelector("h2 span").textContent = title;
+  box.lastElementChild.replaceChildren(...fields.map(field).filter(Boolean), el("p", { className: "hint" }, tip),
+    el("div", { className: "row" }, ["frame", "poly_shell"].includes(mode) ? el("button", { type: "button", onclick: () => active.pen.finish() || active.pen.cancel() }, "Finish") : null,
+      el("button", { type: "button", onclick: () => setMode("select") }, "End")));
+}
+
+const drawing = (name) => async () => {
+  if (!(await permit())) return;
+  setMode(name);
+  status(`${TOOLS[name][0]}: ${TOOLS[name][2][0].toLowerCase()}${TOOLS[name][2].slice(1)}`);
+};
+
+// What the mouse has drawn in the active view
+function draw(what, data) {
+  const value = (key, label, whole = false) => {
+    const v = Number(tool[key].trim().replace(",", ".") || NaN);
+    if (!Number.isFinite(v) || (whole && !(Number.isInteger(v) && v >= 1 && v <= (key === "number" ? 100 : 50)))) throw new Error(`${label}: '${tool[key]}' is not ${whole ? "a whole number that can be used" : "a number"}`);
+    return v;
+  };
+  const frame = () => { if (!tool.frame) throw new Error("No frame sections defined yet"); return { section: tool.frame }; };
+  const shell = () => { if (!tool.shell) throw new Error("No shell sections defined yet"); return { section: tool.shell }; };
+  const parts = () => ({ n1: value("n1", "Divisions along edge 1", true), n2: value("n2", "Divisions along edge 2", true) });
+  const size = () => ({ size: value("size", "Largest element") }), number = tool.by === "number";
+  const calls = {
+    node: () => ["node", { at: data, offset: ["x", "y", "z"].map((k) => value(k, `Offset ${k.toUpperCase()}`)) }],
+    frame: () => ["frames", { lines: [data], ...frame() }], quick_frame: () => ["frames", { lines: data, ...frame() }],
+    shell: () => ["shells", { cells: [data], ...shell(), ...parts() }], quick_shell: () => ["shells", { cells: data, ...shell(), ...parts() }],
+    rectangle: () => ["rectangle", { a: data[0], b: data[1], axis: active.axis, ...shell(), ...parts(), ...size() }],
+    polygon: () => ["polygon", { points: data, ...shell(), ...size() }],
+    quick_beam: () => ["beams", { cells: data, ...frame(), pinned: tool.pinned, along: tool.along, number: number ? value("number", "Number", true) : 0,
+      spacing: number ? 0 : value("spacing", "Largest spacing") }],
+    quick_brace: () => ["braces", { cells: data, ...frame(), pinned: tool.pinned, kind: tool.brace }],
+    reshape: () => ["reshape", { node: data[0], to: data[1] }],
+  };
+  try {
+    return change(...calls[what]());
+  } catch (error) {
+    return status(error.message, true);
+  }
+}
+
+const snapTo = Object.fromEntries(Object.keys(SNAPS).map((key) => [`snap:${key}`, [() => {
+  if (!snaps.delete(key)) snaps.add(key);
+  for (const v of views) v.pen.changed();
+  refresh();
+}, "view", () => snaps.has(key)]]));
 
 // --- the analysis
 const run = () => task("Analysing...", async () => {
@@ -274,10 +424,23 @@ const run = () => task("Analysing...", async () => {
 });
 
 function lock() {
-  if (!model.locked) return;
+  if (!model.locked) {
+    setMode("select");
+    return task("Locking…", async () => take(await ask("lock")));
+  }
   showWindow(NAME, el("p", {}, "The model is locked because it has been analysed. Unlock it? The analysis results are deleted."),
     [["Yes", () => { task("Unlocking…", async () => { take(await ask("unlock")); for (const v of views) { v.display = null; v.setResult(null); } }); }, true], ["No", null]], { modal: true });
+  return undefined;
 }
+
+// Look for errors again: the model may have changed since it was opened or run
+const checkModel = () => task("Checking…", async () => {
+  take(await ask("check_model"));
+  const n = model.messages.length;
+  $("messages").hidden = !n;
+  if (n) status(`${count(n, "message")} about the model. Click one to select its elements`);
+  else say(NAME, "No obvious errors in the model. Ready to run the analysis.");
+});
 
 async function log() {
   await task("Reading…", async () => textWindow("Input/Log Files", [await ask("log", "input"), results() ? await ask("log", "run") : ""].filter(Boolean).join("\n\n")));
@@ -438,7 +601,8 @@ function previous() {
 }
 
 function escape() {
-  if (mode !== "select") setMode("select");
+  if (active?.pen.busy) active.pen.cancel();
+  else if (mode !== "select") setMode("select");
   else select([]);
 }
 
@@ -498,7 +662,11 @@ $("pick").onsubmit = (e) => {
 // Double click in the model tree: the desktop program edits a definition or selects elements
 function openEntry({ action, name, text }) {
   if (action.startsWith("select_")) return task("Selecting…", async () => select(await ask("entry_objects", action, name)));
-  const table = { materials: "Materials", sections: "Frame sections", shell_sections: "Shell sections", load_cases: "Load cases", combinations: "Load combinations" }[action];
+  if (action === "grid") return formOf("grid")();
+  if (["materials", "sections", "shell_sections"].includes(action)) {
+    return name ? formOf({ materials: "material", sections: "section", shell_sections: "shell_section" }[action], { old: name })() : define(action)();
+  }
+  const table = { load_cases: "Load cases", combinations: "Load combinations" }[action];
   if (table && model.tables.includes(table)) return showTables(table);
   return action && status(`${text}: changed in the desktop program`);
 }
@@ -601,9 +769,15 @@ function showTables(wanted = null) {
   else fill();
 }
 
-// --- what every command does here: [function, what it needs: "ready", "model", "results", "view", checked()]. All others are in the desktop program
+// --- what every command does here: [function, what it needs (see missing), checked()]. All others are in the desktop program
 const look = (name) => () => { active.setView(name); refresh(); };
+const tools = (...names) => Object.fromEntries(names.map(([key, name]) => [key, [drawing(name), "view", () => mode === name]]));
 const COMMANDS = {
+  a_undo: [() => change("undo"), "undo"], a_redo: [() => change("redo"), "redo"], a_delete: [() => change("delete", {}), "selection"],
+  a_grid: [formOf("grid"), "model"], a_mat: [define("materials"), "model"], a_sec: [define("sections"), "model"], a_ssec: [define("shell_sections"), "model"],
+  a_restraint: [formOf("restraint"), "nodes"],
+  ...tools(["a_dnode", "node"], ["a_dframe", "frame"], ["a_qframe", "quick_frame"], ["a_qbeam", "quick_beam"], ["a_qbrace", "quick_brace"], ["a_dshell", "shell"],
+    ["a_rshell", "rect_shell"], ["a_pshell", "poly_shell"], ["a_qshell", "quick_shell"], ["a_reshape", "reshape"]), ...snapTo,
   a_new: [newModel, "ready"], a_open: [openFile, "ready"], a_save: [save, "model"], a_saveas: [save, "model"], a_picture: [picture, "view"],
   a_3d: [look("3D"), "view"], a_xy: [look("XY"), "view"], a_xz: [look("XZ"), "view"], a_yz: [look("YZ"), "view"],
   a_up: [() => active.moveLevel(1), "plane"], a_down: [() => active.moveLevel(-1), "plane"],
@@ -620,8 +794,8 @@ const COMMANDS = {
   a_sel_prev: [previous, "model"], a_sel_clear: [() => select([]), "model"], a_esc: [escape, ""], a_sel_dup: [duplicates, "model"],
   a_sel_by: [selectBy("Select by Property", "Select", false), "model"], a_desel_by: [selectBy("Deselect by Property", "Deselect", true), "model"],
   a_sel_group: [selectBy("Select Groups", "Select", false, "group"), "model"],
-  a_check: [() => { $("messages").hidden = false; }, "model"], a_messages: [() => { $("messages").hidden = false; }, "model"], a_run: [run, "model"], a_last_run: [lastRun, "results"],
-  a_log: [log, "model"], a_lock: [lock, "results", () => model?.locked ?? false],
+  a_check: [checkModel, "model"], a_messages: [() => { $("messages").hidden = false; }, "model"], a_run: [run, "model"], a_last_run: [lastRun, "results"],
+  a_log: [log, "model"], a_lock: [lock, "model", () => model?.locked ?? false],
   a_undeformed: [() => { closeWindow("Display Deformed Shape"); show(active, null); refresh(); }, "view"], a_deformed: [deformedWindow, "shape"], a_forces: [diagramWindow, "diagrams"],
   a_shellf: [contourWindow, "contours"], a_animate: [animate, "shape", () => active?.playing ?? false], a_tables: [() => { showTables(); $("table").focus(); }, "model"],
   a_help: [() => showWindow("How to use RafiStruct Web", $("guide").content.cloneNode(true), [["Close", null, true]], { resize: true }), ""],
@@ -637,6 +811,8 @@ function missing(key) {
   if (needs === "ready") return "";
   if (!model) return NO_MODEL;
   if (needs === "model") return "";
+  if (needs === "undo" || needs === "redo") return model[needs] ? "" : `There is nothing to ${needs}`;
+  if (needs === "nodes") return selection.some(([k]) => k === "node") ? "" : "Select nodes first";
   if (["results", "shape", "diagrams", "contours"].includes(needs) && !results()) return NO_RESULTS;
   if (needs !== "results" && !active) return "This browser has no WebGL";
   if (needs === "plane" && active.view === "3D") return "For plans and elevations";
@@ -677,7 +853,7 @@ addEventListener("keydown", (e) => {
   const typing = e.target.matches("input:not([type=checkbox], [type=radio]), select, textarea"), inWindow = e.target.closest("dialog");
   if (e.key === "Escape" && document.querySelector(".popup")) return closePopup();
   if (e.key === "Escape" && inWindow) return inWindow.matches(":modal") ? undefined : closeWindow(inWindow.ariaLabel);
-  const name = { Escape: "Esc", PageUp: "PgUp", PageDown: "PgDown" }[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  const name = { Escape: "Esc", Delete: "Del", PageUp: "PgUp", PageDown: "PgDown" }[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key);
   const keys = `${e.ctrlKey || e.metaKey ? "Ctrl+" : ""}${e.shiftKey ? "Shift+" : ""}${name}`;
   if (keys === "Ctrl+F1") { e.preventDefault(); return ribbon.fold(!ribbon.folded); }
   const key = KEYS.get(keys);

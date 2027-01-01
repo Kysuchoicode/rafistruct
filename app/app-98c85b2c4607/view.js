@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { LineMaterial } from "./three/lines/LineMaterial.js";
 import { LineSegments2 } from "./three/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "./three/lines/LineSegmentsGeometry.js";
+import { BOX_MODES, DRAW_MODES, Pen } from "./drawing.js";
 
 // Colors of the desktop program (gui/colors.py)
 const COLOR = {
@@ -38,8 +39,8 @@ export function short(v) {
 
 export class View {
   // style: {sections, shells, turbo} of interface.json. events: {activated(view), clicked(object), boxed(objects), info(object), hover(object, point, place),
-  // drawn(view), modeEnded()}
-  constructor(element, style, events) {
+  // drawn(view), modeEnded()} and those of Pen in drawing.js. snaps: kinds of points that drawing takes
+  constructor(element, style, events, snaps) {
     Object.assign(this, { element, style, events });
     this.options = { nodes: false, frames: false, shells: false, links: false, grid: true, supports: true, showNodes: true, showFrames: true, showShells: true,
       showLinks: true, extrude: false, fill: true, edges: true, colors: "sections" };
@@ -66,6 +67,7 @@ export class View {
     this.chosen = new THREE.Group();
     this.scene.add(this.drawn, this.chosen);
     this.dot = dotTexture();
+    this.pen = new Pen(this, snaps, events);
     this.look("3D");
     this._mouse();
     new ResizeObserver(() => this._resize()).observe(element);
@@ -82,8 +84,10 @@ export class View {
       // the graphics card has 7 digits only: draw around the middle of the model
       this.middle = model.low.map((v, k) => (v + model.high[k]) / 2);
       this.level = Math.min(this.view === "XY" ? 1 : this.level, this.levels.length - 1);
+      this.pen.cancel();
       this.fit();
     }
+    this.level = Math.min(this.level, this.levels.length - 1);           // grid lines were deleted
     this.redraw();
   }
 
@@ -128,6 +132,7 @@ export class View {
       if (view === "XY" && this.level === 0 && this.levels.length > 1) this.level = 1;
     }
     this.zooms = [];
+    this.pen.cancel();
     this.look(view);
     this.redraw();
   }
@@ -170,6 +175,7 @@ export class View {
       if (kind === "diagram") this._drawDiagram();
       if (kind === "contour") this._drawContour();
       this._drawSelection();
+      this.pen.changed();
     }
     this.render();
     this.events.drawn(this);
@@ -610,6 +616,27 @@ export class View {
     return [((v.x + 1) / 2) * this.width, ((1 - v.y) / 2) * this.height, v.z];
   }
 
+  // Pixels from a place of the window to the segment a-b
+  distance(at, a, b) {
+    return near(at, this.screen(a), this.screen(b))[0];
+  }
+
+  // Is a place of the window inside a polygon of the model?
+  inside(at, polygon) {
+    return insidePolygon(at, polygon.map((p) => this.screen(p)));
+  }
+
+  // The line of sight through a place of the window: a point and the direction
+  sight(x, y) {
+    const [a, b] = [-1, 1].map((z) => new THREE.Vector3((2 * x) / this.width - 1, 1 - (2 * y) / this.height, z).unproject(this.camera));
+    return [[a.x, a.y, a.z].map((v, k) => v + this.middle[k]), b.sub(a).normalize().toArray()];
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+    this.pen.cancel();
+  }
+
   render() {
     if (!this.width) return;
     this._aim();
@@ -646,6 +673,7 @@ export class View {
       ink.fillText(text, x, y);
     }
     this._axes(ink);
+    if (this.seen) this.pen.paint(ink);
     if (!this.band) return;
     const [x1, y1, x2, y2] = this.band;
     ink.lineWidth = 1;
@@ -703,7 +731,7 @@ export class View {
     }
   }
 
-  // --- mouse: left selects (a drag: a box), right turns and shows information, middle moves, wheel zooms. Fingers: one turns or taps, two move and zoom
+  // --- mouse: left selects or draws (a drag: a box), right turns and shows information, middle moves, wheel zooms. Fingers: one turns or taps, two move and zoom
   _mouse() {
     const canvas = this.renderer.domElement, fingers = new Map();
     let down = null, wheel = 0;
@@ -717,13 +745,16 @@ export class View {
       const touch = e.pointerType === "touch", [x, y] = at(e);
       if (touch) fingers.set(e.pointerId, [x, y]);
       if (fingers.size > 1) {
+        if (this.pen.drag) this.pen.cancel();
         down = null;
         this.band = null;
         return;
       }
-      const left = { select: "box", zoom: "box", rotate: "turn" }[this.mode];
+      const left = { select: "box", zoom: "box", rotate: "turn" }[this.mode] ?? (BOX_MODES.includes(this.mode) ? "box" : "none");
+      const held = this.mode === "reshape" && e.button === 0 && this.model ? this._nodeAt(x, y, touch ? 20 : 9) : null;
+      if (held) this.pen.grab(held);
       if (left === "turn" && e.button === 0 && this.axis !== null) this.setView("3D");
-      down = { x, y, button: e.button, touch, moved: false, does: this.mode === "zoom" && e.button === 0 ? "box"
+      down = { x, y, button: e.button, touch, moved: false, does: held ? "drag" : this.mode === "zoom" && e.button === 0 ? "box"
         : touch || e.button === 2 ? turns() : e.button === 1 ? (e.shiftKey ? turns() : "pan") : left };
     });
     canvas.addEventListener("pointermove", (e) => {
@@ -738,7 +769,9 @@ export class View {
         return;
       }
       if (!down) {
-        if (e.pointerType !== "touch" && this.model) this.events.hover(this, [x, y]);
+        if (e.pointerType === "touch" || !this.model) return;
+        if (DRAW_MODES.includes(this.mode)) this.pen.move(x, y);
+        else this.events.hover(this, [x, y]);
         return;
       }
       if (!down.moved && Math.hypot(x - down.x, y - down.y) <= (down.touch ? 8 : 4)) return;
@@ -748,22 +781,31 @@ export class View {
       if (down.does === "box") {
         this.band = [down.x, down.y, x, y];
         this.render();
-      } else this[down.does](dx, dy);
+      } else if (down.does === "drag") this.pen.move(x, y);
+      else if (down.does !== "none") this[down.does](dx, dy);
     });
     const end = (e, cancelled) => {
       const press = down, [x, y] = at(e);
       fingers.delete(e.pointerId);
       down = null;
       this.band = null;
+      if (press?.does === "drag") return cancelled || !press.moved ? this.pen.cancel() : this.pen.drop(x, y);
       if (!press || cancelled || !this.model) return this.render();
-      if (press.moved) {
+      if (press.moved && press.does !== "none") {
         if (press.does !== "box") return undefined;
         if (this.mode === "zoom") {
           this.zoomTo(press.x, press.y, x, y);
           return this.events.modeEnded();
         }
         this.render();
+        if (this.mode !== "select") return this.pen.box(press.x, press.y, x, y);
         return this.events.boxed(this.objectsIn(press.x, press.y, x, y));
+      }
+      const draws = DRAW_MODES.includes(this.mode);
+      if (draws && press.button === 0) return this.pen.click(x, y, press.touch ? 28 : undefined);
+      if (press.button === 2 && this.mode !== "select") {                 // ends what is drawn, then the command
+        if (this.pen.finish()) return undefined;
+        return this.pen.busy ? this.pen.cancel() : this.events.modeEnded();
       }
       const object = this.objectAt(x, y, press.touch ? 16 : 8);
       if (press.button === 2 || press.touch) this.events.info(this, object);
@@ -772,7 +814,7 @@ export class View {
     };
     canvas.addEventListener("pointerup", (e) => end(e, false));
     canvas.addEventListener("pointercancel", (e) => end(e, true));
-    canvas.addEventListener("pointerleave", () => this.events.hover(this, null));
+    canvas.addEventListener("pointerleave", () => { this.pen.leave(); this.events.hover(this, null); });
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       if (!this.model) return;
@@ -780,6 +822,15 @@ export class View {
       wheel = e.timeStamp;
       this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaMode ? 30 * e.deltaY : e.deltaY)) / 600), ...at(e));
     }, { passive: false });
+  }
+
+  _nodeAt(x, y, radius) {
+    let best = null, limit = radius;
+    for (const [name, p] of this.seen.node) {
+      const [u, v] = this.screen(p), d = Math.hypot(u - x, v - y);
+      if (d < limit) [best, limit] = [name, d];
+    }
+    return best;
   }
 
   // [kind, name] of the objects in a box. Drawn to the left: also those that only cross it
