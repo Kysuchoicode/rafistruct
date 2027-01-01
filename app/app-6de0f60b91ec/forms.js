@@ -1,7 +1,7 @@
 // The windows that ask for data (ROADMAP 19): draws the parts that forms.py describes and gives back what the user typed.
 import { choice, closeWindow, el, group, radio, row, showWindow, windowOf } from "./ui.js";
 
-const FIELDS = ["text", "number", "choice", "radio", "check", "list", "table", "hidden"];
+const FIELDS = ["text", "number", "choice", "radio", "check", "list", "checks", "table", "hidden"];
 
 // every part of a form, also those inside others
 function* all(parts) {
@@ -84,7 +84,7 @@ class Drawn {
     const named = (control) => (p.label ? row(p.label, control) : control);
     switch (p.kind) {
       case "text": case "number": {
-        const i = el("input", { name: p.name, value: p.value, placeholder: p.placeholder ?? "", inputMode: p.kind === "number" ? "decimal" : "text", autocomplete: "off", className: (p.placeholder ?? "").length > 20 ? "wide" : "" });
+        const i = el("input", { name: p.name, value: p.value, placeholder: p.placeholder ?? "", inputMode: p.kind === "number" ? "decimal" : "text", autocomplete: "off", className: p.wide || (p.placeholder ?? "").length > 20 ? "wide" : "" });
         return named(field(i, () => i.value, (v) => { i.value = v; }, "input"));
       }
       case "choice": { const s = choice(p.name, p.options, p.value); return named(field(s, () => s.value, (v) => { s.value = v; })); }
@@ -101,6 +101,14 @@ class Drawn {
         write(p.value);
         field(c, () => (c.indeterminate ? null : c.checked), write);
         return el("label", { className: "check", title: p.tip ?? "" }, c, p.label);
+      }
+      case "checks": {
+        // a list with a box for each line; a line without a value is a title
+        const box = el("div", { className: "checks", role: "group", ariaLabel: p.label }, p.options.map(([v, text]) => (v === null ? el("b", {}, text)
+          : el("label", { className: "check" }, el("input", { type: "checkbox", value: v, checked: p.value.includes(v), disabled: Boolean(p.off) }), text))));
+        const all = () => [...box.querySelectorAll("input")];
+        this.fields.set(p.name, { control: box, read: () => all().filter((c) => c.checked).map((c) => c.value), write: (v) => all().forEach((c) => { c.checked = v.includes(c.value); }) });
+        return el("div", { className: "column" }, el("span", {}, p.label), box);
       }
       case "radio": {
         // the circles of one choice can stand in several groups
@@ -119,7 +127,7 @@ class Drawn {
       case "row": return el("div", { className: "row" }, p.label, ...inside());
       case "matrix": return el("table", { className: "matrix" }, el("tr", {}, el("th"), p.heads.map((h) => el("th", {}, h))),
         p.rows.map(([label, items]) => el("tr", {}, el("th", {}, label), items.map((i) => el("td", {}, this.part(i))))));
-      case "button": return el("button", { type: "button", onclick: () => this.write(p.set) }, p.text);
+      case "button": return el("button", { type: "button", onclick: (e) => { this.write(p.set); if (p.live) this.live(p.live, e.target); } }, p.text);
       case "pre": { const e = el("pre", {}, p.text); this.texts.push(e); return e; }
       case "note": return el("p", { className: "hint" }, p.text);
       default: throw new Error(`unknown part of a form: ${p.kind}`);
@@ -141,7 +149,7 @@ class Drawn {
     for (const p of parts.filter((x) => FIELDS.includes(x.kind))) {
       const f = this.fields.get(p.name);
       if (p.kind === "text" || p.kind === "number") f.control.placeholder = p.placeholder ?? "";
-      if (p.name !== except && p.kind !== "list" && f.read() !== p.value) f.write(p.value);
+      if (p.name !== except && p.kind !== "list" && JSON.stringify(f.read()) !== JSON.stringify(p.value)) f.write(p.value);
     }
     parts.filter((p) => p.kind === "pre").forEach((p, k) => { this.texts[k].textContent = p.text; });
     this.content = content;

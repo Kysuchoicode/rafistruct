@@ -36,6 +36,8 @@ The web version (`web/`, built by `web/build.py`) contains NumPy, SciPy and the 
 | [three.js](https://threejs.org) | 3D view | MIT |
 | Color map RdYlBu of [ColorBrewer](https://colorbrewer2.org) | contours of shell forces | Apache-2.0 |
 | Color map [Turbo](https://research.google/blog/turbo-an-improved-rainbow-colormap-for-visualization/), Copyright 2019 Google LLC | contours of displacements | Apache-2.0 |
+| openpyxl, python-docx and lxml of the first table, with et_xmlfile and typing_extensions | Excel and Word files | MIT; lxml BSD-3-Clause; typing_extensions PSF-2.0 |
+| Font [Inter](https://rsms.me/inter/) | text of the PDF files | OFL-1.1 |
 
 The libraries compiled into Pyodide and SciPy, with all licence texts, are in `web/licenses/README.txt`; the built page has them in its folder `licenses`.
 [playwright-core](https://playwright.dev) (Apache-2.0) is used only to test it.

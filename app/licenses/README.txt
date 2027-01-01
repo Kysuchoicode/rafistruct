@@ -17,6 +17,14 @@ Folder python-...
   NumPy                       numpy.txt
   SciPy                       scipy.txt; with OpenBLAS.txt and LAPACK.txt (the library libopenblas.so in it)
 
+Folder documents-..., loaded only when a file is made
+  openpyxl                    openpyxl.txt (MIT)
+    et_xmlfile                et_xmlfile.txt (MIT)
+  python-docx                 python_docx.txt (MIT)
+    typing_extensions         typing_extensions.txt (PSF-2.0)
+    lxml                      lxml.txt (BSD-3-Clause); with libxml2 and libxslt in it: libxml2.txt, libxslt.txt (MIT)
+  Font Inter                  Inter.txt (SIL Open Font License 1.1). Parts of it are put into the PDF files
+
 Folder app-...
   three.js                    three.js.txt (MIT)
   PyNite (Quad3D.py)          PyNite.txt (MIT)

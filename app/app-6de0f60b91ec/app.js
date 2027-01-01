@@ -1,6 +1,7 @@
 // The page: what each command does. It shows what engine.py answers and calculates no results itself.
 // The commands, menus, Ribbon and icons come from interface.json, made from the desktop program by tools/web_interface.py.
 import { Commands, Ribbon, check, choice, closePopup, closeWindow, el, group, menuBar, number, question, radio, read, row, showTree, showWindow, windowOf } from "./ui.js";
+import { memberWindow, outdated, summaryWindow } from "./design.js";
 import { DRAW_MODES, SNAPS } from "./drawing.js";
 import { definitionList, openForm } from "./forms.js";
 import { View, short } from "./view.js";
@@ -10,10 +11,13 @@ const worker = new Worker(new URL("worker.js", import.meta.url), { type: "module
 const waiting = new Map();
 let calls = 0;
 
-function ask(call, ...args) {
+const ask = (call, ...args) => askWith(null, call, ...args);
+
+// needs: "xlsx", "docx" or "pdf", the libraries for such a file are loaded first
+function askWith(needs, call, ...args) {
   return new Promise((resolve, reject) => {
     waiting.set(++calls, { resolve, reject });
-    worker.postMessage({ id: calls, call, args });
+    worker.postMessage({ id: calls, call, args, needs });
   });
 }
 
@@ -33,6 +37,7 @@ worker.onmessage = ({ data }) => {
     ready = true;
     for (const e of [document, $("about").content]) e.querySelectorAll(".version").forEach((v) => { v.textContent = data.ready; });
     progress("Ready. The first step is a model:");
+    setPage(kept()).catch((error) => status(error.message, true));
     return status("Ready");
   }
   const { resolve, reject } = waiting.get(data.id);
@@ -60,12 +65,14 @@ async function task(text, work) {
   document.body.classList.add("busy");
   status(text);
   refresh();
+  const start = Date.now(), clock = setInterval(() => { if (Date.now() - start > 2500 && $("status").textContent.startsWith(text)) status(`${text} ${Math.round((Date.now() - start) / 1000)} s`); }, 1000);
   try {
     await work();
-    if ($("status").textContent === text) status("");
+    if ($("status").textContent.startsWith(text)) status("");
   } catch (error) {
     status(error.message, true);
   }
+  clearInterval(clock);
   busy = false;
   document.body.classList.remove("busy");
   refresh();
@@ -133,7 +140,8 @@ function titleOf(view) {
     text = `${name} ${view.view}  ${axis} = ${Number(value.toPrecision(6))}  (axis ${label})`;
   }
   const { kind, data } = view.result ?? {};
-  if (kind) {
+  if (kind === "design") text += `   |   Design ratios: ${data.title}`;
+  else if (kind) {
     const c = view.display.case, k = model.modes.indexOf(c), unit = data.unit ? `, ${data.unit}` : "";
     text += `   |   ${{ deformed: "Deformed shape", diagram: "Frame forces", contour: "Shell forces", loads: "Loads", reactions: "Reactions" }[kind]}: ${c}`;
     if (k >= 0) text += `, T = ${Number(model.periods[k].toPrecision(4))} s`;
@@ -150,12 +158,28 @@ function titles(view) {
   title.textContent = model ? titleOf(view) : "";
   notes.textContent = [data?.self_weight, ...(data?.notes ?? [])].filter(Boolean).join("\n");
   if (data?.note) title.append(el("small", {}, data.note));
-  legend.hidden = !range;
+  legend.hidden = !range && !data?.legend;
+  legend.classList.toggle("bands", Boolean(data?.legend));
+  if (data?.legend) legend.replaceChildren(el("b", {}, RATIO), ...data.legend.map(([color, label]) => { const box = el("i"); box.style.background = color; return el("div", {}, box, label); }));
   if (!range) return;
   const n = colors.length, bar = el("div", { className: "bar" });
   bar.style.background = `linear-gradient(to top, ${colors.map((c, k) => `rgb(${c}) ${(100 * k) / n}% ${(100 * (k + 1)) / n}%`).join(", ")})`;
   legend.replaceChildren(el("b", {}, view.result.kind === "loads" ? data.unit : data.title), bar,
     el("div", { className: "ticks" }, [1, 0.75, 0.5, 0.25, 0].map((t) => el("span", {}, short(range[0] + t * (range[1] - range[0]))))));
+}
+
+const RATIO = "Utilisation ratio";
+
+// The legend for a picture of a view
+function legendOf({ result }) {
+  const { data, range, colors, kind } = result ?? {};
+  if (data?.legend) return { title: RATIO, rows: data.legend };
+  if (!range) return null;
+  const steps = colors.length > 20 ? 20 : colors.length, mark = Math.max(1, Math.round(steps / 5));
+  return { title: kind === "loads" ? data.unit : data.title, whole: true, rows: Array.from({ length: steps }, (_, k) => {
+    const at = 1 - (k + 0.5) / steps, edge = k === steps - 1 ? 0 : 1 - k / steps;
+    return [`rgb(${colors[Math.min(colors.length - 1, Math.floor(at * colors.length))]})`, k % mark === 0 || k === steps - 1 ? short(range[0] + edge * (range[1] - range[0])) : ""];
+  }) };
 }
 
 // --- the model and what stands around the views
@@ -250,13 +274,14 @@ const save = () => task("Saving…", async () => {
   model.dirty = false;
   showName();
 });
-const picture = () => active.picture(titleOf(active)).toBlob((blob) => download(blob, `${model.name}.png`));
+const picture = () => active.picture(titleOf(active), { legend: legendOf(active) }).toBlob((blob) => download(blob, `${model.name}.png`));
 
 // --- changes of the model, one after the other. The results belong to the model of before, so a locked model asks first.
 // The loads are not results: a view that shows them goes on, if their case is still there
 const LOADS = { kind: "loads", type: "all", direction: null, face: null, contours: false, values: true, corners: false, joint_loads: true };
 function withoutResults() {
   closeResults();
+  outdated(closeWindow);
   for (const v of views) if (v.display?.kind !== "loads" || !model.load_cases.includes(v.display.case)) v.display = null;
 }
 const again = async () => { for (const v of views) await show(v, v.display).catch((error) => { v.display = null; status(error.message, true); }); };
@@ -315,6 +340,16 @@ async function form(name, args = {}, then = null, done = changed) {
   return openForm({ ask, name, args, selection: () => selection, permit: name === "new" ? null : permit, done: (answer) => { done(answer); then?.(); } });
 }
 const formOf = (name, args) => () => form(name, args).catch((error) => say(NAME, `${error.message}.`));
+
+// Windows that leave the model as it is: a locked one stays locked
+const setting = (name, done = keptSettings, args = {}) => () => openForm({ ask, name, args, selection: () => selection, done }).catch((error) => say(NAME, `${error.message}.`));
+
+function keptSettings(answer) {
+  take(answer);
+  if (!model.design) withoutChecks();
+  status("");
+  refresh();
+}
 
 const newModel = async () => await discard() && form("new", {}, null, (answer) => opened("The new model", answer));
 
@@ -475,6 +510,10 @@ async function show(view, display) {
   }
   if (!display) return view.setResult(null);
   const { kind, component, step } = display;
+  if (kind === "design") {
+    const data = await ask("ratios");
+    return view.display === display ? view.setResult(kind, data) : undefined;
+  }
   if (kind === "loads" || kind === "reactions") {
     const names = view.names(), { kind: _, case: c, ...options } = display;
     const data = await ask(kind, c, ...(kind === "loads" ? [JSON.stringify(options)] : []), names);
@@ -565,6 +604,127 @@ const contourWindow = () => resultWindow("Display Shell Forces/Stresses", CONTOU
     el("div", {}, group("Component Type", el("div", { className: "column" }, radio("type", [["force", "Resultant Forces"], ["stress", "Shell Stresses", DESKTOP]], "force"))),
       group("Component", el("div", { className: "grid three" }, ["F", "M", "V"].map((letter) => el("div", { className: "column" }, radio("component", all.filter(([c]) => c[0] === letter), chosen))))))];
 });
+
+// --- member checks
+const DESIGN = { kind: "design" };
+function withoutChecks() {
+  outdated(closeWindow);
+  for (const v of views) if (v.display?.kind === "design") show(v, null);
+}
+
+async function startDesign() {
+  if (!model.declared) return form("declare_units", {}, startDesign);
+  if (!results()) {
+    if (!(await question(NAME, "No results yet. Run the analysis now?", [["Yes", true, true], ["No", false]]))) return undefined;
+    await run();
+    if (!results()) return undefined;
+  }
+  const chosen = selection.filter(([kind]) => kind === "frame").length || model.frames;
+  let warning = "";
+  await task(`Checking ${count(chosen, "frame")}…`, async () => {
+    const r = await ask("design", JSON.stringify(selection));
+    take(r);
+    outdated(closeWindow);
+    if (r.error) {
+      withoutChecks();
+      return say(NAME, `The design check could not be run: ${r.error}.`);
+    }
+    select(selection.filter(([kind]) => kind !== "frame"), false);      // the color of the selection would hide those of the ratios
+    for (const v of views) await show(v, DESIGN);
+    status(r.text);
+    warning = r.warning;
+    return undefined;
+  });
+  if (warning) say(NAME, warning);
+  return undefined;
+}
+
+const summary = () => task("Reading…", () => summaryWindow(ask, (frame) => { select([["frame", frame]]); }));
+const steelTable = () => { closeWindow(TABLES); showTables("Reinforcement"); };
+const saveDesign = async () => {
+  const kind = await question("Save Design Report", "Every check of every member with its clause.", [["Report to print (HTML)", "html", true], ["Data (JSON)", "json"], ["Cancel", null]]);
+  if (kind) await task("Writing…", async () => download(new Blob([await ask("design_report", kind)], { type: kind === "html" ? "text/html" : "application/json" }), `${model.name}_design.${kind}`));
+};
+
+// --- documents. The browser keeps the page setup, as the desktop program does on the computer
+let page = null;
+const kept = () => { try { return localStorage.getItem("rafistruct.page") ?? ""; } catch { return ""; } };
+async function setPage(stored) {
+  page = await ask("page_setup", stored);
+}
+const pageSetup = setting("page", ({ answer }) => {
+  page = answer.page;
+  try { localStorage.setItem("rafistruct.page", JSON.stringify(page)); } catch { /* not kept after this visit */ }
+});
+const TYPES = { pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+
+// The file that a function of engine.py makes
+async function saveAs(kind, name, call, ...args) {
+  const made = await askWith(kind, call, ...args);
+  download(new Blob([await ask("take_file")], { type: TYPES[kind] }), `${model.name}${name}.${kind}`);
+  if (made.pages) status(`${$("status").textContent} (${count(made.pages, "page")})`);
+}
+
+const toPdf = (title) => question(title, `${title}: ${page.paper}, ${page.landscape ? "landscape" : "portrait"} (File > Page Setup). To print it, open the PDF file.`, [["Save as PDF", true, true], ["Cancel", false]]);
+
+function pixels(canvas) {
+  const { width, height } = canvas;
+  return { width, height, data: new Uint8Array(canvas.getContext("2d").getImageData(0, 0, width, height).data.buffer) };
+}
+
+const printView = async () => {
+  const view = active;
+  if (await toPdf("Print View")) await task("Making the PDF file…", () => saveAs("pdf", "_view", "print_view", pixels(view.picture(titleOf(view), { paper: true, legend: legendOf(view) }))));
+};
+const tablesTo = (kind) => setting("tables", async ({ answer }) => {
+  const chosen = JSON.stringify(answer);
+  if (kind === "xlsx") await task("Making the Excel file…", () => saveAs(kind, "", "excel", chosen));
+  else if (await toPdf("Print Tables")) await task("Making the PDF file…", () => saveAs(kind, "_tables", "print_tables", chosen));
+}, { excel: kind === "xlsx" });
+
+// The whole model and its deformed shape, drawn outside the screen: the views stay as they are
+async function reportPictures() {
+  if (!views.length) return [];
+  const box = el("div", { className: "canvas" }), none = () => {};
+  Object.assign(box.style, { position: "fixed", left: "-9000px", top: "0", width: "1100px", height: "720px" });
+  document.body.append(box);
+  const view = new View(box, face, Object.fromEntries(Object.keys(events).map((k) => [k, none])), new Set());
+  try {
+    Object.assign(view.options, { grid: false, floors: false });
+    view.renderer.setPixelRatio(2);
+    view._resize();
+    view.setModel(model.geometry);
+    const out = [pixels(view.picture("", { paper: true }))], first = model.cases.find((c) => !c.envelope)?.name ?? model.modes[0];
+    if (first) {
+      const { kind, ...how } = DEFORMED;
+      view.setResult(kind, await ask("deformed", first, "U"), { ...how, limits: null, userScale: null });
+      out.push({ ...pixels(view.picture("", { paper: true, legend: legendOf(view) })), case: first, scale: view.result.scale });
+    }
+    return out;
+  } finally {
+    view.renderer.dispose();
+    view.renderer.forceContextLoss();
+    box.remove();
+  }
+}
+
+async function createReport() {
+  const { error } = await ask("check_report");
+  if (error) return say(NAME, `${error}.`);
+  if (!results()) {
+    const answer = await question(NAME, "There are no results. Run the analysis first? Without it the report has only the input data.", [["Yes", "run", true], ["No", "input"], ["Cancel", null]]);
+    if (!answer) return undefined;
+    if (answer === "run") {
+      await run();
+      if (!results()) return undefined;
+    }
+  }
+  const kind = await question("Create Report", "The calculation report. What it contains: File > Report Setup. Paper and title block: File > Page Setup.", [["PDF", "pdf", true], ["Word", "docx"], ["Cancel", null]]);
+  if (!kind) return undefined;
+  await task("Making the report…", async () => saveAs(kind, "_report", "calculation_report", kind, ...(await reportPictures())));
+  if (kind === "docx" && !$("status").classList.contains("bad")) say("Create Report", "To see the page numbers in the list of contents, right click the list in Word and choose Update Field.");
+  return undefined;
+}
 
 async function animate() {
   if (active.playing) active.stop();
@@ -741,6 +901,7 @@ async function info(view, object) {
     return infoBox(`Shell ${name}\n${section}, thickness ${thickness} ${length}${value}`);
   }
   infoBox(`Frame ${name}\n${g.frames[name].section}`);
+  if (drawn === "design" && !busy) return memberWindow(ask, name).catch((error) => status(error.message, true));
   if (drawn !== "diagram" || busy) return undefined;
   try {
     return infoBox(`${await ask("frame_value", view.display.case, view.display.component, name, object.x)}\n${g.frames[name].section}`);
@@ -859,6 +1020,10 @@ const COMMANDS = {
   a_log: [log, "model"], a_lock: [lock, "model", () => model?.locked ?? false],
   a_undeformed: [() => { closeWindow("Display Deformed Shape"); show(active, null); refresh(); }, "view"], a_deformed: [deformedWindow, "shape"], a_forces: [diagramWindow, "diagrams"],
   a_shellf: [contourWindow, "contours"], a_animate: [animate, "shape", () => active?.playing ?? false], a_tables: [() => { showTables(); $("table").focus(); }, "model"],
+  a_dset: [setting("design_settings"), "model"], a_dcheck: [startDesign, "frame"], a_dratio: [() => task("Drawing…", () => show(active, DESIGN)), "design"], a_dsum: [summary, "checks"],
+  a_dsteel: [steelTable, "steel"], a_dsave: [saveDesign, "checks"],
+  a_project: [setting("project"), "model"], a_page: [pageSetup, "ready"], a_print: [printView, "view"], a_print_tables: [tablesTo("pdf"), "model"], a_excel: [tablesTo("xlsx"), "model"],
+  a_report_setup: [setting("report_setup"), "model"], a_report: [createReport, "model"],
   a_help: [() => showWindow("How to use RafiStruct Web", $("guide").content.cloneNode(true), [["Close", null, true]], { resize: true }), ""],
   a_about: [() => showWindow("About RafiStruct Web", $("about").content.cloneNode(true), [["Close", null, true]], { modal: true }), ""],
 };
@@ -873,6 +1038,10 @@ function missing(key) {
   if (!model) return NO_MODEL;
   if (needs === "model") return "";
   if (needs === "undo" || needs === "redo") return model[needs] ? "" : `There is nothing to ${needs}`;
+  if (needs === "frame") return model.frames ? "" : "The model has no frames";
+  if (["design", "checks", "steel"].includes(needs) && !model.design) return "Run Design > Start Design Check first";
+  if (needs === "checks") return "";
+  if (needs === "steel") return model.design.steel ? "" : "The last design check has no concrete member with a reinforcement layout. Give it in Define > Frame Sections";
   const kind = { nodes: "node", frames: "frame", shells: "shell" }[needs];
   if (kind) return selection.some(([k]) => k === kind) ? "" : `Select ${needs} first`;
   if (["results", "shape", "diagrams", "contours"].includes(needs) && !results()) return NO_RESULTS;

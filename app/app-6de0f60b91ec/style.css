@@ -178,6 +178,7 @@ th { position: sticky; top: 0; background: var(--tabs); font-weight: 600; }
 .number { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* phone: one view, the Ribbon is moved sideways */
+.form .line > input.wide { width: 340px; }
 @media (max-width: 760px) {
   #menus, #tree, #draw, #pick, #units { display: none; }
   header h1 { display: none; }
@@ -196,7 +197,20 @@ th { position: sticky; top: 0; background: var(--tabs); font-weight: 600; }
   #info { left: 8px; bottom: 90px; }
   dialog { width: 98vw; }
   .form { min-width: 0; }
+  .form .line > input.wide { width: 100%; min-width: 0; flex: 1; }
+  .checks { min-width: 0; }
   #drawing { position: fixed; z-index: 5; inset: auto 0 0; width: auto; max-height: 42vh; background: var(--window); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgb(0 0 0 / 0.15); }
 }
 fieldset.long { max-height: 180px; overflow-y: auto; }
-.form .line > input.wide { width: 340px; }
+.checks { max-height: 320px; min-width: 200px; overflow: auto; padding: 4px 8px; background: #fff; border: 1px solid var(--line); }
+.checks b { display: block; margin-top: 4px; }
+.legend.bands { left: 10px; right: auto; top: 34px; height: auto; display: block; padding: 4px 8px; background: rgb(255 255 255 / 0.9); border: 1px solid #9AA8B8; }
+.bands i { display: inline-block; width: 16px; height: 11px; margin-right: 7px; }
+.report { width: min(720px, 90vw); height: 52vh; border: 1px solid var(--line); background: #fff; }
+.plot { display: block; width: min(720px, 90vw); background: #fff; border: 1px solid var(--line); }
+dialog.resize:has(#summary) { width: min(1120px, 96vw); }
+#summary th { cursor: pointer; }
+#summary td:last-child { white-space: normal; min-width: 260px; }
+.checks:empty::before { content: "none"; color: #586674; }
+#summary tbody tr { cursor: pointer; }
+#summary .fail { color: #B3261E; } #summary .pass { color: #14653A; } #summary .not { color: #8A5300; } #summary .needs { color: #6B3FA0; }

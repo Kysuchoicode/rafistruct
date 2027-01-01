@@ -93,7 +93,7 @@ export class View {
     this.redraw();
   }
 
-  // kind: "deformed", "diagram", "contour" or null (the model alone); data: the answer of engine.py; how: {userScale, limits, ...} of the result window, null where it says Automatic
+  // kind: "deformed", "diagram", "contour", "design", "loads", "reactions" or null (the model alone); data: the answer of engine.py; how: {userScale, limits, ...} of the result window, null where it says Automatic
   setResult(kind, data, how = {}) {
     this.stop();
     this.result = kind && { kind, data, ...how };
@@ -184,6 +184,7 @@ export class View {
       if (kind === "deformed") this._drawDeformed();
       if (kind === "diagram") this._drawDiagram();
       if (kind === "contour") this._drawContour();
+      if (kind === "design") this._drawRatios();
       if (kind === "loads" || kind === "reactions") this._drawLoads(kind);
       if (kind !== "deformed" && kind !== "diagram") this._drawAssigned();
       this._drawSelection();
@@ -324,14 +325,21 @@ export class View {
   }
 
   _drawElements(faded, solid, kind) {
-    const { options, seen } = this, by = (items, color) => Map.groupBy(items, color);
-    for (const [color, items] of faded ? [[COLOR.shadow, seen.frame]] : by(seen.frame, ([n]) => this._color("frame", n))) {
+    const { options, seen } = this, by = (items, color) => Map.groupBy(items, color), ratios = kind === "design" ? this.result.data.frames : null;
+    if (ratios) for (const items of by(seen.frame, ([n]) => `${ratios[n].color} ${ratios[n].wide}`).values()) {
+      const { color, wide } = ratios[items[0][0]];
+      // flat light, so that the colours are those of the legend
+      if (solid) this._mesh(this._solids(items.map(([n]) => n)), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+      this._lines(items.flatMap(([, P]) => P), color, wide ? 7 : 5);
+    }
+    else for (const [color, items] of faded ? [[COLOR.shadow, seen.frame]] : by(seen.frame, ([n]) => this._color("frame", n))) {
       if (solid) this._mesh(this._solids(items.map(([n]) => n)), new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, flatShading: true }));
       this._lines(items.flatMap(([, P]) => P), color, solid ? 1 : faded ? 2 : 3);
     }
     this._lines(seen.link.flatMap(([, P]) => P), faded ? COLOR.shadow : COLOR.links, faded ? 2 : 3);
     this._dots(seen.link.map(([, [a, b]]) => add(a, add(b, a, -1), 0.5)), faded ? COLOR.shadow : COLOR.links, 9);
     if (kind === "contour") return;
+    faded ||= Boolean(ratios);
     for (const [color, items] of faded ? [[COLOR.fadedShell, seen.shell]] : by(seen.shell, ([n]) => this._color("shell", n))) {
       const corners = items.flatMap(([, P]) => P);
       if (options.fill) this._mesh(corners, this._fill(color, faded ? 0.35 : 0.75), this._quads(items.length));
@@ -549,6 +557,14 @@ export class View {
     }
     for (const [kind, points] of Object.entries(fills)) this._mesh(points, this._fill(COLOR[kind], 0.55), this._quads(points.length / 4));
     this._lines(outline, COLOR.outline, 1.5);
+  }
+
+  // The ratio next to each checked frame; in the 3D view not for many frames, as in the desktop program
+  _drawRatios() {
+    const { frames } = this.result.data, at = this.seen.frame.filter(([n]) => frames[n].label);
+    this.result.data.notes = [];
+    if (this.axis === null && at.length > 200) this.result.data.notes = ["Ratios are written in plan and elevation views (too many frames in 3D)"];
+    else for (const [n, [a, b]] of at) this.labels.push({ p: add(a, add(b, a, -1), 0.5), text: frames[n].label, color: "#102030", dy: 0, weight: parseFloat(frames[n].label) || 10 });
   }
 
   _drawContour() {
@@ -770,13 +786,13 @@ export class View {
     ink.setLineDash([]);
   }
 
-  // The view as a picture: background, drawing, labels and title
-  picture(title) {
+  // The view as a picture: background (white for paper), drawing, labels, title, legend and notes. legend: [[color, text]] from the top; whole: its colors touch
+  picture(title, { paper = false, legend = null } = {}) {
     const canvas = document.createElement("canvas"), { width, height } = this.overlay, ink = canvas.getContext("2d"), ratio = this.renderer.getPixelRatio();
     Object.assign(canvas, { width, height });
     const ground = ink.createLinearGradient(0, height, 0, 0);
     ground.addColorStop(0, "#FFFFFF");
-    ground.addColorStop(1, "#E3EAF2");
+    ground.addColorStop(1, paper ? "#FFFFFF" : "#E3EAF2");
     ink.fillStyle = ground;
     ink.fillRect(0, 0, width, height);
     this.render();
@@ -785,6 +801,24 @@ export class View {
     ink.fillStyle = "#203040";
     ink.font = `${15 * ratio}px "Segoe UI", system-ui, sans-serif`;
     ink.fillText(title, 10 * ratio, 22 * ratio);
+    ink.scale(ratio, ratio);
+    ink.font = '12px "Segoe UI", system-ui, sans-serif';
+    (this.result?.data.notes ?? []).toReversed().forEach((t, k) => ink.fillText(t, this.width - 8 - ink.measureText(t).width, this.height - 10 - 15 * k));
+    if (!legend) return canvas;
+    const { title: head, rows, whole } = legend, high = whole ? 13 : 18, wide = Math.max(ink.measureText(head).width, ...rows.map(([, t]) => 26 + ink.measureText(t).width)) + 16;
+    ink.fillStyle = "#FFFFFF";
+    ink.strokeStyle = "#9AA8B8";
+    ink.fillRect(10, 36, wide, rows.length * high + 32);
+    ink.strokeRect(10, 36, wide, rows.length * high + 32);
+    ink.fillStyle = "#102030";
+    ink.fillText(head, 18, 52);
+    rows.forEach(([color, text], k) => {
+      const y = 60 + k * high;
+      ink.fillStyle = color;
+      ink.fillRect(18, y, 16, whole ? high : high - 5);
+      ink.fillStyle = "#102030";
+      ink.fillText(text, 42, y + 10);
+    });
     return canvas;
   }
 
