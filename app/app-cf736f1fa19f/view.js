@@ -6,16 +6,10 @@ import { LineSegments2 } from "./three/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "./three/lines/LineSegmentsGeometry.js";
 import { BOX_MODES, DRAW_MODES, Pen } from "./drawing.js";
 
-// Colors of the desktop program (gui/colors.py)
-const COLOR = {
-  points: "#33414F", frames: "#2F5D8A", links: "#7D3C98", restraints: "#2E9E4F", springs: "#8E44AD", shadow: "#B0B8C0", areas: "#9EC5E8",
-  areaEdges: "#7A8896", guides: "#9AA8B8", guideLabels: "#2F5D8A", positive: "#3A7BC8", negative: "#D9534F", outline: "#203040", text: "#102030", nodeLabels: "#33414F", frameLabels: "#1F4E79", shellLabels: "#14635A", assigned: "#8E1F5B", releases: "#17A2B8", releaseLabels: "#0B7285", offsets: "#1B1F24", floors: "#C0398B", constraints: "#0E8A7D",
-  loads: "#D35400", loadLabels: "#8B3A00", moments: "#8E44AD", reactions: "#C0392B", reactionLabels: "#8B1A10", fadedShell: "#E4E8EC", fadedNode: "#9AA4AE", selection: "#FFB000",
-};
 // The color map RdYlBu of ColorBrewer, from blue (smallest) to red (largest): shell forces
 const RDYLBU = ["#313695", "#4575b4", "#74add1", "#abd9e9", "#e0f3f8", "#ffffbf", "#fee090", "#fdae61", "#f46d43", "#d73027", "#a50026"]
   .map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
-const BANDS = 14, SMOOTH = 256;
+const SMOOTH = 256, CYCLE = 1600;          // colours of a continuous contour; milliseconds of a cycle of the animation
 
 // n colours [red, green, blue] of a map, from the smallest to the largest value
 function colors(map, n) {
@@ -39,13 +33,17 @@ export function short(v) {
 }
 
 export class View {
-  // style: {sections, shells, turbo} of interface.json. events: {activated(view), clicked(object), boxed(objects), info(object), hover(object, point, place),
+  // style: {turbo} of interface.json and looks: the colours and sizes that engine.py gives (forms_options.look), for the screen and for paper. events: {activated(view), clicked(object), boxed(objects), info(object), hover(object, point, place),
   // drawn(view), modeEnded()} and those of Pen in drawing.js. snaps: kinds of points that drawing takes
   constructor(element, style, events, snaps) {
     Object.assign(this, { element, style, events });
-    this.options = { nodes: false, frames: false, shells: false, links: false, grid: true, supports: true, showNodes: true, showFrames: true, showShells: true,
-      showLinks: true, springs: true, floors: true, releases: true, offsets: true, frame_axes: false, shell_axes: false, frame_modifiers: false, frame_limits: false,
-      frame_springs: false, shell_modifiers: false, shell_springs: false, extrude: false, fill: true, edges: true, colors: "sections" };
+    // as DisplayOptions of the desktop program (gui/display.py)
+    this.options = { joint_labels: false, joint_restraints: true, joint_springs: true, joint_diaphragms: true, joint_invisible: false, frame_labels: false, frame_sections: false,
+      frame_local_axes: false, frame_releases: true, frame_end_offsets: true, frame_modifiers: false, frame_limits: false, frame_springs: false, frames_visible: true, shell_labels: false,
+      shell_sections: false, shell_local_axes: false, shell_modifiers: false, shell_springs: false, shells_visible: true, link_labels: false, link_sections: false, links_visible: true,
+      grid: true, color_by: "sections", view_type: "standard", shrink: false, fill: true, edges: true };
+    this.paper = false;                         // drawn with the colours of the printer
+    this.limits = null;                         // [[lowest, highest] of X, Y, Z], null: no limit
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearAlpha(0);
@@ -70,10 +68,23 @@ export class View {
     this.scene.add(this.drawn, this.chosen);
     this.dot = dotTexture();
     this.pen = new Pen(this, snaps, events);
-    this.look("3D");
+    this.look_from("3D");
     this._mouse();
     new ResizeObserver(() => this._resize()).observe(element);
     this._resize();
+  }
+
+  // Colours, sizes and distances of the preferences
+  get look() {
+    return this.style.looks?.[`${this.paper ? "paper" : "screen"}${this.options.color_by === "white" ? "White" : ""}`];
+  }
+
+  get ink() {
+    return this.look.colors;
+  }
+
+  get symbol() {
+    return 0.022 * this.model.size * this.look.symbol;
   }
 
   // --- what is shown
@@ -83,6 +94,7 @@ export class View {
     this.result = null;
     if (!keep) {
       this.hidden = new Set();
+      this.limits = null;
       // the graphics card has 7 digits only: draw around the middle of the model
       this.middle = model.low.map((v, k) => (v + model.high[k]) / 2);
       this.level = Math.min(this.view === "XY" ? 1 : this.level, this.levels.length - 1);
@@ -135,7 +147,7 @@ export class View {
     }
     this.zooms = [];
     this.pen.cancel();
-    this.look(view);
+    this.look_from(view);
     this.redraw();
   }
 
@@ -145,10 +157,49 @@ export class View {
     this.redraw();
   }
 
-  _shown(points) {
+  // Do points lie in the plane of this window? far: objects may lie as far from it as the preferences allow
+  _inPlane(points, far = 0) {
     if (this.axis === null) return true;
-    const value = this.levels[this.level][0], small = 1e-5 * this.model.size;
-    return points.every((p) => Math.abs(p[this.axis] - value) <= small);
+    const value = this.levels[this.level][0], most = Math.max(far * (1 + 1e-9), 1e-5 * this.model.size);
+    return points.every((p) => Math.abs(p[this.axis] - value) <= most);
+  }
+
+  _inLimits(points) {
+    const small = 1e-5 * this.model.size;
+    return !this.limits || points.every((p) => this.limits.every(([a, b], k) => p[k] >= (a ?? -Infinity) - small && p[k] <= (b ?? Infinity) + small));
+  }
+
+  _shown(points) {
+    return this._inPlane(points, this.model.cut) && this._inLimits(points);
+  }
+
+  // The grid lines within the limits
+  get grid() {
+    const { grid, size } = this.model, { limits } = this;
+    if (!limits) return grid;
+    return Object.fromEntries(["x", "y", "z"].map((a, k) => [a, grid[a].filter(([v]) => v >= (limits[k][0] ?? -Infinity) - 1e-6 * size && v <= (limits[k][1] ?? Infinity) + 1e-6 * size)]));
+  }
+
+  // Lowest and highest corner of the model and its grid, cut at the limits
+  get bounds() {
+    const { low, high } = this.model, a = low.map((v, k) => Math.max(v, this.limits?.[k][0] ?? -Infinity)), b = high.map((v, k) => Math.min(v, this.limits?.[k][1] ?? Infinity));
+    return a.every((v, k) => v <= b[k]) ? [a, b] : [low, high];
+  }
+
+  setLimits(limits) {
+    this.limits = limits;
+    this.zooms = [];
+    this.redraw();
+    this.fit();
+  }
+
+  // The units of the model have changed: every length is multiplied by factor
+  converted(factor) {
+    this.middle = this.model.low.map((v, k) => (v + this.model.high[k]) / 2);
+    this.limits = this.limits?.map((pair) => pair.map((v) => (v === null ? null : v * factor))) ?? null;
+    this.zooms = [];
+    this.redraw();
+    this.fit();
   }
 
   // The objects in the plane that are not hidden: {nodes: [[name, point]], frames: [[name, [point, point]]], ...}
@@ -158,10 +209,10 @@ export class View {
     const take = (kind, table, points, on = true) => (on ? Object.keys(table).map((n) => [n, points(table[n])])
       .filter(([n, P]) => !this.hidden.has(key(kind, n)) && this._shown(P)) : []);
     this.seen = {
-      node: take("node", nodes, (p) => [p]).map(([n, [p]]) => [n, p]), frame: take("frame", frames, (f) => at(f.nodes), options.showFrames),
-      shell: take("shell", shells, (s) => at(s.nodes), options.showShells),
+      node: take("node", nodes, (p) => [p]).map(([n, [p]]) => [n, p]), frame: take("frame", frames, (f) => at(f.nodes), options.frames_visible),
+      shell: take("shell", shells, (s) => at(s.nodes), options.shells_visible),
       // a link to the ground is drawn below its node
-      link: take("link", links, at, options.showLinks).map(([n, P]) => [n, P.length > 1 ? P : [add(P[0], [0, 0, -0.05 * this.model.size]), P[0]]]),
+      link: take("link", links, at, options.links_visible).map(([n, P]) => [n, P.length > 1 ? P : [add(P[0], [0, 0, -0.05 * this.model.size]), P[0]]]),
     };
   }
 
@@ -187,6 +238,7 @@ export class View {
       if (kind === "design") this._drawRatios();
       if (kind === "loads" || kind === "reactions") this._drawLoads(kind);
       if (kind !== "deformed" && kind !== "diagram") this._drawAssigned();
+      if (this.axis === null) this._drawPlanes(this.events.planes() ?? []);
       this._drawSelection();
       this.pen.changed();
     }
@@ -198,12 +250,18 @@ export class View {
   play() {
     const start = performance.now();
     const step = (now) => {
-      this._phase(Math.sin(((now - start) / 1600) * 2 * Math.PI));
+      this._phase(this._factor(((now - start) / CYCLE) % 1));
       this.render();
       this.timer = requestAnimationFrame(step);
     };
     this.stop();
     this.timer = requestAnimationFrame(step);
+  }
+
+  // Factor on the displacements at a time from 0 to 1 of the cycle. increments: pictures in a quarter of it, as in the desktop program; 0: as many as the screen shows
+  _factor(time) {
+    const { increments, positive } = this.result ?? {}, n = Number(increments ?? 0), s = Math.sin((n ? Math.floor(time * 4 * n) / (4 * n) : time) * 2 * Math.PI);
+    return positive ? Math.abs(s) : s;
   }
 
   stop() {
@@ -233,7 +291,7 @@ export class View {
     if (!points.length) return null;
     const each = Array.isArray(color), geometry = new LineSegmentsGeometry().setPositions(points.flatMap((p) => this._in(p)));
     if (each) geometry.setColors(color.flat());
-    const material = new LineMaterial({ color: each ? "#ffffff" : color, vertexColors: each, linewidth: width, transparent: opacity < 1, opacity });
+    const material = new LineMaterial({ color: each ? "#ffffff" : color, vertexColors: each, linewidth: width * this.look.line, transparent: opacity < 1, opacity });
     const lines = new LineSegments2(geometry, material);
     lines.frustumCulled = false;
     group.add(lines);
@@ -275,18 +333,22 @@ export class View {
   }
 
   _color(kind, name) {
-    const { frames, shells, sections, shell_sections: slabs } = this.model, by = this.options.colors;
-    if (by === "white") return kind === "frame" ? "#202020" : "#F4F4F4";
-    if (by === "objects") return kind === "frame" ? COLOR.frames : COLOR.areas;
-    const list = kind === "frame" ? this.style.sections : this.style.shells, object = (kind === "frame" ? frames : shells)[name];
+    const { frames, shells, sections, shell_sections: slabs } = this.model, by = this.options.color_by;
+    if (by === "white") return kind === "shell" ? this.ink.whiteShell : this.ink.whiteFrame;
+    if (by === "objects") return kind === "frame" ? this.ink.frames : this.ink.areas;
+    const look = this.look, list = kind === "frame" ? look.sections : look.shells, object = (kind === "frame" ? frames : shells)[name];
+    if (by === "groups") {
+      const group = this.model.groups[kind][name];
+      return group === undefined ? this.ink.noGroup : look.sections[group % look.sections.length];
+    }
     return list[(by === "materials" ? object.material : (kind === "frame" ? sections : slabs).indexOf(object.section)) % list.length];
   }
 
   // Grid lines: in the 3D view at every level, with labels at the lowest; in a plane with its own two directions
   _drawGrid() {
-    const { x, y, z } = this.model.grid, out = 0.06 * this.model.size, lines = [], axis = this.axis;
+    const { x, y, z } = this.grid, out = 0.06 * this.model.size, lines = [], axis = this.axis;
     if (!x.length || !y.length || !z.length) return;
-    const label = (p, text) => this.labels.push({ p, text, color: COLOR.guideLabels, box: true });
+    const label = (p, text) => this.labels.push({ p, text, color: "#2F5D8A", box: true });
     const first = (g) => g[0][0], last = (g) => g.at(-1)[0];
     if (axis === null) {
       for (const [h] of z) {
@@ -307,44 +369,90 @@ export class View {
         label(at(first(A) - out, b), text);
       }
     }
-    this._lines(lines, COLOR.guides, 1, { opacity: axis === null ? 0.55 : 0.9 });
+    this._lines(lines, this.look.colors.guides, 1, { opacity: axis === null ? 0.55 : 0.9 });
+  }
+
+  // Show Bounding Plane: [axis, coordinate] of the plans and elevations that are open
+  _drawPlanes(planes) {
+    const [low, high] = this.bounds, room = 0.04 * Math.hypot(...low.map((v, k) => high[k] - v)), small = low.map((v) => v - room), large = high.map((v) => v + room);
+    for (const [axis, value] of planes) {
+      const [u] = [0, 1, 2].filter((k) => k !== axis), a = small.with(axis, value), c = large.with(axis, value), corners = [a, a.with(u, c[u]), c, c.with(u, a[u])];
+      this._mesh(corners, this._fill(this.ink.plane, 0.08), this._quads(1)).renderOrder = 1;
+      this._lines(this._edges(corners), this.ink.plane, 2);
+    }
   }
 
   _drawModel(faded) {
     const { supports } = this.model, kind = this.result?.kind, { options, seen } = this;
-    const solid = options.extrude && !faded;
+    const solid = options.view_type === "extrude" && !faded;
     if (kind !== "deformed" || this.result.shadow) this._drawElements(faded, solid, kind);
-    const joints = options.showNodes && (kind !== "deformed" || this.result.shadow) ? seen.node.map(([, p]) => p) : [];
-    this._dots(joints, faded ? COLOR.fadedNode : COLOR.points, seen.node.length < 150 ? 9 : 7);
+    const joints = !options.joint_invisible && (kind !== "deformed" || this.result.shadow) ? seen.node.map(([, p]) => p) : [];
+    this._dots(joints, faded ? this.ink.fadedNode : this.ink.points, seen.node.length < 150 ? 9 : 7);
     this._drawSupports(supports);
     const middle = (P) => P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]);
-    if (options.nodes) for (const [n, p] of seen.node) this.labels.push({ p, text: n, color: COLOR.nodeLabels, dy: -10 });
-    for (const [kindOf, on, color] of [["frame", options.frames, COLOR.frameLabels], ["shell", options.shells, COLOR.shellLabels], ["link", options.links, COLOR.links]]) {
-      if (on) for (const [n, P] of seen[kindOf]) this.labels.push({ p: middle(P), text: n, color, dy: 0 });
+    if (options.joint_labels) for (const [n, p] of seen.node) this.labels.push({ p, text: n, color: this.ink.nodeLabels, dy: -10 });
+    const { frames, shells, link_names: links } = this.model;
+    for (const [kindOf, name, color] of [["frame", (n) => frames[n].section, this.ink.frameLabels], ["shell", (n) => shells[n].section, this.ink.shellLabels], ["link", (n) => links[n], this.ink.linkLabels]]) {
+      const [on, named] = [options[`${kindOf}_labels`], options[`${kindOf}_sections`]];
+      if (on || named) for (const [n, P] of seen[kindOf]) this.labels.push({ p: middle(P), text: [on && n, named && name(n)].filter(Boolean).join(" "), color, dy: 0 });
     }
   }
 
+  // A line, or the corners of a shell, after Shrink Objects
+  _shrunk(P) {
+    if (!this.options.shrink) return P;
+    const middle = P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]);
+    return P.map((p) => add(middle, add(p, middle, -1), this.look.shrink));
+  }
+
   _drawElements(faded, solid, kind) {
-    const { options, seen } = this, by = (items, color) => Map.groupBy(items, color), ratios = kind === "design" ? this.result.data.frames : null;
+    const { options, seen, look, ink } = this, by = (items, color) => Map.groupBy(items, color), ratios = kind === "design" ? this.result.data.frames : null;
+    const see = (color, opacity, flat) => ({ color, side: THREE.DoubleSide, transparent: opacity < 1, opacity, ...(flat ? { flatShading: true } : {}) });
+    const body = (items, material) => {
+      const names = items.map(([n]) => n);
+      if (options.fill) this._mesh(this._solids(names), material);
+      if (options.edges || !options.fill) this._lines(names.flatMap((n) => this._outlines(n)), options.fill ? ink.frame_edges : material.color.getStyle(), 1);
+    };
     if (ratios) for (const items of by(seen.frame, ([n]) => `${ratios[n].color} ${ratios[n].wide}`).values()) {
       const { color, wide } = ratios[items[0][0]];
       // flat light, so that the colours are those of the legend
-      if (solid) this._mesh(this._solids(items.map(([n]) => n)), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
-      this._lines(items.flatMap(([, P]) => P), color, wide ? 7 : 5);
+      if (solid) body(items, new THREE.MeshBasicMaterial(see(color, 1)));
+      this._lines(items.flatMap(([, P]) => this._shrunk(P)), color, wide ? 7 : 5);
     }
-    else for (const [color, items] of faded ? [[COLOR.shadow, seen.frame]] : by(seen.frame, ([n]) => this._color("frame", n))) {
-      if (solid) this._mesh(this._solids(items.map(([n]) => n)), new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide, flatShading: true }));
-      this._lines(items.flatMap(([, P]) => P), color, solid ? 1 : faded ? 2 : 3);
+    else for (const [color, items] of faded ? [[ink.shadow, seen.frame]] : by(seen.frame, ([n]) => this._color("frame", n))) {
+      if (solid) body(items, new THREE.MeshLambertMaterial(see(color, look.opacity.line, true)));
+      this._lines(items.flatMap(([, P]) => this._shrunk(P)), color, solid ? 1 : faded ? 2 : 3, { opacity: look.opacity.line });
     }
-    this._lines(seen.link.flatMap(([, P]) => P), faded ? COLOR.shadow : COLOR.links, faded ? 2 : 3);
-    this._dots(seen.link.map(([, [a, b]]) => add(a, add(b, a, -1), 0.5)), faded ? COLOR.shadow : COLOR.links, 9);
+    const link = faded ? ink.shadow : options.color_by === "white" ? ink.whiteFrame : ink.links;
+    this._lines(seen.link.flatMap(([, P]) => P), link, faded ? 2 : 3, { opacity: look.opacity.line });
+    this._dots(seen.link.map(([, [a, b]]) => add(a, add(b, a, -1), 0.5)), link, 9);
     if (kind === "contour") return;
-    faded ||= Boolean(ratios);
-    for (const [color, items] of faded ? [[COLOR.fadedShell, seen.shell]] : by(seen.shell, ([n]) => this._color("shell", n))) {
-      const corners = items.flatMap(([, P]) => P);
-      if (options.fill) this._mesh(corners, this._fill(color, faded ? 0.35 : 0.75), this._quads(items.length));
-      if (options.edges || !options.fill) this._lines(this._edges(corners), faded ? COLOR.shadow : COLOR.areaEdges, 1);
+    faded ||= Boolean(ratios) || kind === "loads";
+    for (const [color, items] of faded ? [[ink.fadedShell, seen.shell]] : by(seen.shell, ([n]) => this._color("shell", n))) {
+      const thick = solid && !faded, parts = items.map(([n, P]) => [n, this._shrunk(P)]), corners = parts.flatMap(([n, P]) => (thick ? this._slab(n, P) : P));
+      if (options.fill) this._mesh(corners, thick ? new THREE.MeshLambertMaterial(see(color, look.opacity.solid, true)) : this._fill(color, faded ? 0.35 : look.opacity.area), this._quads(corners.length / 4));
+      if (options.edges || !options.fill) this._lines(this._edges(corners), options.fill ? (faded ? ink.shadow : ink.area_edges) : color, 1);
     }
+  }
+
+  // The six faces of a shell with its thickness
+  _slab(name, P) {
+    const [a, b] = [add(P[2], P[0], -1), add(P[3], P[1], -1)], n = new THREE.Vector3(...a).cross(new THREE.Vector3(...b)).normalize().toArray(), t = this.model.shells[name].thickness / 2;
+    const [top, low] = [t, -t].map((f) => P.map((p) => add(p, n, f)));
+    return [...top, ...low, ...[0, 1, 2, 3].flatMap((k) => [low[k], low[(k + 1) % 4], top[(k + 1) % 4], top[k]])];
+  }
+
+  // A point of the body of a frame after Shrink Objects: nearer to the middle, along the frame only
+  _along(name) {
+    if (!this.options.shrink) return (p) => p;
+    const [a, b] = this.model.frames[name].nodes.map((n) => this.model.nodes[n]), d = add(b, a, -1), long = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], middle = add(a, d, 0.5), less = this.look.shrink - 1;
+    return (p) => { const q = add(p, middle, -1); return add(p, d, (less * (q[0] * d[0] + q[1] * d[1] + q[2] * d[2])) / long); };
+  }
+
+  // The edges of the body of a frame, two points for each
+  _outlines(name) {
+    const at = this._along(name);
+    return this.model.frames[name].solids.flatMap(({ points, faces }) => faces.flatMap((face) => face.flatMap((i, k) => [at(points[i]), at(points[face[(k + 1) % face.length]])])));
   }
 
   _quads(n) {
@@ -359,7 +467,7 @@ export class View {
   _solids(names) {
     const out = [];
     for (const n of names) for (const { points, faces } of this.model.frames[n].solids) for (const face of faces) {
-      const P = face.map((i) => points[i]);
+      const at = this._along(n), P = face.map((i) => at(points[i]));
       if (P.length === 4) {
         out.push(...QUAD.map((i) => P[i]));
         continue;
@@ -374,18 +482,18 @@ export class View {
   }
 
   _drawSupports(supports) {
-    const s = 0.022 * this.model.size;
+    const s = this.symbol;
     const shapes = {
       fixed: () => [new THREE.BoxGeometry(2.2 * s, 2.2 * s, 0.6 * s), -0.5 * s], roller: () => [new THREE.SphereGeometry(0.6 * s, 16, 12), -0.6 * s],
       pinned: () => [new THREE.ConeGeometry(0.9 * s, 1.5 * s, 16).rotateX(Math.PI / 2), -0.75 * s],
       spring: () => [new THREE.SphereGeometry(0.45 * s, 16, 12), -0.45 * s],
     };
-    const springs = new Set(this.options.springs ? this.model.springs : []);
+    const springs = new Set(this.options.joint_springs ? this.model.springs : []);
     for (const [kind, shape] of Object.entries(shapes)) {
-      const names = this.seen.node.map(([n]) => n).filter((n) => (kind === "spring" ? springs.has(n) : this.options.supports && supports[n] === kind));
+      const names = this.seen.node.map(([n]) => n).filter((n) => (kind === "spring" ? springs.has(n) : this.options.joint_restraints && supports[n] === kind));
       if (!names.length) continue;
       const [geometry, down] = shape();
-      const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color: kind === "spring" ? COLOR.springs : COLOR.restraints }), names.length);
+      const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color: kind === "spring" ? this.ink.springs : this.ink.restraints }), names.length);
       names.forEach((n, k) => {
         const [x, y, z] = this._in(this.model.nodes[n]);
         mesh.setMatrixAt(k, new THREE.Matrix4().makeTranslation(x, y, z + down));
@@ -422,14 +530,14 @@ export class View {
 
   // The loads of a case, or the reactions: numbers, arrows and texts of engine.py
   _drawLoads(kind) {
-    const { data } = this.result, loads = kind === "loads", s = 0.022 * this.model.size;
+    const { data } = this.result, loads = kind === "loads", s = this.symbol;
     if (loads && data.names === this.names()) this._drawLoadContours(data.contours);
-    this._arrows(data.starts, data.arrows, loads ? COLOR.loads : COLOR.reactions, 0.3, 0.1, loads ? 0.03 : 0.035);
+    this._arrows(data.starts, data.arrows, loads ? this.ink.loads : this.ink.reactions, 0.3, 0.1, loads ? 0.03 : 0.035);
     if (loads) {
-      this._lines(data.lines.flatMap((P) => P.slice(1).flatMap((p, k) => [P[k], p])), COLOR.loads, 1.5);
-      this._symbols(data.moments, new THREE.RingGeometry(0.9 * s, 1.3 * s, 24).rotateX(Math.PI / 2), COLOR.moments);
+      this._lines(data.lines.flatMap((P) => P.slice(1).flatMap((p, k) => [P[k], p])), this.ink.loads, 1.5);
+      this._symbols(data.moments, new THREE.RingGeometry(0.9 * s, 1.3 * s, 24).rotateX(Math.PI / 2), this.ink.moments);
     }
-    const color = loads ? (this.result.range ? "#101010" : COLOR.loadLabels) : COLOR.reactionLabels;
+    const color = loads ? (this.result.range ? this.ink.contourLabels : this.ink.loadLabels) : this.ink.reactionLabels;
     for (const [p, text] of data.labels) this.labels.push({ p, text, color, dy: 0 });
   }
 
@@ -437,31 +545,31 @@ export class View {
     const names = Object.keys(contours);
     if (!names.length) return;
     const place = this._range(names.flatMap((n) => contours[n]), this.result.limits), corners = names.flatMap((n) => this._corners(n));
-    this._mesh(corners, this._palette(RDYLBU).material, this._quads(names.length), names.flatMap((n) => contours[n]).flatMap((v) => [place(v), 0.5]));
+    this._mesh(corners, this._palette("shell_contours").material, this._quads(names.length), names.flatMap((n) => contours[n]).flatMap((v) => [place(v), 0.5]));
     if (this.options.edges) this._lines(this._edges(corners), "#666666", 0.7);
   }
 
   // What Display > Assigned to the Model shows
   _drawAssigned() {
-    const { options, seen, model } = this, { assigned, axes } = model, s = 0.022 * model.size;
+    const { options, seen, model } = this, { assigned, axes } = model, s = this.symbol;
     const frames = new Set(seen.frame.map(([n]) => n)), nodes = new Map(seen.node), of = (table) => Object.keys(table).filter((n) => frames.has(n)).flatMap((n) => table[n]);
-    if (options.offsets) this._lines(of(assigned.offsets), COLOR.offsets, 7);
-    if (options.releases) {
+    if (options.frame_end_offsets) this._lines(of(assigned.offsets), this.ink.offsets, 7);
+    if (options.frame_releases) {
       const marks = of(assigned.releases);
-      this._symbols(marks.map(([p]) => p), new THREE.SphereGeometry(0.35 * s, 12, 8), COLOR.releases);
-      if (marks.length <= 30) for (const [p, text] of marks) this.labels.push({ p: add(p, [0, 0, 0.8 * s]), text, color: COLOR.releaseLabels, dy: 0 });
+      this._symbols(marks.map(([p]) => p), new THREE.SphereGeometry(0.35 * s, 12, 8), this.ink.releases);
+      if (marks.length <= 30) for (const [p, text] of marks) this.labels.push({ p: add(p, [0, 0, 0.8 * s]), text, color: this.ink.releaseLabels, dy: 0 });
     }
-    if (options.floors) {
+    if (options.joint_diaphragms) {
       const star = (names) => { const P = names.map((n) => nodes.get(n)), c = P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]); return P.flatMap((p) => [c, p]); };
       const whole = (names) => names.length && names.every((n) => nodes.has(n));
-      this._lines(assigned.floors.filter((f) => whole(f.nodes)).flatMap((f) => star(f.ends)), COLOR.floors, 1);
-      this._lines(assigned.constraints.filter(whole).flatMap(star), COLOR.constraints, 2);
+      this._lines(assigned.floors.filter((f) => whole(f.nodes)).flatMap((f) => star(f.ends)), this.ink.floors, 1);
+      this._lines(assigned.constraints.filter(whole).flatMap(star), this.ink.constraints, 2);
     }
-    const shown = axes ? [...(options.frame_axes ? seen.frame.map(([n]) => axes.frame[n]) : []), ...(options.shell_axes ? seen.shell.map(([n]) => axes.shell[n]) : [])] : [];
-    ["#D62728", "#2CA02C", "#1F5FD0"].forEach((color, k) => this._arrows(shown.map(([c]) => c), shown.map(([, R, long]) => R[k].map((v) => v * long)), color, 0.25, 0.08, 0.03));
+    const shown = axes ? [...(options.frame_local_axes ? seen.frame.map(([n]) => axes.frame[n]) : []), ...(options.shell_local_axes ? seen.shell.map(([n]) => axes.shell[n]) : [])] : [];
+    [this.ink.axis1, this.ink.axis2, this.ink.axis3].forEach((color, k) => this._arrows(shown.map(([c]) => c), shown.map(([, R, long]) => R[k].map((v) => v * long)), color, 0.25, 0.08, 0.03));
     for (const kind of ["frame", "shell"]) for (const [n, P] of seen[kind]) {
       const own = assigned.texts[kind][n], text = own && Object.keys(own).filter((o) => options[o]).map((o) => own[o]).join(", ");
-      if (text) this.labels.push({ p: add(P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]), [0, 0, -0.8 * s]), text, color: COLOR.assigned, dy: 0 });
+      if (text) this.labels.push({ p: add(P.reduce((a, p) => add(a, p, 1 / P.length), [0, 0, 0]), [0, 0, -0.8 * s]), text, color: this.ink.assigned, dy: 0 });
     }
   }
 
@@ -477,8 +585,9 @@ export class View {
   }
 
   // The colours of the values, for the drawing and for the bar
-  _palette(map) {
-    const list = colors(map, this.result.continuous ? SMOOTH : BANDS);
+  _palette(key) {
+    const { own, steps } = this.look.contours[key], map = own ? steps : key === "contours" ? this.style.turbo : RDYLBU;
+    const list = this.result.continuous ? colors(map, SMOOTH) : steps;
     this.result.colors = list;
     const texture = new THREE.DataTexture(new Uint8Array(list.flatMap((c) => [...c, 255])), list.length, 1);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -494,7 +603,7 @@ export class View {
     const moves = [...frames.flatMap((f) => f.moved), ...[...shellNodes, ...this.seen.node.map(([n]) => n)].map((n) => data.nodes[n])];
     const scale = this.result.scale = this.result.userScale ?? data.scale * this._share(data.largest, moves.map((u) => Math.hypot(...u)));
     const place = this._range([...frames.flatMap((f) => f.values), ...shellNodes.map((n) => data.values[n])], limits);
-    const palette = this._palette(this.style.turbo);
+    const palette = this._palette("contours");
     if (!contours) this.result.range = null;
     const color = (v) => {
       const c = new THREE.Color().setRGB(...palette.at(place(v)).map((x) => x / 255), THREE.SRGBColorSpace);
@@ -504,15 +613,15 @@ export class View {
     const line = (factor) => frames.flatMap((f) => pairs(f.base.map((p, k) => add(p, f.moved[k], factor))));
     const corner = (factor) => shellNodes.map((n) => add(nodes[n], data.nodes[n], factor));
     const follow = (geometry, points) => this.moving.push((t) => geometry.setPositions(points(t * scale).flatMap((p) => this._in(p))));
-    const lines = this._lines(line(scale), contours ? frames.flatMap((f) => pairs(f.values.map(color))) : COLOR.frames, 4);
+    const lines = this._lines(line(scale), contours ? frames.flatMap((f) => pairs(f.values.map(color))) : C.frames, 4);
     if (lines) follow(lines.geometry, line);
     const moved = (dots, points) => dots && this.moving.push((t) => {
       dots.geometry.attributes.position.array.set(points(t * scale).flatMap((p) => this._in(p)));
       dots.geometry.attributes.position.needsUpdate = true;
     });
     const joints = (factor) => this.seen.node.map(([n, p]) => add(p, data.nodes[n], factor));
-    if (this.options.showNodes) moved(this._dots(joints(scale), COLOR.points, 7), joints);
-    const mesh = this._mesh(corner(scale), contours ? palette.material : this._fill(COLOR.areas, 0.75), this._quads(this.seen.shell.length),
+    if (!this.options.joint_invisible) moved(this._dots(joints(scale), this.ink.points, 7), joints);
+    const mesh = this._mesh(corner(scale), contours ? palette.material : this._fill(this.ink.areas, this.look.opacity.area), this._quads(this.seen.shell.length),
       shellNodes.flatMap((n) => [place(data.values[n]), 0.5]));
     if (!mesh) return;
     moved(mesh, corner);
@@ -528,15 +637,17 @@ export class View {
   // style: "fill" or "outline"; step: "both" curves of an envelope, "max" or "min"
   _drawDiagram() {
     const { data, values: show, step, style } = this.result, fills = { positive: [], negative: [] }, outline = [], small = 1e-6 * data.largest;
-    const seen = this.seen.frame.flatMap(([n]) => data.frames[n].values.flat());
+    const frames = this.seen.frame.filter(([n]) => data.frames[n]), seen = frames.flatMap(([n]) => data.frames[n].values.flat()), banded = [];
+    const without = this.seen.frame.map(([n]) => n).filter((n) => !data.frames[n]);
+    data.notes = without.length ? [`${data.title}: not available for ${without.length} frames without a diagram (${without.slice(0, 4).join(", ")}${without.length > 4 ? " ..." : ""}): no such point, or no dimensions of the section`] : [];
     const scale = this.result.scale = this.result.userScale === null ? this._share(data.largest, seen) : this.result.userScale / data.scale;
-    for (const [name] of this.seen.frame) {
+    for (const [name] of frames) {
       const f = data.frames[name], shown = new Set(), direction = f.directions[this.view];
       const label = (curve, k) => {
         const v = used[curve][k], text = v.toFixed(6);
         if (Math.abs(v) <= small || shown.has(text)) return;
         shown.add(text);
-        this.labels.push({ p: curves[curve][k], text: short(v), color: COLOR.text, dy: 0, weight: Math.abs(v) });
+        this.labels.push({ p: curves[curve][k], text: short(v), color: this.ink.values, dy: 0, weight: Math.abs(v) });
       };
       const used = f.values.length < 2 || step === "both" ? f.values : [f.values[step === "max" ? 0 : 1]];
       const curves = used.map((values) => f.base.map((p, k) => add(p, direction, scale * values[k])));
@@ -545,7 +656,8 @@ export class View {
         this.diagrams.push({ name, x: f.x, base: f.base, curve });
         for (let k = 0; k + 1 < curve.length; k++) {
           const quad = [f.base[k], f.base[k + 1], curve[k + 1], curve[k]];
-          if (style !== "outline") fills[values[k] + values[k + 1] >= 0 ? "positive" : "negative"].push(...quad);
+          if (style === "contours") banded.push([quad, [values[k], values[k + 1], values[k + 1], values[k]]]);
+          else if (style !== "outline") fills[values[k] + values[k + 1] >= 0 ? "positive" : "negative"].push(...quad);
           outline.push(curve[k], curve[k + 1]);
         }
         outline.push(f.base[0], curve[0], f.base.at(-1), curve.at(-1));
@@ -555,8 +667,12 @@ export class View {
       for (const [, c, k] of [all.at(-1), all[0]]) label(c, k);
       for (const k of [0, f.x.length - 1]) used.forEach((_, c) => label(c, k));
     }
-    for (const [kind, points] of Object.entries(fills)) this._mesh(points, this._fill(COLOR[kind], 0.55), this._quads(points.length / 4));
-    this._lines(outline, COLOR.outline, 1.5);
+    if (banded.length) {
+      const values = banded.flatMap(([, v]) => v), place = this._range(values, null);
+      this._mesh(banded.flatMap(([quad]) => quad), this._palette("contours").material, this._quads(banded.length), values.flatMap((v) => [place(v), 0.5]));
+    }
+    for (const [kind, points] of Object.entries(fills)) this._mesh(points, this._fill(this.ink[kind], this.look.opacity.diagram), this._quads(points.length / 4));
+    this._lines(outline, this.ink.outline, 1.5);
   }
 
   // The ratio next to each checked frame; in the 3D view not for many frames, as in the desktop program
@@ -564,13 +680,20 @@ export class View {
     const { frames } = this.result.data, at = this.seen.frame.filter(([n]) => frames[n].label);
     this.result.data.notes = [];
     if (this.axis === null && at.length > 200) this.result.data.notes = ["Ratios are written in plan and elevation views (too many frames in 3D)"];
-    else for (const [n, [a, b]] of at) this.labels.push({ p: add(a, add(b, a, -1), 0.5), text: frames[n].label, color: "#102030", dy: 0, weight: parseFloat(frames[n].label) || 10 });
+    else for (const [n, [a, b]] of at) this.labels.push({ p: add(a, add(b, a, -1), 0.5), text: frames[n].label, color: this.ink.ratioLabels, dy: 0, weight: parseFloat(frames[n].label) || 10 });
   }
 
   _drawContour() {
     const { data, limits } = this.result, names = this.seen.shell.map(([n]) => n);
-    const values = names.flatMap((s) => data.shells[s]), place = this._range(values, limits), corners = names.flatMap((s) => this._corners(s));
-    this._mesh(corners, this._palette(RDYLBU).material, this._quads(names.length), values.flatMap((v) => [place(v), 0.5]));
+    const values = names.flatMap((s) => data.shells[s]), place = this._range(values, limits), { shells } = this.model;
+    let corners = names.flatMap((s) => this._corners(s));
+    data.notes = [];
+    if (data.nodes && names.length) {                       // on the deformed shape
+      const moves = names.flatMap((s) => shells[s].nodes.map((n) => data.nodes[n])), scale = this.result.scale = data.scale * this._share(data.largest, moves.map((u) => Math.hypot(...u)));
+      corners = corners.map((p, k) => add(p, moves[k], scale));
+      data.notes = [`On the deformed shape, scale x${Number(scale.toPrecision(3))}`];
+    }
+    this._mesh(corners, this._palette("shell_contours").material, this._quads(names.length), values.flatMap((v) => [place(v), 0.5]));
     if (this.options.edges) this._lines(this._edges(corners), "#666666", 0.7);
   }
 
@@ -578,11 +701,11 @@ export class View {
     clear(this.chosen);
     if (!this.model) return;
     const of = (kind) => this.seen[kind].filter(([n]) => this.selection.has(key(kind, n))).map(([, p]) => p), group = this.chosen;
-    this._lines([...of("frame"), ...of("link")].flat(), COLOR.selection, 6, { group });
+    this._lines([...of("frame"), ...of("link")].flat(), this.ink.selection, 6, { group });
     const shells = of("shell").flat();
-    this._mesh(shells, this._fill(COLOR.selection, 0.55), this._quads(shells.length / 4), null, group);
-    this._lines(this._edges(shells), "#B07A00", 1.5, { group });
-    this._dots(of("node"), COLOR.selection, 15, group);
+    this._mesh(shells, this._fill(this.ink.selection, this.look.opacity.selection), this._quads(shells.length / 4), null, group);
+    this._lines(this._edges(shells), this.ink.selectionEdge, 1.5, { group });
+    this._dots(of("node"), this.ink.selection, 15, group);
   }
 
   // --- camera: what it looks at, from where, and half the height that it sees there
@@ -590,7 +713,7 @@ export class View {
     return this.cameras[this.axis === null];
   }
 
-  look(view) {
+  look_from(view) {
     this.eye = { to: new THREE.Vector3(), from: new THREE.Vector3(...DIRECTION[view]).normalize(), up: view === "XY" ? [0, 1, 0] : [0, 0, 1], half: 1 };
     this.fit();
   }
@@ -598,7 +721,7 @@ export class View {
   // The whole model in the window, in the direction it is seen now: the sphere around it, as VTK does
   fit() {
     if (!this.model) return;
-    const { low, high } = this.model, out = this.options.grid ? 0.06 * this.model.size : 0;
+    const [low, high] = this.bounds, out = this.options.grid ? 0.06 * this.model.size : 0;
     // the labels of the grid stand before the lines of the lowest values, in a plane at its ends
     const edge = this.axis === null ? [[out, out, 0], [0, 0, 0]] : [[0, 1, 2].map((k) => (k === this.axis ? 0 : out)), [0, 1, 2].map((k) => (k === this.axis ? 0 : out))];
     const a = low.map((v, k) => v - edge[0][k]), b = high.map((v, k) => v + edge[1][k]);
@@ -620,12 +743,31 @@ export class View {
   // Bring points to the middle, large enough to see; the 3D view if they are not in this plane
   lookAt(points) {
     if (!points.length) return;
-    if (!this._shown(points)) this.setView("3D");
+    if (!this._inPlane(points, this.model.cut)) this.setView("3D");
     this.rememberZoom();
     const end = (f) => [0, 1, 2].map((k) => points.reduce((v, p) => f(v, p[k]), points[0][k])), [low, high] = [end(Math.min), end(Math.max)];
     const half = Math.max(1.5 * Math.hypot(...low.map((v, k) => high[k] - v)), 0.15 * this.model.size) / 2, c = low.map((v, k) => (v + high[k]) / 2);
     this._see(c.map((v) => v - half), c.map((v) => v + half), 1);
     this.render();
+  }
+
+  // The camera as the desktop program keeps it in a saved view: place, point that it looks at, direction up, half the height that it sees, angle
+  get seen_now() {
+    const { to, from, up, half } = this.eye, focus = to.toArray().map((v, k) => v + this.middle[k]), far = this.axis === null ? half / Math.tan((ANGLE / 2) * (Math.PI / 180)) : 2 * this.model.size;
+    return { view: this.view, position: add(focus, from.toArray(), far), focus, up, scale: half, angle: ANGLE, level: this.levels[this.level][0], limits: this.limits, options: this.options };
+  }
+
+  // saved: the same from engine.py, with the number of the grid line as level
+  showSaved({ view, position, focus, scale, angle, parallel, level, limits, options }) {
+    Object.assign(this, { view, level, limits, hidden: new Set() });
+    Object.assign(this.options, options);
+    this.zooms = [];
+    this.pen.cancel();
+    this.look_from(view);
+    const from = new THREE.Vector3(...add(position, focus, -1)), far = from.length();
+    Object.assign(this.eye, { to: new THREE.Vector3(...this._in(focus)), half: parallel ? scale : far * Math.tan((angle / 2) * (Math.PI / 180)) });
+    if (view === "3D" && far > 0) this.eye.from = from.normalize();
+    this.redraw();
   }
 
   rememberZoom() {
@@ -733,6 +875,7 @@ export class View {
 
   setMode(mode) {
     this.mode = mode;
+    this.measured = null;
     this.pen.cancel();
   }
 
@@ -744,35 +887,37 @@ export class View {
     ink.setTransform(ratio, 0, 0, ratio, 0, 0);
     ink.clearRect(0, 0, this.width, this.height);
     if (!this.model) return;
-    ink.font = '12px "Segoe UI", system-ui, sans-serif';
+    const size = 12 * this.look.font, high = Math.round(size);
+    ink.font = `${size}px "Segoe UI", system-ui, sans-serif`;
     ink.textAlign = "center";
     ink.textBaseline = "middle";
     ink.lineWidth = 3;
-    ink.strokeStyle = "rgba(255,255,255,0.85)";
+    ink.strokeStyle = `${this.look.ground[0]}D9`;
     // A label that would cover another one is left out, the largest values come first. Zoom in to see the others.
     const taken = new Set();
     if (!this.playing) for (const { p, text, color, dy } of this.labels.filter((l) => !l.box).sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))) {
       const [x, y] = this.screen(p);
       if (x < 0 || y < 0 || x > this.width || y > this.height) continue;
       const rows = text.split("\n"), half = Math.max(...rows.map((t) => ink.measureText(t).width)) / 2 + 2, cells = [];
-      for (let i = Math.floor((x - half) / 8); i <= (x + half) / 8; i++) for (let j = 0; j <= rows.length; j++) cells.push(`${i},${Math.floor((y + dy - 6) / 12) + j}`);
+      for (let i = Math.floor((x - half) / 8); i <= (x + half) / 8; i++) for (let j = 0; j <= rows.length; j++) cells.push(`${i},${Math.floor((y + dy - high / 2) / high) + j}`);
       if (cells.some((c) => taken.has(c))) continue;
       cells.forEach((c) => taken.add(c));
       ink.fillStyle = color;
       rows.forEach((t, k) => {
-        ink.strokeText(t, x, y + dy + 12 * k);
-        ink.fillText(t, x, y + dy + 12 * k);
+        ink.strokeText(t, x, y + dy + high * k);
+        ink.fillText(t, x, y + dy + high * k);
       });
     }
     for (const { p, text, color } of this.labels.filter((l) => l.box)) {
       const [x, y] = this.screen(p), half = ink.measureText(text).width / 2 + 4;
       ink.fillStyle = "rgba(255,255,255,0.9)";
       ink.beginPath();
-      ink.roundRect(x - half, y - 9, 2 * half, 17, 3);
+      ink.roundRect(x - half, y - size * 0.75, 2 * half, size * 1.4, 3);
       ink.fill();
       ink.fillStyle = color;
       ink.fillText(text, x, y);
     }
+    if (this.measured) this._measure(ink, size);
     this._axes(ink);
     if (this.seen) this.pen.paint(ink);
     if (!this.band) return;
@@ -786,20 +931,46 @@ export class View {
     ink.setLineDash([]);
   }
 
-  // The view as a picture: background (white for paper), drawing, labels, title, legend and notes. legend: [[color, text]] from the top; whole: its colors touch
-  picture(title, { paper = false, legend = null } = {}) {
+  // What Measure has found, at the lower right
+  _measure(ink, size) {
+    ink.textAlign = "right";
+    ink.fillStyle = this.ink.measured;
+    this.measured.toReversed().forEach((t, k) => {
+      ink.strokeText(t, this.width - 10, this.height - 14 - 1.35 * size * k);
+      ink.fillText(t, this.width - 10, this.height - 14 - 1.35 * size * k);
+    });
+    ink.textAlign = "center";
+  }
+
+  // Draw something on paper: with the colours and lines of the printer. Afterwards the view is as before
+  printed(work, data = null) {
+    const { result } = this;
+    this.paper = true;
+    if (data) this.result = { ...result, data };
+    try {
+      this.redraw();
+      return work();
+    } finally {
+      this.paper = false;
+      this.result = result;
+      this.redraw();
+    }
+  }
+
+  // The view as a picture: background, drawing, labels, title, legend and notes. legend: [[color, text]] from the top; whole: its colors touch
+  picture(title, { legend = null } = {}) {
     const canvas = document.createElement("canvas"), { width, height } = this.overlay, ink = canvas.getContext("2d"), ratio = this.renderer.getPixelRatio();
     Object.assign(canvas, { width, height });
     const ground = ink.createLinearGradient(0, height, 0, 0);
-    ground.addColorStop(0, "#FFFFFF");
-    ground.addColorStop(1, paper ? "#FFFFFF" : "#E3EAF2");
+    ground.addColorStop(0, this.look.ground[0]);
+    ground.addColorStop(1, this.look.ground[1]);
     ink.fillStyle = ground;
     ink.fillRect(0, 0, width, height);
     this.render();
     ink.drawImage(this.renderer.domElement, 0, 0);
     ink.drawImage(this.overlay, 0, 0);
-    ink.fillStyle = "#203040";
-    ink.font = `${15 * ratio}px "Segoe UI", system-ui, sans-serif`;
+    ink.fillStyle = this.ink.title;
+    ink.font = `${15 * ratio * this.look.title}px "Segoe UI", system-ui, sans-serif`;
     ink.fillText(title, 10 * ratio, 22 * ratio);
     ink.scale(ratio, ratio);
     ink.font = '12px "Segoe UI", system-ui, sans-serif';
@@ -844,7 +1015,7 @@ export class View {
         ink.lineTo(x - 6 * u + 3 * w, y - 6 * w - 3 * u);
       }
       ink.fill();
-      ink.fillStyle = "#000000";
+      ink.fillStyle = this.ink.axes;
       if (long < 0.05) ink.fillText(name, x0 + 7, y0 - 8);
       else ink.fillText(name, x + 9 * (v.x / long) + 2, y - 9 * (v.y / long));
     }
@@ -870,7 +1041,7 @@ export class View {
         return;
       }
       const left = { select: "box", zoom: "box", rotate: "turn" }[this.mode] ?? (BOX_MODES.includes(this.mode) ? "box" : "none");
-      const held = this.mode === "reshape" && e.button === 0 && this.model ? this._nodeAt(x, y, touch ? 20 : 9) : null;
+      const held = this.mode === "reshape" && e.button === 0 && this.model ? this._nodeAt(x, y, touch ? 20 : this.look.pick + 1) : null;
       if (held) this.pen.grab(held);
       if (left === "turn" && e.button === 0 && this.axis !== null) this.setView("3D");
       down = { x, y, button: e.button, touch, moved: false, does: held ? "drag" : this.mode === "zoom" && e.button === 0 ? "box"
@@ -921,12 +1092,12 @@ export class View {
         return this.events.boxed(this.objectsIn(press.x, press.y, x, y));
       }
       const draws = DRAW_MODES.includes(this.mode);
-      if (draws && press.button === 0) return this.pen.click(x, y, press.touch ? 28 : undefined);
+      if (draws && press.button === 0) return this.pen.click(x, y, (press.touch ? 2 : 1) * this.look.snap);
       if (press.button === 2 && this.mode !== "select") {                 // ends what is drawn, then the command
         if (this.pen.finish()) return undefined;
         return this.pen.busy ? this.pen.cancel() : this.events.modeEnded();
       }
-      const object = this.objectAt(x, y, press.touch ? 16 : 8);
+      const object = this.objectAt(x, y, press.touch ? 16 : this.look.pick);
       if (press.button === 2 || press.touch) this.events.info(this, object);
       if (press.button === 0 && this.mode === "select") this.events.clicked(object);
       return undefined;
@@ -956,7 +1127,7 @@ export class View {
   objectsIn(x1, y1, x2, y2) {
     const cross = x2 < x1, [xa, xb] = [Math.min(x1, x2), Math.max(x1, x2)], [ya, yb] = [Math.min(y1, y2), Math.max(y1, y2)], out = [];
     const inside = (p) => { const [x, y] = this.screen(p); return x >= xa && x <= xb && y >= ya && y <= yb; };
-    for (const kind of this.options.showNodes ? ["node", "frame", "shell", "link"] : ["frame", "shell", "link"]) for (const [name, place] of this.seen[kind]) {
+    for (const kind of !this.options.joint_invisible ? ["node", "frame", "shell", "link"] : ["frame", "shell", "link"]) for (const [name, place] of this.seen[kind]) {
       const P = kind === "node" ? [place] : place;
       const sides = P.length < 2 ? [] : P.slice(P.length > 2 ? 0 : 1).map((p, k) => (P.length > 2 ? [p, P[(k + 1) % P.length]] : [P[0], p]));
       const hit = !cross || P.length < 2 ? P.every(inside) : sides.some(([a, b]) => Array.from({ length: 9 }, (_, k) => add(a, add(b, a, -1), k / 8)).some(inside))
@@ -984,7 +1155,7 @@ export class View {
     const at = [x, y], { nodes, shells } = this.model, diagram = this.result?.kind === "diagram";
     const S = new Map(), screen = (n) => S.get(n) ?? S.set(n, this.screen(nodes[n])).get(n);
     let best = null, limit = radius;
-    if (this.options.showNodes) for (const [name] of this.seen.node) {
+    if (!this.options.joint_invisible) for (const [name] of this.seen.node) {
       const p = screen(name), d = Math.hypot(p[0] - x, p[1] - y);
       if (d < limit) [best, limit] = [{ kind: "node", name }, d];
     }

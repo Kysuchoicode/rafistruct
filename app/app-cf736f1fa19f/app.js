@@ -4,7 +4,8 @@ import { Commands, Ribbon, check, choice, closePopup, closeWindow, el, group, me
 import { memberWindow, outdated, summaryWindow } from "./design.js";
 import { DRAW_MODES, SNAPS } from "./drawing.js";
 import { editTables } from "./edit_tables.js";
-import { definitionList, openForm } from "./forms.js";
+import { definitionList, help, openForm } from "./forms.js";
+import { Properties, addTips, keep, kept, namedViews, unitsMenu } from "./options.js";
 import { View, short } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +39,7 @@ worker.onmessage = ({ data }) => {
     ready = true;
     for (const e of [document, $("about").content]) e.querySelectorAll(".version").forEach((v) => { v.textContent = data.ready; });
     progress("Ready. The first step is a model:");
-    setPage(kept()).catch((error) => status(error.message, true));
+    Promise.all([ask("preferences", kept("preferences")).then(takeLooks), setPage(kept("page"))]).catch((error) => status(error.message, true));
     return status("Ready");
   }
   const { resolve, reject } = waiting.get(data.id);
@@ -88,11 +89,12 @@ const frames = [...document.querySelectorAll("#views .view")];
 const events = {
   activated: activate, clicked: toggle, info, hover,
   boxed: (objects) => select([...selection, ...objects]),
-  drawn: (view) => { titles(view); follow(view); },
+  drawn: (view) => { titles(view); follow(view); if (bounding && view.view !== "3D") planesChanged(); },
   modeEnded: () => setMode("select"),
-  draw, say: (text) => status(text), crossings: (names) => ask("crossing_points", JSON.stringify(names)),
+  draw, say: (text) => status(text), crossings: (names) => ask("crossing_points", JSON.stringify(names)), planes, measure,
 };
 const snaps = new Set(["points", "middles", "crossings"]);
+let bounding = false;                       // Show Bounding Plane
 let views = [];
 try {
   views = frames.map((f) => new View(f.querySelector(".canvas"), face, events, snaps));
@@ -104,6 +106,21 @@ let active = views[0], mode = "select", two = true;
 const narrow = matchMedia("(max-width: 760px)");
 const shown = () => views.filter((v, k) => k === 0 || (two && !narrow.matches));
 
+// Show Bounding Plane: [axis, coordinate] of the plans and elevations that are open
+function planes() {
+  return bounding ? shown().filter((v) => v.axis !== null && v.model).map((v) => [v.axis, v.levels[v.level][0]]) : [];
+}
+const planesChanged = () => { for (const v of views) if (v.view === "3D" && v.model) v.redraw(); };
+
+// Measure: a click was added to the points
+async function measure(view, points) {
+  const text = await ask("measure", JSON.stringify(points));
+  if (view.pen.points !== points || !text.length) return;
+  view.measured = text;
+  view.render();
+  status(text[0]);
+}
+
 function activate(view) {
   if (active === view) return;
   active = view;
@@ -111,6 +128,7 @@ function activate(view) {
 }
 
 function setMode(name) {
+  if (mode === "measure" && name !== mode) status("");
   mode = name;
   for (const v of views) v.setMode(name);
   $("views").dataset.mode = DRAW_MODES.includes(name) ? "draw" : name;
@@ -127,6 +145,7 @@ function showTwo(on) {
 
 function arrange() {
   frames[1].hidden = shown().length < 2;
+  if (bounding) planesChanged();
   for (const v of shown()) if (v.late) { v.late = false; show(v, v.display ?? null); }
 }
 narrow.onchange = arrange;
@@ -143,19 +162,22 @@ function titleOf(view) {
   const { kind, data } = view.result ?? {};
   if (kind === "design") text += `   |   Design ratios: ${data.title}`;
   else if (kind) {
-    const c = view.display.case, k = model.modes.indexOf(c), unit = data.unit ? `, ${data.unit}` : "";
-    text += `   |   ${{ deformed: "Deformed shape", diagram: "Frame forces", contour: "Shell forces", loads: "Loads", reactions: "Reactions" }[kind]}: ${c}`;
+    const c = view.display.case, what = view.display.type === "stress" ? "stresses" : "forces", k = model.modes.indexOf(c), unit = data.unit ? `, ${data.unit}` : "";
+    text += `   |   ${{ deformed: "Deformed shape", diagram: `Frame ${what}`, contour: `Shell ${what}`, loads: "Loads", reactions: "Reactions" }[kind]}: ${c}`;
     if (k >= 0) text += `, T = ${Number(model.periods[k].toPrecision(4))} s`;
     if (kind === "loads" || kind === "reactions") text += data.title && `  (${data.title})`;
     else text += kind === "deformed" ? `  (scale x${Number(view.result.scale.toPrecision(3))})` : `  (${data.title}${unit})`;
   }
-  return view.hidden.size ? `${text}   |   Part of the model` : text;
+  return view.hidden.size || view.limits ? `${text}   |   Part of the model` : text;
 }
 
 function titles(view) {
   const place = frames[views.indexOf(view)];
-  if (!place) return;
+  if (!place || !view.look) return;         // no looks: Python has not started
   const [title, legend, notes] = [".title", ".legend", ".notes"].map((c) => place.querySelector(c)), { data, range, colors } = view.result ?? {};
+  const { ground, colors: ink, title: size } = view.look;
+  place.style.background = `linear-gradient(to top, ${ground[0]}, ${ground[1]})`;
+  for (const [name, value] of [["--ink", ink.title], ["--note", ink.notes], ["--loads", ink.loadLabels], ["--size", size]]) place.style.setProperty(name, value);
   title.textContent = model ? titleOf(view) : "";
   notes.textContent = [data?.self_weight, ...(data?.notes ?? [])].filter(Boolean).join("\n");
   if (data?.note) title.append(el("small", {}, data.note));
@@ -165,7 +187,7 @@ function titles(view) {
   if (!range) return;
   const n = colors.length, bar = el("div", { className: "bar" });
   bar.style.background = `linear-gradient(to top, ${colors.map((c, k) => `rgb(${c}) ${(100 * k) / n}% ${(100 * (k + 1)) / n}%`).join(", ")})`;
-  legend.replaceChildren(el("b", {}, view.result.kind === "loads" ? data.unit : data.title), bar,
+  legend.replaceChildren(el("b", {}, view.result.kind === "loads" ? data.unit : data.short ?? data.title), bar,
     el("div", { className: "ticks" }, [1, 0.75, 0.5, 0.25, 0].map((t) => el("span", {}, short(range[0] + t * (range[1] - range[0]))))));
 }
 
@@ -177,7 +199,7 @@ function legendOf({ result }) {
   if (data?.legend) return { title: RATIO, rows: data.legend };
   if (!range) return null;
   const steps = colors.length > 20 ? 20 : colors.length, mark = Math.max(1, Math.round(steps / 5));
-  return { title: kind === "loads" ? data.unit : data.title, whole: true, rows: Array.from({ length: steps }, (_, k) => {
+  return { title: kind === "loads" ? data.unit : data.short ?? data.title, whole: true, rows: Array.from({ length: steps }, (_, k) => {
     const at = 1 - (k + 0.5) / steps, edge = k === steps - 1 ? 0 : 1 - k / steps;
     return [`rgb(${colors[Math.min(colors.length - 1, Math.floor(at * colors.length))]})`, k % mark === 0 || k === steps - 1 ? short(range[0] + edge * (range[1] - range[0])) : ""];
   }) };
@@ -199,6 +221,28 @@ function take(answer) {
   list.replaceChildren(...model.messages.map((m) => el("li", { className: m.kind }, m.objects.length ? el("button", { onclick: () => pick(m.objects) }, m.text) : m.text)));
   if (!model.messages.length) list.append(el("li", {}, "No messages"));
   if (windowOf(TABLES)) showTables();
+  showProperties();
+}
+
+// The colours and sizes of Options > Preferences, Dimensions/Tolerances and Set Colors
+function takeLooks(answer) {
+  face.looks = answer.looks;
+  face.gray = answer.gray;
+  document.body.classList.toggle("dark", answer.dark);
+  if (!model) return;
+  take(answer);
+  for (const v of views) v.setModel(model.geometry, true);
+}
+
+async function keptLooks({ answer }) {
+  keep("preferences", answer.prefs);
+  if (answer.by_objects !== undefined) for (const v of views) {
+    if (answer.by_objects) v.options.color_by = "objects";
+    else if (v.options.color_by === "objects") v.options.color_by = "sections";
+  }
+  takeLooks(answer);
+  await task("Drawing…", again);
+  refresh();
 }
 
 function showName() {
@@ -277,7 +321,19 @@ const save = () => task("Saving…", async () => {
   model.dirty = false;
   showName();
 });
-const picture = () => active.picture(titleOf(active), { legend: legendOf(active) }).toBlob((blob) => download(blob, `${model.name}.png`));
+const pictureOf = (view) => view.picture(titleOf(view), { legend: legendOf(view) });
+const picture = () => pictureOf(active).toBlob((blob) => download(blob, `${model.name}.png`));
+
+async function copyPicture() {
+  const canvas = pictureOf(active);
+  try {
+    // the promise inside: Safari copies only in the same moment as the click
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": new Promise((done) => { canvas.toBlob(done); }) })]);
+    status(`Copied the view (${canvas.width} x ${canvas.height} pixels)`);
+  } catch {
+    status("This browser does not let the page copy a picture. Use File > Save View as Picture", true);
+  }
+}
 
 // --- changes of the model, one after the other. The results belong to the model of before, so a locked model asks first.
 // The loads are not results: a view that shows them goes on, if their case is still there
@@ -303,6 +359,7 @@ async function permit() {
 }
 
 function changed(answer) {
+  const { metre, units, declared } = model;
   take(answer);
   withoutResults();
   // after an assignment of loads the view shows them all
@@ -315,6 +372,13 @@ function changed(answer) {
     v.hidden = new Set(hiddenIn(v).filter(exists).map((o) => o.join(" ")));
     v.selection = new Set(selection.map((o) => o.join(" ")));
     v.setModel(model.geometry, true);
+  }
+  // other units, also after Undo: every coordinate has changed
+  if (declared && model.declared && units !== model.units) {
+    const factor = model.metre / metre;
+    for (const key of ["size", "x", "y", "z", "spacing"]) if (Number(tool[key])) tool[key] = String(Number((tool[key] * factor).toPrecision(12)));
+    for (const v of views) v.converted(factor);
+    showTool();
   }
   info(null);
   status(answer.said ? `${answer.said}.` : "");
@@ -363,6 +427,28 @@ const define = (kind) => () => definitionList({ ask, kind, open: form,
     if (!answer.error) changed(answer);
     return answer.error ?? "";
   } });
+
+// --- units of the model
+async function changeUnits(units) {
+  let answer = null;
+  await task("Changing the units…", async () => {
+    answer = await ask("change_units", JSON.stringify(units), JSON.stringify(selection));
+    await changed(answer);
+  });
+  if (answer?.again) {
+    await run();
+    if (results()) status(`${answer.said}.`);
+  }
+}
+const showUnits = () => (model ? unitsMenu({ ask, commands, button: $("units"), change: changeUnits, declare: () => form("declare_units") }).catch((error) => status(error.message, true)) : undefined);
+const savedViews = () => namedViews({ ask, title: NAME, view: () => active, changed: () => { model.dirty = true; showName(); }, shown: (view) => { refresh(); axes(); arrange(); return show(view, view.display); } })
+  .catch((error) => say(NAME, error.message));
+
+function limits() {
+  const view = active;
+  openForm({ ask, name: "view_limits", args: { limits: view.limits }, selection: () => selection,
+    done: ({ answer }) => { for (const v of answer.all ? views : [view]) v.setLimits(answer.limits); } }).catch((error) => say(NAME, `${error.message}.`));
+}
 
 // --- exchange files
 const choose = (accept, then) => () => el("input", { type: "file", accept, onchange: (e) => { if (e.target.files[0]) then(e.target.files[0]); } }).click();
@@ -422,6 +508,7 @@ const TOOLS = {                             // title, fields, what to do
   link1: ["Draw 1-Joint Link", ["link"], "Click the joint that the link connects to the ground."],
   link2: ["Draw 2-Joint Link", ["link"], "Click the two ends."],
   reshape: ["Reshape", [], "Drag a node to its new place."],
+  measure: ["Measure", [], "Click points in turn: the distance between the last two, the length of the whole line, the angle and the enclosed area. Right click or Esc starts again."],
 };
 
 function showTool() {
@@ -454,6 +541,12 @@ const drawing = (name) => async () => {
   setMode(name);
   status(`${TOOLS[name][0]}: ${TOOLS[name][2][0].toLowerCase()}${TOOLS[name][2].slice(1)}`);
 };
+
+// Measuring changes nothing: a locked model stays locked
+function measuring() {
+  setMode(mode === "measure" ? "select" : "measure");
+  if (mode === "measure") status(`Measure: ${TOOLS.measure[2][0].toLowerCase()}${TOOLS.measure[2].slice(1)}`);
+}
 
 // What the mouse has drawn in the active view
 function draw(what, data) {
@@ -544,9 +637,12 @@ const textWindow = (title, text) => { showWindow(title, el("pre", {}, text), [["
   ["Close", null, true]], { resize: true }); };
 
 // --- results in a view. display: {kind, case, component, ...}, what the window of the results has
-const DEFORMED = { kind: "deformed", component: "U", scaling: "auto", scale: 1, shadow: true, contours: true, continuous: true, range: "auto", low: 0, high: 1 };
-const DIAGRAM = { kind: "diagram", component: "M3", step: "both", scaling: "auto", scale: 1, style: "fill", values: true };
-const CONTOUR = { kind: "contour", component: "M11", step: "max", averaging: "all", continuous: false, range: "auto", low: 0, high: 1 };
+const DEFORMED = { kind: "deformed", component: "U", scaling: "auto", scale: 1, shadow: true, cubic: true, increments: 0, positive: false, contours: true, continuous: true, range: "auto", low: 0, high: 1 };
+const DIAGRAM = { kind: "diagram", type: "force", component: "M3", stress_component: "S11", point: "maxmin", step: "both", scaling: "auto", scale: 1, style: "fill", values: true };
+const CONTOUR = { kind: "contour", type: "force", component: "M11", stress_component: "S11", face: "top", step: "max", averaging: "all", groups: [], deformed: false, continuous: false, range: "auto", low: 0, high: 1 };
+const componentOf = (display) => (display.type === "stress" ? display.stress_component : display.component);
+// The stress of a diagram, for engine.diagram and engine.frame_value; "": a force
+const stressOf = ({ type, point, step, case: c }) => (type === "stress" ? JSON.stringify({ point: /^\d+$/.test(point) ? Number(point) : point, step: envelope(c) ? step : "both" }) : "");
 
 async function show(view, display) {
   view.display = display;
@@ -555,7 +651,7 @@ async function show(view, display) {
     return view.setResult(null);
   }
   if (!display) return view.setResult(null);
-  const { kind, component, step } = display;
+  const { kind, step } = display;
   if (kind === "design") {
     const data = await ask("ratios");
     return view.display === display ? view.setResult(kind, data) : undefined;
@@ -566,7 +662,9 @@ async function show(view, display) {
     return view.display === display ? view.setResult(kind, { ...data, names }, { limits: data.range, continuous: false }) : undefined;
   }
   const own = { ...display, limits: display.range === "user" ? [display.low, display.high] : null, userScale: display.scaling === "user" ? display.scale : null };
-  const data = await ask({ deformed: "deformed", diagram: "diagram", contour: "contour" }[kind], display.case, component, ...(kind === "contour" ? [step, display.averaging] : []));
+  const more = { deformed: () => [display.cubic], diagram: () => [stressOf(display)],
+    contour: () => [step, display.averaging, JSON.stringify({ stress: display.type === "stress", top: display.face === "top", groups: display.groups, deformed: display.deformed && !envelope(display.case) })] };
+  const data = await ask(kind, display.case, componentOf(display), ...more[kind]());
   delete own.kind;
   return view.setResult(kind, data, own);
 }
@@ -594,17 +692,25 @@ function resultWindow(title, defaults, content) {
     box.append(el("div", { className: "reset" }, el("button", { type: "button", onclick: () => box.replaceWith(build(start(defaults))) }, "Reset Form to Default Values"),
       el("button", { type: "button", onclick: () => box.replaceWith(build(start(same ?? defaults))) }, "Reset Form to Current Window Settings")));
     // another case or kind of scaling changes what can be chosen
-    box.onchange = (e) => { if (["case", "scaling", "range", "mode"].includes(e.target.name)) { const name = e.target.name; const next = build(collect()); box.replaceWith(next); next.querySelector(`[name=${name}]`)?.focus(); } };
+    addTips(ask, { deformed: "DeformedDialog", diagram: "FrameDialog", contour: "ShellDialog" }[defaults.kind], box).catch(() => {});
+    box.onchange = (e) => { if (["case", "scaling", "range", "mode", "type", "averaging", "stress_component"].includes(e.target.name)) {
+      const { name } = e.target, next = build({ ...collect(), ...(name === "type" && defaults.kind === "diagram" ? { scaling: "auto" } : {}) });       // a scale for forces does not fit stresses
+      box.replaceWith(next);
+      (next.querySelector(`[name=${name}]:checked`) ?? next.querySelector(`[name=${name}]`))?.focus();
+    } };
     return box;
   };
   const collect = () => {
-    const values = { ...defaults, ...read(windowOf(title).querySelector("form")) };
+    const form = windowOf(title).querySelector("form"), values = { ...defaults, ...read(form) };
+    if (defaults.groups) values.groups = [...form.querySelectorAll("[data-group]:checked")].map((e) => e.dataset.group);
     if (values.mode && model.modes.includes(values.case)) values.case = model.modes[Math.min(model.modes.length, Math.max(1, values.mode)) - 1];
     return values;
   };
   const apply = () => {
     const values = collect();
+    if (values.averaging === "groups" && !values.groups.length) { say(title, "Stress averaging over groups: choose at least one group with shells."); return false; }
     task(defaults.kind === "contour" ? "Drawing… (many shells take a while)" : "Drawing…", () => show(shown().includes(view) ? view : active, values));
+    return undefined;
   };
   showWindow(title, build(start(same ?? defaults)), [["OK", apply, true], ["Close", null], ["Apply", () => { apply(); return false; }]]);
 }
@@ -624,32 +730,54 @@ const deformedWindow = () => resultWindow("Display Deformed Shape", DEFORMED, (v
       group("Contour Options", check("contours", "Draw Contours on Objects", v.contours),
         row("Contour Component", choice("component", [["U", "Resultant"], ["Ux", "Ux"], ["Uy", "Uy"], ["Uz", "Uz"]], v.component)),
         check("continuous", "Show Continuous Contours", v.continuous), ...rangeFields(v))),
-    el("div", {}, group("Options", el("div", { className: "row" }, check("shadow", "Wire Shadow", v.shadow), check("", "Cubic Curve", true, DESKTOP))),
-      group("Animation Controls", row("Cyclic Increments", el("select", { disabled: true, title: DESKTOP }, el("option", {}, "Smooth"))), check("", "Positive Only", false, DESKTOP),
+    el("div", {}, group("Options", el("div", { className: "row" }, check("shadow", "Wire Shadow", v.shadow), check("cubic", "Cubic Curve", v.cubic))),
+      group("Animation Controls", row("Cyclic Increments", choice("increments", [["0", "Smooth"], ...[1, 2, 3, 5, 6, 9, 15, 30].map((n) => [String(n), `${n} (${90 / n} degrees)`])], String(v.increments))),
+        check("positive", "Positive Only", v.positive),
         el("button", { type: "button", onclick: animate }, "Start Animation")))];
 });
 
 const envelope = (c) => model.cases.find((x) => x.name === c)?.envelope ?? false;
 const COMPONENTS = [["P", "Axial Force (P)"], ["V2", "Shear 2-2 (V2)"], ["V3", "Shear 3-3 (V3)"], ["T", "Torsion (T)"], ["M2", "Moment 2-2 (M2)"], ["M3", "Moment 3-3 (M3)"]];
 
-const diagramWindow = () => resultWindow("Display Frame Forces/Stresses", DIAGRAM, (v, cases) => [el("div", {}, caseGroup(v, cases),
-  group("Multivalued Options", el("div", { className: "row" }, radio("step", [["both", "Envelope (Max and Min)"], ["max", "Max"], ["min", "Min"]], v.step, envelope(v.case) ? "" : "For envelopes"))),
-  group("Display Type", el("div", { className: "row" }, radio("type", [["force", "Force"], ["stress", "Stress", DESKTOP]], "force"))),
-  group("Component", el("div", { className: "grid two" }, radio("component", COMPONENTS, v.component))), scaleGroup("Scaling for Diagram", v),
-  group("Options for Diagram", el("div", { className: "row" }, radio("style", [["fill", "Fill Diagram"], ["contours", "Fill Diagram Contours", DESKTOP], ["outline", "Outline Only"]], v.style)),
-    check("values", "Show Values", v.values)))]);
+const NOT_TOGETHER = "Not for an envelope: the largest and smallest forces do not act together";
+const STRESS_TIPS = { S11: "Axial stress", S12: "Shear stress along axis 2", S13: "Shear stress along axis 3", SMax: "Largest principal stress", SMin: "Smallest principal stress", SVM: "Von Mises stress" };
+// [name, text, why it cannot be chosen] of the components; the chosen one, or the first if the case does not have it
+const components = (list, env, text = (c) => c) => list.map((c) => [c.name, text(c.name), env && !c.envelope ? NOT_TOGETHER : ""]);
+const chosenOf = (list, name, first) => (list.some(([c, , no]) => c === name && !no) ? name : first);
 
-const contourWindow = () => resultWindow("Display Shell Forces/Stresses", CONTOUR, (v, cases) => {
-  const env = envelope(v.case), all = model.shell_forces.map((c) => [c.name, c.name, env && !c.envelope ? "Not for an envelope: the largest and smallest forces do not act together" : ""]);
-  const chosen = all.find(([c, , no]) => c === v.component && !no) ? v.component : "M11";
-  return [
-    el("div", {}, caseGroup(v, cases), group("Multivalued Options", el("div", { className: "row" }, radio("step", [["max", "Envelope Max"], ["min", "Envelope Min"]], v.step, env ? "" : "For envelopes"))),
-      group("Contour Range", ...rangeFields(v)),
-      group("Stress Averaging", el("div", { className: "column" }, radio("averaging", [["none", "None"], ["all", "At All Joints"], ["groups", "Over Groups", DESKTOP]], v.averaging))),
-      group("Miscellaneous Options", check("", "Show Deformed Shape", false, DESKTOP), check("continuous", "Show Continuous Contours", v.continuous))),
-    el("div", {}, group("Component Type", el("div", { className: "column" }, radio("type", [["force", "Resultant Forces"], ["stress", "Shell Stresses", DESKTOP]], "force"))),
-      group("Component", el("div", { className: "grid three" }, ["F", "M", "V"].map((letter) => el("div", { className: "column" }, radio("component", all.filter(([c]) => c[0] === letter), chosen))))))];
-});
+async function diagramWindow() {
+  const has = await ask("result_choices");
+  resultWindow("Display Frame Forces/Stresses", DIAGRAM, (v, cases) => {
+    const env = envelope(v.case), stress = v.type === "stress", all = components(has.frame_stresses, env, (c) => `${c}: ${STRESS_TIPS[c]}`);
+    return [el("div", {}, caseGroup(v, cases),
+      group("Multivalued Options", el("div", { className: "row" }, radio("step", [["both", "Envelope (Max and Min)"], ["max", "Max"], ["min", "Min"]], v.step, env ? "" : "For envelopes"))),
+      group("Display Type", el("div", { className: "row" }, radio("type", [["force", "Force"], ["stress", "Stress"]], v.type))),
+      group("Component", ...(stress ? [el("div", { className: "grid two" }, radio("stress_component", all, chosenOf(all, v.stress_component, "S11"))),
+        row("Stress Point", choice("point", [["maxmin", "Stress Max/Min"], ["max", "Stress Max"], ["min", "Stress Min"], ...has.points.map((n) => [String(n), n ? String(n) : "0 (centroid)"])], v.point))]
+        : [el("div", { className: "grid two" }, radio("component", COMPONENTS, v.component))])), scaleGroup("Scaling for Diagram", v),
+      group("Options for Diagram", el("div", { className: "row" }, radio("style", [["fill", "Fill Diagram"], ["contours", "Fill Diagram Contours"], ["outline", "Outline Only"]], v.style)),
+        check("values", "Show Values", v.values)))];
+  });
+}
+
+async function contourWindow() {
+  const has = await ask("result_choices");
+  resultWindow("Display Shell Forces/Stresses", CONTOUR, (v, cases) => {
+    const env = envelope(v.case), stress = v.type === "stress", all = components(stress ? has.shell_stresses : model.shell_forces, env);
+    const chosen = stress ? chosenOf(all, v.stress_component, "S11") : chosenOf(all, v.component, "M11"), face = (c) => has.shell_stresses.find((x) => x.name === c)?.face;
+    const columns = stress ? [all.filter(([c]) => face(c)), all.filter(([c]) => !face(c))] : ["F", "M", "V"].map((letter) => all.filter(([c]) => c[0] === letter));
+    const groups = el("div", { className: "column list" }, has.groups.map((g) => el("label", { className: "check" }, el("input", { type: "checkbox", data: { group: g }, checked: v.groups.includes(g), disabled: v.averaging !== "groups" }), g)));
+    return [
+      el("div", {}, caseGroup(v, cases), group("Multivalued Options", el("div", { className: "row" }, radio("step", [["max", "Envelope Max"], ["min", "Envelope Min"]], v.step, env ? "" : "For envelopes"))),
+        group("Contour Range", ...rangeFields(v)),
+        group("Stress Averaging", el("div", { className: "columns" }, el("div", { className: "column" },
+          radio("averaging", [["none", "None"], ["all", "At All Joints"], ["groups", "Over Groups", has.groups.length ? "" : "The model has no groups with shells"]], v.averaging)), groups)),
+        group("Miscellaneous Options", check("deformed", "Show Deformed Shape", v.deformed && !env, env ? "An envelope has no single deformed shape" : ""), check("continuous", "Show Continuous Contours", v.continuous))),
+      el("div", {}, group("Component Type", el("div", { className: "column" }, radio("type", [["force", "Resultant Forces"], ["stress", "Shell Stresses"]], v.type))),
+        group("Component", el("div", { className: "grid three" }, columns.map((list) => el("div", { className: "column" }, radio(stress ? "stress_component" : "component", list, chosen))))),
+        stress ? group("Face", el("div", { className: "row" }, radio("face", [["top", "Top (+3)"], ["bottom", "Bottom (-3)"]], v.face, face(chosen) ? "" : "The same for both faces"))) : null)];
+  });
+}
 
 // --- member checks
 const DESIGN = { kind: "design" };
@@ -694,13 +822,12 @@ const saveDesign = async () => {
 
 // --- documents. The browser keeps the page setup, as the desktop program does on the computer
 let page = null;
-const kept = () => { try { return localStorage.getItem("rafistruct.page") ?? ""; } catch { return ""; } };
 async function setPage(stored) {
   page = await ask("page_setup", stored);
 }
 const pageSetup = setting("page", ({ answer }) => {
   page = answer.page;
-  try { localStorage.setItem("rafistruct.page", JSON.stringify(page)); } catch { /* not kept after this visit */ }
+  keep("page", JSON.stringify(page));
 });
 const TYPES = { pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
 
@@ -718,9 +845,19 @@ function pixels(canvas) {
   return { width, height, data: new Uint8Array(canvas.getContext("2d").getImageData(0, 0, width, height).data.buffer) };
 }
 
+// A picture with the colours and lines of the printer. Shades of gray: as qGray of Qt
+async function paperPicture(view) {
+  const data = view.display?.kind === "design" ? await ask("ratios", true) : null, out = pixels(view.printed(() => pictureOf(view), data));
+  return face.gray ? grayed(out) : out;
+}
+function grayed(out) {
+  for (let k = 0; k < out.data.length; k += 4) out.data[k] = out.data[k + 1] = out.data[k + 2] = (11 * out.data[k] + 16 * out.data[k + 1] + 5 * out.data[k + 2]) >> 5;
+  return out;
+}
+
 const printView = async () => {
   const view = active;
-  if (await toPdf("Print View")) await task("Making the PDF file…", () => saveAs("pdf", "_view", "print_view", pixels(view.picture(titleOf(view), { paper: true, legend: legendOf(view) }))));
+  if (await toPdf("Print View")) await task("Making the PDF file…", async () => saveAs("pdf", "_view", "print_view", await paperPicture(view)));
 };
 const tablesTo = (kind) => setting("tables", async ({ answer }) => {
   const chosen = JSON.stringify(answer);
@@ -736,15 +873,16 @@ async function reportPictures() {
   document.body.append(box);
   const view = new View(box, face, Object.fromEntries(Object.keys(events).map((k) => [k, none])), new Set());
   try {
-    Object.assign(view.options, { grid: false, floors: false });
+    Object.assign(view.options, { grid: false, joint_diaphragms: false });
+    view.paper = true;
     view.renderer.setPixelRatio(2);
     view._resize();
     view.setModel(model.geometry);
-    const out = [pixels(view.picture("", { paper: true }))], first = model.cases.find((c) => !c.envelope)?.name ?? model.modes[0];
+    const done = face.gray ? grayed : (p) => p, out = [done(pixels(view.picture("")))], first = model.cases.find((c) => !c.envelope)?.name ?? model.modes[0];
     if (first) {
       const { kind, ...how } = DEFORMED;
       view.setResult(kind, await ask("deformed", first, "U"), { ...how, limits: null, userScale: null });
-      out.push({ ...pixels(view.picture("", { paper: true, legend: legendOf(view) })), case: first, scale: view.result.scale });
+      out.push({ ...done(pixels(view.picture("", { legend: legendOf(view) }))), case: first, scale: view.result.scale });
     }
     return out;
   } finally {
@@ -784,25 +922,22 @@ async function animate() {
   refresh();
 }
 
-// --- Set Display Options
+// --- Set Display Options, as DisplayOptionsDialog of the desktop program. A name is that of the option
+const OBJECTS = [["Joints", { joint_labels: "Labels", joint_restraints: "Restraints", joint_springs: "Springs", joint_diaphragms: "Joint Constraints", joint_invisible: "Invisible" }],
+  ["Frames", { frame_labels: "Labels", frame_sections: "Sections", frame_local_axes: "Local Axes", frame_releases: "Releases", frame_end_offsets: "End Offsets", frame_modifiers: "Modifiers",
+    frame_limits: "T/C Limits", frame_springs: "Line Springs", frames_visible: "Show" }],
+  ["Areas", { shell_labels: "Labels", shell_sections: "Sections", shell_local_axes: "Local Axes", shell_modifiers: "Modifiers", shell_springs: "Area Springs", shells_visible: "Show" }],
+  ["Links", { link_labels: "Labels", link_sections: "Properties", links_visible: "Show" }]];
+const COLORS = [["objects", "Objects"], ["sections", "Sections"], ["materials", "Materials"], ["groups", "Selected Groups"], ["white", "White Background, Black Objects"]];
+
 function displayOptions() {
-  const o = active.options, d = DESKTOP;
-  const column = (title, ...checks) => el("div", { className: "column" }, el("b", {}, title), ...checks);
-  const content = [el("div", { className: "columns" },
-    column("Joints", check("nodes", "Labels", o.nodes), check("supports", "Restraints", o.supports), check("springs", "Springs", o.springs),
-      check("floors", "Joint Constraints", o.floors), check("invisible", "Invisible", !o.showNodes)),
-    column("Frames", check("frames", "Labels", o.frames), check("", "Sections", false, d), check("frame_axes", "Local Axes", o.frame_axes),
-      check("releases", "Releases", o.releases), check("offsets", "End Offsets", o.offsets), check("frame_modifiers", "Modifiers", o.frame_modifiers),
-      check("frame_limits", "T/C Limits", o.frame_limits), check("frame_springs", "Line Springs", o.frame_springs), check("showFrames", "Show", o.showFrames)),
-    column("Areas", check("shells", "Labels", o.shells), check("", "Sections", false, d), check("shell_axes", "Local Axes", o.shell_axes),
-      check("shell_modifiers", "Modifiers", o.shell_modifiers), check("shell_springs", "Area Springs", o.shell_springs), check("showShells", "Show", o.showShells)),
-    column("Links", check("links", "Labels", o.links), check("", "Properties", false, d), check("showLinks", "Show", o.showLinks))),
-  row("View by Colors of", choice("colors", [["objects", "Objects"], ["sections", "Sections"], ["materials", "Materials"], ["white", "White Background, Black Objects"]], o.colors)),
-  row("View Type", choice("type", [["standard", "Standard"], ["extrude", "Extrude"]], o.extrude ? "extrude" : "standard")),
-  check("grid", "Show Grid", o.grid), check("", "Shrink Objects", false, d), check("fill", "Fill Objects", o.fill), check("edges", "Show Edges", o.edges), check("all", "Apply to All Windows", false)];
+  const o = active.options, box = ([key, label]) => check(key, label, o[key]);
+  const content = [el("div", { className: "columns" }, OBJECTS.map(([title, names]) => el("div", { className: "column" }, el("b", {}, title), ...Object.entries(names).map(box)))),
+    row("View by Colors of", choice("color_by", COLORS, o.color_by)), row("View Type", choice("view_type", [["standard", "Standard"], ["extrude", "Extrude"]], o.view_type)),
+    ...[["grid", "Show Grid"], ["shrink", "Shrink Objects"], ["fill", "Fill Objects"], ["edges", "Show Edges"]].map(box), check("all", "Apply to All Windows", false)];
   const apply = () => {
-    const { all, type, invisible, ...options } = read(windowOf("Display Options").querySelector("form"));
-    for (const v of all ? views : [active]) v.setOptions({ ...options, extrude: type === "extrude", showNodes: !invisible });
+    const { all, ...options } = read(windowOf("Display Options").querySelector("form"));
+    for (const v of all ? views : [active]) v.setOptions(options);
     refresh();
     axes();
   };
@@ -813,7 +948,7 @@ const option = (key) => () => { active.setOptions({ [key]: !active.options[key] 
 
 // The local axes are asked for when a view first shows them
 function axes() {
-  if (!model || model.geometry.axes || !views.some((v) => v.options.frame_axes || v.options.shell_axes)) return;
+  if (!model || model.geometry.axes || !views.some((v) => v.options.frame_local_axes || v.options.shell_local_axes)) return;
   task("Drawing…", async () => {
     model.geometry.axes = await ask("local_axes");
     for (const v of views) v.redraw();
@@ -825,6 +960,7 @@ function select(objects, keep = true) {
   if (keep && selection.length) before.push(selection);
   selection = [...new Map(objects.map((o) => [o.join(" "), o])).values()];
   for (const v of views) v.setSelection(selection);
+  showProperties();
   const of = (kind) => selection.filter(([k]) => k === kind).length;
   status(selection.length ? `Selected: ${["node", "frame", "shell", "link"].filter(of).map((k) => count(of(k), k)).join(", ")}` : "");
   refresh();
@@ -906,12 +1042,15 @@ $("pick").onsubmit = (e) => {
     const { objects, missing } = await ask("find", $("kind").value, $("names").value);
     pick(objects);
     if (missing.length) status(`Not found: ${missing.join(", ")}`, true);
-    else $("names").value = "";
+    else {
+      $("names").value = "";
+      $("names").blur();                    // the next keys, such as Ctrl+C, are for the selected objects
+    }
   });
 };
 
 // Double click in the model tree: the desktop program edits a definition or selects elements
-function openEntry({ action, name, text }) {
+function openEntry({ action, name }) {
   if (action.startsWith("select_")) return task("Selecting…", async () => select(await ask("entry_objects", action, name)));
   if (action === "grid") return formOf("grid")();
   const one = { materials: "material", sections: "section", shell_sections: "shell_section", link_properties: "link_property", joint_patterns: "joint_pattern",
@@ -919,8 +1058,8 @@ function openEntry({ action, name, text }) {
   if (one) return name ? formOf(one, { old: name })() : define(action)();
   if (action === "groups") return define("groups")();
   if (action === "property_sets") return sets();
-  if (["load_cases", "mass_source", "rename_model"].includes(action)) return formOf(action)();
-  return action && status(`${text}: changed in the desktop program`);
+  if (["load_cases", "mass_source", "rename_model", "analysis_options"].includes(action)) return formOf(action)();
+  return action === "units" ? showUnits() : undefined;
 }
 
 // --- the object under the mouse
@@ -950,7 +1089,7 @@ async function info(view, object) {
   if (drawn === "design" && !busy) return memberWindow(ask, name).catch((error) => status(error.message, true));
   if (drawn !== "diagram" || busy) return undefined;
   try {
-    return infoBox(`${await ask("frame_value", view.display.case, view.display.component, name, object.x)}\n${g.frames[name].section}`);
+    return infoBox(`${await ask("frame_value", view.display.case, componentOf(view.display), name, object.x, stressOf(view.display))}\n${g.frames[name].section}`);
   } catch (error) {
     return infoBox(error.message);
   }
@@ -969,7 +1108,7 @@ function hover(view, at) {
     if (object?.kind === "node") return status(`Node ${object.name}:  ${point(model.geometry.nodes[object.name]).map((v, k) => `${"XYZ"[k]}=${v}`).join("  ")}`);
     const on = view.diagramAt(at);
     if (!on || busy) return undefined;
-    const now = waits, text = await ask("frame_value", view.display.case, view.display.component, on.name, on.x).catch(() => "");
+    const now = waits, text = await ask("frame_value", view.display.case, componentOf(view.display), on.name, on.x, stressOf(view.display)).catch(() => "");
     if (now !== waits) return undefined;
     const [box, all] = [view.element.getBoundingClientRect(), $("views").getBoundingClientRect()];
     infoBox(text, [at[0] + box.left - all.left, at[1] + box.top - all.top]);
@@ -1022,11 +1161,11 @@ function showTables(wanted = null) {
   else fill();
 }
 
-// --- what every command does here: [function, what it needs (see missing), checked()]. All others are in the desktop program
+// --- what every command does here: [function, what it needs (see missing), checked()]. All others are only in the desktop program
 const look = (name) => () => { active.setView(name); refresh(); };
 const sets = define("property_sets:frame_modifiers");
 const forms = (needs, names) => Object.fromEntries(Object.entries(names).map(([key, name]) => [key, [formOf(name), needs]]));
-const options = (names) => Object.fromEntries(Object.entries(names).map(([name, key]) => [`option:${name}`, [option(key), "view", () => active?.options[key]]]));
+const options = (...names) => Object.fromEntries(names.map((name) => [`option:${name}`, [option(name), "view", () => active?.options[name]]]));
 const tools = (...names) => Object.fromEntries(names.map(([key, name]) => [key, [drawing(name), "view", () => mode === name]]));
 const COMMANDS = {
   a_undo: [() => change("undo"), "undo"], a_redo: [() => change("redo"), "redo"], a_delete: [() => change("delete", {}), "selection"],
@@ -1040,9 +1179,8 @@ const COMMANDS = {
     a_lspring: "line_springs", a_fdesign: "design_data", a_dload: "line_load", a_pload: "point_load", a_slab: "slab_load", a_ftemp: "temperature" }),
   ...forms("shells", { a_ssec_assign: "assign_shell_section", a_sangle: "shell_angle", a_smods: "shell_modifiers", a_aspring: "area_springs", a_sload: "shell_load",
     a_spress: "shell_pressure", a_stemp: "shell_temperature" }),
-  ...options({ joint_springs: "springs", joint_diaphragms: "floors", frame_releases: "releases", frame_end_offsets: "offsets", frame_modifiers: "frame_modifiers",
-    frame_limits: "frame_limits", frame_springs: "frame_springs", frame_local_axes: "frame_axes", shell_modifiers: "shell_modifiers", shell_springs: "shell_springs",
-    shell_local_axes: "shell_axes" }),
+  ...options("joint_restraints", "joint_springs", "joint_diaphragms", "frame_releases", "frame_end_offsets", "frame_modifiers", "frame_limits", "frame_springs", "frame_local_axes",
+    "shell_modifiers", "shell_springs", "shell_local_axes"),
   a_loads: [display("show_loads"), "view"], a_react: [display("show_reactions"), "shape"],
   ...tools(["a_dnode", "node"], ["a_dframe", "frame"], ["a_qframe", "quick_frame"], ["a_qbeam", "quick_beam"], ["a_qbrace", "quick_brace"], ["a_dshell", "shell"],
     ["a_rshell", "rect_shell"], ["a_pshell", "poly_shell"], ["a_qshell", "quick_shell"], ["a_dlink1", "link1"], ["a_dlink2", "link2"], ["a_reshape", "reshape"]), ...snapTo,
@@ -1053,16 +1191,16 @@ const COMMANDS = {
   a_nudge_left: nudge(-1, 0), a_nudge_right: nudge(1, 0), a_nudge_up: nudge(0, 1), a_nudge_down: nudge(0, -1),
   a_crossings: [() => change("crossings", {}), "frames"], a_join: [() => change("join", {}), "frames"], a_dbedit: [cellEditor, "model"],
   a_import_s2k: [choose(".s2k,.$2k", readS2k), "ready"], a_import_dxf: [choose(".dxf", readDxf), "model"], a_export_s2k: [exported("s2k"), "model"], a_export_dxf: [exported("dxf"), "model"],
-  a_new: [newModel, "ready"], a_open: [openFile, "ready"], a_save: [save, "model"], a_saveas: [save, "model"], a_picture: [picture, "view"],
+  a_new: [newModel, "ready"], a_open: [openFile, "ready"], a_save: [save, "model"], a_saveas: [save, "model"], a_picture: [picture, "view"], a_copy_picture: [copyPicture, "view"],
   a_3d: [look("3D"), "view"], a_xy: [look("XY"), "view"], a_xz: [look("XZ"), "view"], a_yz: [look("YZ"), "view"],
   a_up: [() => active.moveLevel(1), "plane"], a_down: [() => active.moveLevel(-1), "plane"],
   a_rotate: [() => setMode(mode === "rotate" ? "select" : "rotate"), "view", () => mode === "rotate"],
   a_zoom: [() => { active.rememberZoom(); active.fit(); }, "view"], a_zoom_box: [() => setMode(mode === "zoom" ? "select" : "zoom"), "view"],
-  a_zoom_in: [() => { active.rememberZoom(); active.zoom(1.1); }, "view"], a_zoom_out: [() => { active.rememberZoom(); active.zoom(1 / 1.1); }, "view"],
+  a_zoom_in: [() => { active.rememberZoom(); active.zoom(active.look.zoom); }, "view"], a_zoom_out: [() => { active.rememberZoom(); active.zoom(1 / active.look.zoom); }, "view"],
   a_zoom_prev: [() => active.previousZoom() || status("There is no previous zoom"), "view"],
-  a_show_grid: [option("grid"), "view", () => active?.options.grid], a_lab_n: [option("nodes"), "view", () => active?.options.nodes],
-  a_lab_f: [option("frames"), "view", () => active?.options.frames], a_lab_s: [option("shells"), "view", () => active?.options.shells],
-  "option:joint_restraints": [option("supports"), "view", () => active?.options.supports], a_dispopt: [displayOptions, "view"],
+  a_show_grid: [option("grid"), "view", () => active?.options.grid], a_lab_n: [option("joint_labels"), "view", () => active?.options.joint_labels],
+  a_lab_f: [option("frame_labels"), "view", () => active?.options.frame_labels], a_lab_s: [option("shell_labels"), "view", () => active?.options.shell_labels],
+  a_dispopt: [displayOptions, "view"],
   a_only: [hide("only"), "selection"], a_hide: [hide("removal"), "selection"], a_show_all: [() => active.setHidden([]), "view"],
   a_two: [() => showTwo(!two), "view", () => two], "dock:tree": [() => { $("tree").hidden = !$("tree").hidden; refresh(); }, "", () => !$("tree").hidden],
   a_select: [() => setMode("select"), "", () => mode === "select"], a_sel_all: [() => select([...selection, ...visible()]), "view"], a_sel_inv: [invert, "view"],
@@ -1077,6 +1215,12 @@ const COMMANDS = {
   a_dsteel: [steelTable, "steel"], a_dsave: [saveDesign, "checks"],
   a_project: [setting("project"), "model"], a_page: [pageSetup, "ready"], a_print: [printView, "view"], a_print_tables: [tablesTo("pdf"), "model"], a_excel: [tablesTo("xlsx"), "model"],
   a_report_setup: [setting("report_setup"), "model"], a_report: [createReport, "model"],
+  a_options: [formOf("analysis_options"), "model"], a_prefs: [setting("preferences", keptLooks), "ready"], a_dims: [setting("dimensions", keptLooks), "model"],
+  a_dcolors: [() => setting("display_colors", keptLooks, { by_objects: active?.options.color_by === "objects" })(), "ready"], a_ocolors: [setting("output_colors", keptLooks), "ready"],
+  a_tips: [() => { help.on = !help.on; keep("tips", help.on ? "" : "off"); refresh(); }, "", () => help.on],
+  a_named: [savedViews, "view"], a_limits: [limits, "view"], a_measure: [measuring, "view", () => mode === "measure"],
+  a_plane: [() => { bounding = !bounding; planesChanged(); refresh(); }, "view", () => bounding],
+  a_props: [() => { $("properties").hidden = !$("properties").hidden; keep("properties", $("properties").hidden ? "" : "on"); refresh(); properties.show(); }, "model", () => !$("properties").hidden],
   a_help: [() => showWindow("How to use RafiStruct Web", $("guide").content.cloneNode(true), [["Close", null, true]], { resize: true }), ""],
   a_about: [() => showWindow("About RafiStruct Web", $("about").content.cloneNode(true), [["Close", null, true]], { modal: true }), ""],
 };
@@ -1111,6 +1255,9 @@ const commands = new Commands(face.commands, (key) => {
   return busy && !["", "view"].includes(COMMANDS[key][1]) ? undefined : COMMANDS[key][0]();
 });
 
+const properties = new Properties({ element: $("properties"), ask, title: NAME, change, selection: () => selection, say: (text) => status(`${text}. The model was not changed`, true) });
+const showProperties = () => { if (model) properties.show().catch((error) => status(error.message, true)); };
+
 function refresh() {
   commands.update(Object.fromEntries(Object.keys(face.commands).map((key) => [key, { off: missing(key), on: COMMANDS[key]?.[2]?.() }])));
   frames.forEach((f, k) => f.classList.toggle("active", views[k] === active && shown().length > 1));
@@ -1125,8 +1272,14 @@ $("draw").append(...face.draw.map((key) => (key ? commands.button(key, commands.
 const file = face.file.map(([title, keys]) => [title, title === "Model" ? keys.flatMap((k) => (k === "a_open" ? [k, sampleMenu] : [k])) : keys]);
 const ribbon = new Ribbon($("tabs"), $("ribbon"), face.tabs, file, commands);
 for (const b of document.querySelectorAll("#start [data-command]")) b.onclick = () => commands.run(b.dataset.command);
-for (const dock of document.querySelectorAll(".dock")) dock.querySelector(".close").onclick = () => { dock.hidden = true; refresh(); };
-$("units").onclick = () => model && status("The units are changed in the desktop program");
+for (const dock of document.querySelectorAll(".dock")) dock.querySelector(".close").onclick = () => {
+  dock.hidden = true;
+  if (dock.id === "properties") keep("properties", "");
+  refresh();
+};
+$("properties").hidden = kept("properties") !== "on";
+$("units").onclick = showUnits;
+help.on = kept("tips") !== "off";
 if (narrow.matches) ribbon.open(face.tabs.find((t) => t.title === "Analyze"));     // the first tab has only commands that a phone does not need
 arrange();
 refresh();

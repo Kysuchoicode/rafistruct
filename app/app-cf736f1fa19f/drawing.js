@@ -1,13 +1,13 @@
 // Drawing with the mouse in one view (ROADMAP 19.1): which point a click takes, what a click would make, and the grid lines and cells of
 // the quick commands. As in the desktop program (gui/viewer.py, gui/snapping.py). It changes nothing itself: it tells the page what was drawn.
-export const SNAP_MODES = ["node", "frame", "shell", "rect_shell", "poly_shell", "link1", "link2"];     // a click takes a point
+export const SNAP_MODES = ["node", "frame", "shell", "rect_shell", "poly_shell", "link1", "link2", "measure"];     // a click takes a point
 export const CELL_MODES = { quick_shell: [["XY", "XZ", "YZ"], "Quick shell drawing works in plan or elevation"],
   quick_beam: [["XY"], "Secondary beams are drawn in a plan view"], quick_brace: [["XZ", "YZ"], "Braces are drawn in an elevation view"] };
 export const BOX_MODES = ["quick_frame", ...Object.keys(CELL_MODES)];                       // a click or a box takes grid lines or cells
 export const DRAW_MODES = [...SNAP_MODES, ...BOX_MODES, "reshape"];
 export const SNAPS = { points: "Grid intersection", middles: "Middle of a frame", crossings: "Crossing of frames", perpendicular: "Perpendicular", lines: "On a frame", fine: "Fine grid" };
 
-const RADIUS = 14, LINE = 10, ORANGE = "#E07B24";       // pixels: a click takes a point, a grid line that is not farther away
+const LINE = 10;                // pixels: a click takes a grid line that is not farther away
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const along = (a, d, t) => [a[0] + t * d[0], a[1] + t * d[1], a[2] + t * d[2]];
 
@@ -41,6 +41,7 @@ export class Pen {
 
   cancel() {
     Object.assign(this, { points: [], drag: null, at: null });
+    this.view.measured = null;
     this.targets = null;
     this.view.render();
   }
@@ -52,10 +53,10 @@ export class Pen {
   // Nodes first, so that a node wins over a grid intersection or a middle at the same place
   _targets() {
     if (this.targets) return this.targets;
-    const { view, snaps } = this, { grid } = view.model, out = this.targets = [];
+    const { view, snaps } = this, { grid } = view, out = this.targets = [];
     if (snaps.has("points")) {
       for (const [n, p] of view.seen.node) if (n !== this.drag) out.push([p, `Node ${n}`]);
-      if (view.options.grid) for (const [x] of grid.x) for (const [y] of grid.y) for (const [z] of grid.z) if (view._shown([[x, y, z]])) out.push([[x, y, z], SNAPS.points]);
+      if (view.options.grid) for (const [x] of grid.x) for (const [y] of grid.y) for (const [z] of grid.z) if (view._inPlane([[x, y, z]])) out.push([[x, y, z], SNAPS.points]);
     }
     const frames = this._frames();
     if (snaps.has("middles")) for (const [, [a, b]] of frames) out.push([along(a, sub(b, a), 0.5), SNAPS.middles]);
@@ -66,7 +67,7 @@ export class Pen {
   }
 
   // [point, its name] that the mouse takes at a place of the window, or null
-  snap(x, y, radius = RADIUS) {
+  snap(x, y, radius = this.view.look.snap) {
     const { view, snaps } = this, groups = [this._targets()];
     if (snaps.has("perpendicular") && this.points.length) {
       const from = this.points.at(-1), feet = [], small = 1e-5 * view.model.size;
@@ -108,12 +109,12 @@ export class Pen {
   // Parts of the grid lines between two others, in this view
   _segments() {
     if (this.segments) return this.segments;
-    const axes = ["x", "y", "z"].map((a) => this.view.model.grid[a].map(([v]) => v)), out = this.segments = [];
+    const axes = ["x", "y", "z"].map((a) => this.view.grid[a].map(([v]) => v)), out = this.segments = [];
     for (const k of [0, 1, 2]) {
       const [u, w] = [0, 1, 2].filter((i) => i !== k);
       for (const a of axes[u]) for (const b of axes[w]) for (let i = 0; i + 1 < axes[k].length; i++) {
         const P = [axes[k][i], axes[k][i + 1]].map((v) => { const p = [0, 0, 0]; p[k] = v; p[u] = a; p[w] = b; return p; });
-        if (this.view._shown(P)) out.push(P);
+        if (this.view._inPlane(P)) out.push(P);
       }
     }
     return out;
@@ -124,7 +125,7 @@ export class Pen {
     if (this.cells) return this.cells;
     const { view } = this, k = view.axis, out = this.cells = [];
     if (k === null) return out;
-    const [u, w] = [0, 1, 2].filter((i) => i !== k), [A, B] = [u, w].map((i) => view.model.grid["xyz"[i]].map(([v]) => v)), value = view.levels[view.level][0];
+    const [u, w] = [0, 1, 2].filter((i) => i !== k), [A, B] = [u, w].map((i) => view.grid["xyz"[i]].map(([v]) => v)), value = view.levels[view.level][0];
     for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j + 1 < B.length; j++) {
       out.push([[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => { const p = [0, 0, 0]; p[k] = value; p[u] = A[a]; p[w] = B[b]; return p; }));
     }
@@ -163,8 +164,8 @@ export class Pen {
     this.view.render();
   }
 
-  click(x, y, radius = RADIUS) {
-    const { mode } = this.view, { events } = this;
+  click(x, y, radius) {
+    const { view, events } = this, { mode } = view;
     if (mode === "reshape") return events.say("Press the left button on a node and drag it");
     if (BOX_MODES.includes(mode)) {
       if (!this._fits()) return undefined;
@@ -179,6 +180,7 @@ export class Pen {
     if (mode === "node" || mode === "link1") return events.draw(mode, mode === "node" ? p : [p]);
     if (mode === "poly_shell" && points.length > 2 && Math.hypot(...sub(points[0], p)) <= 1e-5 * this.view.model.size) return this.finish();
     points.push(p);
+    if (mode === "measure") events.measure(view, points);
     if (mode === "frame" && points.length > 1) {
       const [a, b] = points;
       this.points = [b];
@@ -247,7 +249,7 @@ export class Pen {
       ink.stroke();
     };
     ink.save();
-    ink.strokeStyle = ink.fillStyle = ORANGE;
+    ink.strokeStyle = ink.fillStyle = view.ink.rubber;
     ink.lineWidth = 2;
     if (quick && at) {
       line(at, mode !== "quick_frame");

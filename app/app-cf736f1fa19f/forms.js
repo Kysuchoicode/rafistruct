@@ -1,7 +1,11 @@
 // The windows that ask for data (ROADMAP 19): draws the parts that forms.py describes and gives back what the user typed.
 import { choice, closeWindow, el, group, radio, row, showWindow, windowOf } from "./ui.js";
 
-const FIELDS = ["text", "number", "choice", "radio", "check", "list", "checks", "table", "hidden"];
+const FIELDS = ["text", "number", "choice", "radio", "check", "list", "checks", "table", "color", "hidden"];
+
+// Options > Show Tool Tips In Forms
+export const help = { on: true };
+const tipOf = (part) => (help.on && part.tip) || "";
 
 // every part of a form, also those inside others
 function* all(parts) {
@@ -27,6 +31,7 @@ function tableOf(part, live) {
       if (c.fixed) return void places.push(el("th", {}, start[k]));
       const field = c.options ? choice("", c.options.map((o) => [o, o]), start[k]) : el("input", { value: start[k], inputMode: c.number ? "decimal" : "text" });
       field.ariaLabel = c.label;
+      field.title = tipOf(c);
       if (c.live) field.addEventListener("change", live);
       cells.push(() => field.value);
       places.push(el("td", {}, field));
@@ -53,7 +58,7 @@ function tableOf(part, live) {
     return [`${part.new[0]}${k}`, ...part.new.slice(1)];
   };
   const button = part.add && el("button", { type: "button", onclick: () => { add(next()); body.lastChild.querySelector("input, select").focus(); body.lastChild.scrollIntoView({ block: "nearest" }); } }, part.add);
-  const heads = columns.filter((c) => !c.hidden).map((c) => el("th", {}, c.label));
+  const heads = columns.filter((c) => !c.hidden).map((c) => el("th", { title: tipOf(c) }, c.label));
   const box = el("div", { className: "table" }, el("div", { className: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, heads, part.add ? el("th") : null)), body)), button);
   // columns of a spreadsheet take the place of all lines
   if (part.paste) box.addEventListener("paste", (e) => {
@@ -76,12 +81,14 @@ class Drawn {
     const inside = () => p.items.map((i) => this.part(i));
     const field = (control, read, write, event = "change") => {
       this.fields.set(p.name, { control, read, write });
-      Object.assign(control, { title: p.tip ?? "" });
+      Object.assign(control, { title: tipOf(p) });
       if (p.off) control.disabled = true;
       if (p.live) control.addEventListener(event, () => this.live(p.name, control));
       return control;
     };
-    const named = (control) => (p.label ? row(p.label, control) : control);
+    const named = (control) => (p.label ? Object.assign(row(p.label, control), { title: tipOf(p) }) : control);
+    // tips: {value: text} of the choices
+    const tipped = (box) => { if (help.on && p.tips) for (const i of box.querySelectorAll("input")) if (p.tips[i.value]) i.closest("label").title = p.tips[i.value]; return box; };
     switch (p.kind) {
       case "text": case "number": {
         const i = el("input", { name: p.name, value: p.value, placeholder: p.placeholder ?? "", inputMode: p.kind === "number" ? "decimal" : "text", autocomplete: "off", className: p.wide || (p.placeholder ?? "").length > 20 ? "wide" : "" });
@@ -100,7 +107,7 @@ class Drawn {
         const write = (v) => { c.checked = Boolean(v); c.indeterminate = v === null; };
         write(p.value);
         field(c, () => (c.indeterminate ? null : c.checked), write);
-        return el("label", { className: "check", title: p.tip ?? "" }, c, p.label);
+        return el("label", { className: "check", title: tipOf(p) }, c, p.label);
       }
       case "checks": {
         // a list with a box for each line; a line without a value is a title
@@ -108,17 +115,27 @@ class Drawn {
           : el("label", { className: "check" }, el("input", { type: "checkbox", value: v, checked: p.value.includes(v), disabled: Boolean(p.off) }), text))));
         const all = () => [...box.querySelectorAll("input")];
         this.fields.set(p.name, { control: box, read: () => all().filter((c) => c.checked).map((c) => c.value), write: (v) => all().forEach((c) => { c.checked = v.includes(c.value); }) });
-        return el("div", { className: "column" }, el("span", {}, p.label), box);
+        return el("div", { className: "column", title: tipOf(p) }, el("span", {}, p.label), tipped(box));
       }
       case "radio": {
         // the circles of one choice can stand in several groups
-        const box = el("div", { className: "column" }, radio(p.name, p.options, p.value)), all = () => [...this.element.querySelectorAll(`input[name="${p.name}"]`)];
+        const box = tipped(el("div", { className: "column" }, radio(p.name, p.options, p.value))), all = () => [...this.element.querySelectorAll(`input[name="${p.name}"]`)];
         return field(box, () => all().find((r) => r.checked)?.value ?? p.value, (v) => all().forEach((r) => { r.checked = r.value === v; }));
       }
       case "table": {
         const t = tableOf(p, () => this.live(p.name, t.box));
         this.fields.set(p.name, { control: t.box, read: t.values, write: (v) => { if (JSON.stringify(v) !== JSON.stringify(t.values())) t.write(v); } });
         return t.box;
+      }
+      case "color": {
+        // automatic: the words for a colour that the program chooses, as long as the user has not chosen one
+        let now = p.value;
+        const i = el("input", { type: "color", name: p.name, ariaLabel: p.label }), words = el("small", {}), box = el("span", { className: "swatch" }, words, i);
+        const write = (v) => { now = v; i.value = v || "#ffffff"; words.textContent = v ? "" : p.automatic; };
+        write(p.value);
+        i.addEventListener("input", () => { now = i.value.toUpperCase(); words.textContent = ""; });
+        field(i, () => now, write);
+        return named(box);
       }
       case "hidden": this.fields.set(p.name, { control: null, read: () => p.value, write: (v) => { p.value = v; } }); return null;
       case "group": return Object.assign(group(p.title, ...inside()), { className: p.long ? "long" : "" });
@@ -127,7 +144,7 @@ class Drawn {
       case "row": return el("div", { className: "row" }, p.label, ...inside());
       case "matrix": return el("table", { className: "matrix" }, el("tr", {}, el("th"), p.heads.map((h) => el("th", {}, h))),
         p.rows.map(([label, items]) => el("tr", {}, el("th", {}, label), items.map((i) => el("td", {}, this.part(i))))));
-      case "button": return el("button", { type: "button", onclick: (e) => { this.write(p.set); if (p.live) this.live(p.live, e.target); } }, p.text);
+      case "button": return el("button", { type: "button", disabled: Boolean(p.off), onclick: (e) => { this.write(p.set); if (p.live) this.live(p.live, e.target); } }, p.text);
       case "pre": { const e = el("pre", {}, p.text); this.texts.push(e); return e; }
       case "note": return el("p", { className: "hint" }, p.text);
       default: throw new Error(`unknown part of a form: ${p.kind}`);
@@ -168,7 +185,7 @@ export async function openForm({ ask, name, args = {}, selection, done, permit =
   const now = () => (values = { ...values, ...drawn.read() });
   const live = async (field, control) => {
     say("");
-    const sent = now(), typing = control.matches("input:not([type=checkbox])"), fields = [...place.querySelectorAll("input, select, button")].filter((f) => !f.disabled);
+    const sent = now(), typing = control.matches("input:not([type=checkbox], [type=color])"), fields = [...place.querySelectorAll("input, select, button")].filter((f) => !f.disabled);
     // another choice can bring other fields: nothing can be typed until they are there
     if (!typing && !control.multiple) fields.forEach((f) => { f.disabled = true; });
     let answer;

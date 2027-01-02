@@ -16,13 +16,13 @@
   addEventListener("error", failed);
 </script>
 <meta name="description" content="Free structural analysis of frames, trusses, slabs and walls in the browser.">
-<link rel="icon" href="app-6cd872c6208d/logo.png">
-<link rel="stylesheet" href="app-6cd872c6208d/style.css">
-<script type="importmap">{ "imports": { "three": "./app-6cd872c6208d/three/three.module.js" } }</script>
+<link rel="icon" href="app-cf736f1fa19f/logo.png">
+<link rel="stylesheet" href="app-cf736f1fa19f/style.css">
+<script type="importmap">{ "imports": { "three": "./app-cf736f1fa19f/three/three.module.js" } }</script>
 </head>
 <body>
 <header>
-  <img src="app-6cd872c6208d/logo.png" alt="RafiStruct">
+  <img src="app-cf736f1fa19f/logo.png" alt="RafiStruct">
   <div id="quick" role="toolbar" aria-label="Quick access"></div>
   <h1 id="name">RafiStruct Web</h1>
 </header>
@@ -37,18 +37,18 @@
     <section class="view"><div class="canvas"></div><div class="title"></div><div class="legend" hidden></div><div class="notes"></div></section>
     <pre id="info" hidden></pre>
     <section id="start">
-      <h2><img src="app-6cd872c6208d/logo.png" alt=""> RafiStruct Web</h2>
+      <h2><img src="app-cf736f1fa19f/logo.png" alt=""> RafiStruct Web</h2>
       <p id="progress">Starting…</p>
       <div class="row"><button data-command="a_new" class="main">New Model...</button><button data-command="a_open">Open...</button></div>
       <p>or a finished example:</p>
       <div class="row" id="samples"><button data-sample="frame_3d_two_storey.scm">Two-storey frame</button><button data-sample="slab_on_beams.scm">Slab on beams</button><button data-sample="building.scm">Five-storey building</button></div>
       <p class="hint">The analysis runs in your browser: your model is not sent anywhere. You can draw and edit the model and its loads here, check the
-        members and make the report. Options, colours and a change of units are in the
-        <a href="https://github.com/Kysuchoicode/rafistruct">desktop program</a>; the commands that are only there are grey here. Provided "as is", without
+        members and make the report. The <a href="https://github.com/Kysuchoicode/rafistruct">desktop program</a> opens the same files. Provided "as is", without
         warranty: a qualified engineer must check every model and result independently.</p>
     </section>
   </div>
   <section id="drawing" class="dock" hidden><h2><span></span><button class="close" aria-label="Close">×</button></h2><div></div></section>
+  <section id="properties" class="dock" hidden><h2>Properties <button class="close" aria-label="Close">×</button></h2><div></div></section>
   <section id="messages" class="dock" hidden><h2>Messages <button class="close" aria-label="Close">×</button></h2><ul></ul></section>
 </main>
 <footer>
@@ -56,7 +56,7 @@
   <form id="pick"><label for="kind">Select</label><select id="kind"><option value="node">Node</option><option value="frame">Frame</option>
     <option value="shell">Shell</option><option value="link">Link</option></select><input id="names" placeholder="12, 15-20, B*" aria-label="Names"></form>
   <span id="state"></span>
-  <span id="units"></span>
+  <button id="units" type="button" title="Units of the model. Click to change them"></button>
 </footer>
 <input id="file" type="file" accept=".scm,.json" hidden>
 <div id="windows"></div>
@@ -76,6 +76,10 @@
       messages under the views.</li>
     <li><b>Display</b> shows the deformed shape (F6), frame forces (F8), shell forces (F9), assigned loads and reactions in the window with the blue frame. Frame moments are drawn on the
       tension side. Hold the mouse on a diagram for its value.</li>
+    <li><b>Look closer.</b> <i>View</i> has <i>Measure</i> (distance, length, angle, area), <i>Set Limits</i> for a part of the model, <i>Show Named View</i> to save a view in the model, and a
+      <i>Property Window</i> that shows and changes what is selected. <i>File &gt; Copy View as Picture</i> puts the window on the clipboard.</li>
+    <li><b>Units and options.</b> A click on the units at the lower right converts the whole model. <i>Options</i> has the light and dark theme, sizes, tolerances and colours;
+      the browser keeps them for your next visit.</li>
     <li><b>Design.</b> <i>Design Settings</i> has the code, <i>Start Design Check</i> checks the selected frames, or all. The frames then have the colour of their ratio:
       above 1.00 a member fails. Right click a frame for all its checks; <i>Design Summary</i> and <i>Reinforcement Table</i> have the lists.</li>
     <li><b>Report.</b> <i>File &gt; Report Setup</i> chooses the contents, <i>Create Report</i> makes a PDF or Word file. <i>Print View</i> and <i>Print Tables</i> make PDF files,
@@ -88,8 +92,8 @@
   <h3>Phone</h3>
   <p>One finger turns, a tap shows what is there, two fingers move and zoom. Windows, menus and the model tree need a wider screen.</p>
   <h3>Limits</h3>
-  <p>Grey commands are only in the <a href="https://github.com/Kysuchoicode/rafistruct">desktop program</a>. A model is not kept when the page is closed: <i>Save</i> downloads it. The first visit downloads about 25 to 35 MB. Large models take longer than in
-    the desktop program: with thousands of shells, the first colours of a load case can take minutes, and a design check of 170 frames with 300 combinations takes about two minutes.</p>
+  <p>Exit and the commands of Claude Desktop are only in the <a href="https://github.com/Kysuchoicode/rafistruct">desktop program</a>. A model is not kept when the page is closed: <i>Save</i> downloads it. The first visit downloads about 25 to 35 MB. Large models take longer than in
+    the desktop program: with 3600 shells, the first colours of a load case take about 10 seconds, and a design check of 170 frames with 300 combinations takes about two minutes.</p>
 </template>
 <template id="about">
   <h3>RafiStruct Web <span class="version"></span></h3>
@@ -98,6 +102,6 @@
     <a href="THIRD_PARTY_NOTICES.txt">Other software in this page</a>, with the <a href="licenses/README.txt">licence texts</a>.</p>
   <p>Provided "as is", without warranty of any kind. A qualified engineer must check every result independently before using it for a real structure.</p>
 </template>
-<script type="module" src="app-6cd872c6208d/app.js" onerror="failed()"></script>
+<script type="module" src="app-cf736f1fa19f/app.js" onerror="failed()"></script>
 </body>
 </html>

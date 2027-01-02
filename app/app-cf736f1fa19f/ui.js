@@ -101,13 +101,13 @@ export class Commands {
     b.classList.toggle("off", b.dataset.menu.split(" ").every((key) => this.state[key]?.off));
   }
 
-  // A menu: commands, null for a line, [title, entries] for a menu inside it, {text, run} for an entry of the page itself
+  // A menu: commands, null for a line, [title, entries] for a menu inside it, {text, run, on} for an entry of the page itself, on: checked
   menu(entries) {
     const close = (level) => [...popups.children].slice(level).forEach((p) => p.remove());
     return el("div", { className: "menu" }, entries.map((entry) => {
       if (entry === null) return el("hr");
       if (!Array.isArray(entry) && typeof entry !== "string") {
-        return el("button", { type: "button", onclick: () => { closePopup(); entry.run(); } }, svg(entry.icon), entry.text);
+        return el("button", { type: "button", ariaPressed: entry.on === undefined ? null : String(entry.on), onclick: () => { closePopup(); entry.run(); } }, svg(entry.icon), entry.text);
       }
       if (typeof entry === "string") {
         const { text, keys } = this.list[entry], b = this.button(entry, this.icon(entry), text, el("kbd", {}, keys));
